@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Control de bank</title>
+<meta name="description" content="Calculadora de gestión de bankroll, interés compuesto y seguimiento de retos financieros paso a paso.">
+<title>RiskTracker · Bankroll & Compounding Manager</title>
 <style>
 :root{
   --bg:#f4f6fb;--card:#fff;--tx:#161a2b;--mu:#6b7189;--bd:#e3e7f2;
@@ -29,9 +30,12 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:18px 14px 48px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 86px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f6bff,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+h1{font-size:20px;margin:0;line-height:1.1}
+.brand small{color:var(--mu);font-size:11.5px;display:block}
 .hdr-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cloud-pill{font-size:12px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);display:inline-flex;align-items:center;gap:6px}
 .cloud-pill.ok{color:var(--g);border-color:var(--g)}
@@ -40,6 +44,32 @@ h1{font-size:22px;margin:0}
 .user-chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--bd);padding:4px 10px 4px 5px;border-radius:99px;font-size:12.5px}
 .user-chip img{width:22px;height:22px;border-radius:50%}
 .sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+
+/* Pantalla de Bienvenida (Onboarding) */
+.welcome{max-width:620px;margin:24px auto;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:26px 22px;box-shadow:0 12px 32px #00000012}
+.welcome-badge{display:inline-block;background:var(--purb);color:var(--pur);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+.welcome h2{font-size:24px;margin:0 0 8px;line-height:1.2}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.presets button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-size:13px;padding:7px 11px}
+.presets button:hover{border-color:var(--ac);color:var(--ac)}
+.w-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0 18px}
+.w-actions{display:flex;flex-direction:column;gap:10px}
+.w-actions button.start{padding:12px;font-size:15px;background:linear-gradient(135deg,#4f6bff,#7c3aed)}
+.divider{text-align:center;color:var(--mu);font-size:12px;margin:4px 0}
+
+/* Barra de Modo Reto */
+.challenge{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ch-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.ch-pill{background:var(--purb);color:var(--pur);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.ch-pill.done{background:var(--gb);color:var(--g)}
+.ch-nums{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.ch-nums b{color:var(--tx)}
+.bar-bg{height:11px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--pur));border-radius:99px;transition:width .35s ease}
+.bar-fill.done{background:linear-gradient(90deg,#16a34a,#10b981)}
+
+/* Navegación y tarjetas */
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:5px;margin-bottom:14px}
 .tabs button{flex:1;background:transparent;color:var(--mu);padding:9px 6px}
 .tabs button.on{background:var(--ac);color:#fff}
@@ -53,7 +83,7 @@ h1{font-size:22px;margin:0}
 .stat.fb{border-color:var(--pur)}
 .pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--fb)}.pur{color:var(--pur)}
 h2{font-size:15px;margin:0 0 10px}
-input,select,textarea{width:100%;padding:7px 9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:70px}
+input,select{width:100%;padding:7px 9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:70px}
 button{cursor:pointer;border:0;border-radius:10px;padding:9px 13px;font:inherit;font-weight:600;background:var(--ac);color:#fff;transition:opacity .15s}
 button:hover:not(:disabled){opacity:.9}
 button:disabled{opacity:.42;cursor:not-allowed}
@@ -63,7 +93,7 @@ button.w{background:var(--g)}button.l{background:var(--r)}button.x{background:va
 .seg button{background:var(--card);color:var(--mu);border:1px solid var(--bd)}
 .seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 
-/* Panel nueva apuesta */
+/* Panel nueva posición */
 .next{background:linear-gradient(135deg,#4338ca,#6d28d9);color:#fff;border:0}
 .next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
 .next small{color:#ffffffcc;display:block;font-size:12px;margin-bottom:3px}
@@ -84,6 +114,10 @@ button.w{background:var(--g)}button.l{background:var(--r)}button.x{background:va
 .badge.boost{background:#fef3c7;color:#b45309}
 .badge.ref{background:var(--fbb);color:var(--fb)}
 
+/* Espacios publicitarios preparados */
+.ad-slot{border:1px dashed var(--bd);border-radius:12px;padding:10px;text-align:center;color:var(--mu);font-size:11.5px;margin-bottom:12px;background:var(--card)}
+.ad-anchor{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding:6px 10px;text-align:center;font-size:11px;color:var(--mu);z-index:50}
+
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:940px}
 th{font-size:12px;color:var(--mu);text-align:left;font-weight:600;padding:6px 8px}
@@ -101,7 +135,13 @@ svg{width:100%;height:auto;display:block}
 <body>
 <main>
 <header>
-  <h1>📈 Control de bank</h1>
+  <div class="brand">
+    <div class="logo">R</div>
+    <div>
+      <h1>RiskTracker</h1>
+      <small>Bankroll & Compounding Manager</small>
+    </div>
+  </div>
   <div class="hdr-acts">
     <span id="cloudStatus" class="cloud-pill">☁️ Conectando...</span>
     <button class="g-btn" id="googleLoginBtn" hidden>
@@ -117,192 +157,266 @@ svg{width:100%;height:auto;display:block}
   </div>
 </header>
 
-<nav class="tabs">
-  <button data-t="main" class="on">🎲 Apuestas</button>
-  <button data-t="stats">📊 Estadísticas</button>
-  <button data-t="cfg">⚙️ Configuración</button>
-</nav>
+<!-- ============ PANTALLA DE BIENVENIDA ============ -->
+<section id="welcomeView" class="welcome" hidden>
+  <span class="welcome-badge">🚀 Gestión de capital y riesgo</span>
+  <h2>Define tu reto y controla tu bankroll paso a paso</h2>
+  <p class="sub">Calcula automáticamente el importe óptimo de cada operación según tu cuota, gestiona bonos de reembolso y registra tu evolución en tiempo real.</p>
 
-<!-- ============ PESTAÑA PRINCIPAL ============ -->
-<section id="t-main">
-  <div class="grid">
-    <div class="card stat hi"><small>Bank global (Real + FB)</small><b id="sGlobal">0,00 €</b><span class="hint">Disponible total</span></div>
-    <div class="card stat"><small>Bank real disponible</small><b id="sBank">0,00 €</b><span class="hint">Dinero efectivo</span></div>
-    <div class="card stat fb"><small>Saldo Freebets</small><b id="sFb" class="pur">0,00 €</b><span class="hint">Reembolsos disponibles</span></div>
-    <div class="card stat"><small>En juego / Potencial</small><b id="sLock">0,00 €</b><span class="hint" id="sPot">Potencial: +0,00 €</span></div>
-    <div class="card stat"><small>Ingresado / Retirado</small><b id="sDepWd">0 € / 0 €</b><span class="hint" id="sNetDep">Balance caja: 0 €</span></div>
-    <div class="card stat"><small>Beneficio real total</small><b id="sProf">0,00 €</b><span class="hint" id="sPct">0.0% crecimiento</span></div>
+  <div class="presets">
+    <button type="button" data-pre="2,100,Reto 2 € → 100 €">🔥 Reto 2 € → 100 €</button>
+    <button type="button" data-pre="10,250,Reto 10 € → 250 €">📈 Reto 10 € → 250 €</button>
+    <button type="button" data-pre="50,1000,Reto 50 € → 1.000 €">💎 Reto 50 € → 1.000 €</button>
   </div>
 
-  <!-- Creador de apuesta -->
-  <div class="card next">
-    <div class="next-grid">
-      <div>
-        <small>Modalidad de deporte</small>
-        <select id="nSport">
-          <option value="⚽ Fútbol">⚽ Fútbol</option>
-          <option value="🎾 Tenis">🎾 Tenis</option>
-          <option value="🏀 Baloncesto">🏀 Baloncesto</option>
-          <option value="🏎️ Motor / F1">🏎️ Motor / F1</option>
-          <option value="🥊 Combate / MMA">🥊 Combate / MMA</option>
-          <option value="🎮 eSports">🎮 eSports</option>
-          <option value="🎲 Combinada / Otro">🎲 Combinada / Otro</option>
-        </select>
-      </div>
-      <div>
-        <small>Cuota base</small>
-        <input id="nOdds" type="number" min="1.01" step="0.01" value="2.00">
-      </div>
-      <div>
-        <small>Aumento cuota (%)</small>
-        <input id="nBoost" type="number" min="0" max="500" step="1" value="0" placeholder="0%">
-      </div>
-      <div>
-        <small>Importe a apostar (€)</small>
-        <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Auto">
-      </div>
-      <div>
-        <small>Cuota final</small>
-        <div class="big" id="nFinalOdds">2.00</div>
-        <small id="nPct">65.00% del bank</small>
-      </div>
-      <div>
-        <small>Beneficio potencial</small>
-        <div class="big" id="nPot">+0,00 €</div>
-        <small id="nRet">Retorno: 0,00 €</small>
-      </div>
+  <div class="w-grid">
+    <div>
+      <small class="sub">Nombre del reto</small>
+      <input id="wTitle" type="text" value="Reto 2 € → 100 €" placeholder="Ej: Reto 2 € → 100 €">
     </div>
-
-    <div class="next-foot">
-      <label class="chk">
-        <input type="checkbox" id="nIsFb">
-        🎁 Apostar con Freebets (<span id="nFbAvail">0,00 €</span> disp.)
-      </label>
-      <button class="primary" id="add">➕ Registrar apuesta</button>
+    <div>
+      <small class="sub">Capital inicial (€)</small>
+      <input id="wBank0" type="number" min="0.1" step="0.1" value="2">
+    </div>
+    <div>
+      <small class="sub">Meta / Objetivo (€)</small>
+      <input id="wGoal" type="number" min="1" step="1" value="100">
+    </div>
+    <div>
+      <small class="sub">% de riesgo base</small>
+      <input id="wPct" type="number" min="1" max="100" step="1" value="50">
     </div>
   </div>
 
-  <!-- Movimientos de caja -->
-  <div class="card" style="padding:11px 14px">
-    <div class="movs">
-      <strong style="font-size:13px">💳 Caja:</strong>
-      <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €">
-      <button id="dep" class="w s">💰 Meter dinero</button>
-      <button id="wdBtn" class="l s">🏧 Sacar dinero</button>
-    </div>
-  </div>
-
-  <!-- Historial -->
-  <div class="card tw">
-    <h2>Historial de movimientos y apuestas</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Deporte</th>
-          <th>Bank antes</th>
-          <th>Apuesta</th>
-          <th>Cuota</th>
-          <th>Potencial</th>
-          <th>Estado</th>
-          <th>Neto</th>
-          <th>Bank real</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="tb"></tbody>
-    </table>
-    <p style="margin-bottom:0"><button class="x s" id="reset">Empezar de nuevo</button></p>
+  <div class="w-actions">
+    <button class="start" id="wStartBtn">🎯 Empezar mi reto ahora</button>
+    <div class="divider">o sincroniza tu cuenta para no perder tu historial</div>
+    <button class="g-btn" id="wGoogleBtn" style="justify-content:center;padding:10px">
+      <svg style="width:17px;height:17px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+      Continuar con Google
+    </button>
   </div>
 </section>
 
-<!-- ============ ESTADÍSTICAS ============ -->
-<section id="t-stats" hidden>
-  <div class="seg" id="per">
-    <button data-p="day">Hoy</button>
-    <button data-p="month">Último mes</button>
-    <button data-p="all" class="on">Todo</button>
-  </div>
-  <div class="grid" id="stGrid"></div>
-  <div class="card"><h2>Rendimiento por deporte</h2><div id="sportStats" class="tw"></div></div>
-  <div class="card"><h2>Beneficio por apuesta</h2><div id="chBars"></div></div>
-  <div class="card"><h2>Evolución del bank real</h2><div id="chLine"></div></div>
-</section>
-
-<!-- ============ CONFIGURACIÓN ============ -->
-<section id="t-cfg" hidden>
-  <div class="card" style="border-color:var(--ac)">
-    <h2>🔐 Cuenta de Google y Nube (Firebase)</h2>
-    <p class="sub">Proyecto conectado: <b>bank-proj-c4170</b>. Inicia sesión con Google desde el botón superior para sincronizar tus datos entre dispositivos.</p>
-    <div class="grid">
-      <div><small class="sub">apiKey</small><input id="fbApiKey" type="text"></div>
-      <div><small class="sub">authDomain</small><input id="fbAuthDomain" type="text"></div>
-      <div><small class="sub">projectId</small><input id="fbProjectId" type="text"></div>
+<!-- ============ APLICACIÓN PRINCIPAL ============ -->
+<div id="appView" hidden>
+  <!-- Tarjeta Modo Reto -->
+  <div class="challenge" id="challengeBox">
+    <div class="ch-top">
+      <div class="ch-title">
+        <span>🎯</span>
+        <span id="chTitleText">Reto 2 € → 100 €</span>
+        <span class="ch-pill" id="chBadge">0% completado</span>
+      </div>
+      <div class="movs">
+        <button class="s x" id="editGoalBtn">✏️ Cambiar objetivo</button>
+      </div>
     </div>
-    <div class="movs">
-      <button class="s" id="fbSaveBtn">💾 Actualizar credenciales</button>
-      <button class="s x" id="fbResetDefBtn">Restaurar por defecto</button>
+    <div class="ch-nums">
+      <span>Actual: <b id="chCur">0,00 €</b></span>
+      <span id="chStep">0 operaciones cerradas</span>
+      <span>Objetivo: <b id="chGoalText">100,00 €</b></span>
     </div>
-    <p class="sub" id="fbMsg" style="margin:8px 0 0"></p>
+    <div class="bar-bg"><div class="bar-fill" id="chBar" style="width:0%"></div></div>
   </div>
 
-  <div class="card">
-    <h2>% del bank según la cuota</h2>
+  <nav class="tabs">
+    <button data-t="main" class="on">📊 Panel & Operaciones</button>
+    <button data-t="stats">📈 Analítica</button>
+    <button data-t="cfg">⚙️ Parámetros</button>
+  </nav>
+
+  <!-- ============ PESTAÑA PRINCIPAL ============ -->
+  <section id="t-main">
     <div class="grid">
-      <div><small class="sub">Modo</small>
-        <select id="cMode">
-          <option value="fijo">% fijo</option>
-          <option value="igual">Igualar beneficio (según cuota)</option>
-          <option value="tramos">Por tramos de cuota</option>
-        </select></div>
-      <div><small class="sub">% base del bank</small><input id="cBase" type="number" min="0.01" max="100" step="0.1"></div>
+      <div class="card stat hi"><small>Bankroll global (Real + Bono)</small><b id="sGlobal">0,00 €</b><span class="hint">Capital total disponible</span></div>
+      <div class="card stat"><small>Capital efectivo</small><b id="sBank">0,00 €</b><span class="hint">Saldo líquido</span></div>
+      <div class="card stat fb"><small>Saldo Freebets / Bonos</small><b id="sFb" class="pur">0,00 €</b><span class="hint">Reembolsos disponibles</span></div>
+      <div class="card stat"><small>En curso / Potencial</small><b id="sLock">0,00 €</b><span class="hint" id="sPot">Potencial: +0,00 €</span></div>
+      <div class="card stat"><small>Aportado / Retirado</small><b id="sDepWd">0 € / 0 €</b><span class="hint" id="sNetDep">Flujo neto: 0 €</span></div>
+      <div class="card stat"><small>Rendimiento neto</small><b id="sProf">0,00 €</b><span class="hint" id="sPct">0.0% crecimiento</span></div>
     </div>
-    <p class="sub" id="modeInfo"></p>
-    <div class="grid" id="bxRange">
-      <div><small class="sub">Cuota mínima del rango base</small><input id="cMin" type="number" min="1.01" step="0.01"></div>
-      <div><small class="sub">Cuota máxima del rango base</small><input id="cMax" type="number" min="1.01" step="0.01"></div>
+
+    <!-- Creador de operación -->
+    <div class="card next">
+      <div class="next-grid">
+        <div>
+          <small>Categoría / Deporte</small>
+          <select id="nSport">
+            <option value="⚽ Fútbol">⚽ Fútbol</option>
+            <option value="🎾 Tenis">🎾 Tenis</option>
+            <option value="🏀 Baloncesto">🏀 Baloncesto</option>
+            <option value="🏎️ Motor / F1">🏎️ Motor / F1</option>
+            <option value="🥊 Combate / MMA">🥊 Combate / MMA</option>
+            <option value="🎮 eSports">🎮 eSports</option>
+            <option value="🎲 Combinada / Otro">🎲 Combinada / Otro</option>
+          </select>
+        </div>
+        <div>
+          <small>Cuota / Multiplicador</small>
+          <input id="nOdds" type="number" min="1.01" step="0.01" value="2.00">
+        </div>
+        <div>
+          <small>Boost / Mejora (%)</small>
+          <input id="nBoost" type="number" min="0" max="500" step="1" value="0" placeholder="0%">
+        </div>
+        <div>
+          <small>Importe asignado (€)</small>
+          <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Auto">
+        </div>
+        <div>
+          <small>Cuota final</small>
+          <div class="big" id="nFinalOdds">2.00</div>
+          <small id="nPct">50.00% del capital</small>
+        </div>
+        <div>
+          <small>Beneficio potencial</small>
+          <div class="big" id="nPot">+0,00 €</div>
+          <small id="nRet">Retorno: 0,00 €</small>
+        </div>
+      </div>
+
+      <div class="next-foot">
+        <label class="chk">
+          <input type="checkbox" id="nIsFb">
+          🎁 Usar saldo Freebet (<span id="nFbAvail">0,00 €</span> disp.)
+        </label>
+        <button class="primary" id="add">➕ Registrar operación</button>
+      </div>
     </div>
-    <div id="bxTiers" class="tw">
-      <table style="min-width:420px">
-        <thead><tr><th>Cuota desde</th><th>Cuota hasta</th><th>% del bank</th><th></th></tr></thead>
-        <tbody id="tiers"></tbody>
+
+    <!-- Movimientos de caja -->
+    <div class="card" style="padding:11px 14px">
+      <div class="movs">
+        <strong style="font-size:13px">💳 Gestión de caja:</strong>
+        <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €">
+        <button id="dep" class="w s">💰 Aportar capital</button>
+        <button id="wdBtn" class="l s">🏧 Retirar beneficios</button>
+      </div>
+    </div>
+
+    <!-- Espacio publicitario integrado (AdSense / Monetag / Adsterra) -->
+    <div class="ad-slot" id="ad-mid">
+      <!-- Pega aquí tu bloque de anuncio horizontal (728x90 / Responsive) -->
+      Espacio patrocinado · RiskTracker
+    </div>
+
+    <!-- Historial -->
+    <div class="card tw">
+      <h2>Registro histórico de operaciones</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Categoría</th>
+            <th>Capital previo</th>
+            <th>Importe</th>
+            <th>Cuota</th>
+            <th>Potencial</th>
+            <th>Estado</th>
+            <th>Resultado</th>
+            <th>Capital tras op.</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
       </table>
-      <p><button class="s" id="addTier">➕ Añadir tramo</button></p>
+      <p style="margin-bottom:0;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="x s" id="reset">Reiniciar reto desde cero</button>
+        <button class="x s" id="showWelcomeBtn">Asistente de inicio</button>
+      </p>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>🧮 Calculadora rápida</h2>
-    <div class="grid">
-      <div><small class="sub">Cuota base</small><input id="cOdds" type="number" min="1.01" step="0.01" placeholder="Ej: 2.50"></div>
-      <div><small class="sub">Aumento (%)</small><input id="cBoost" type="number" min="0" step="1" value="0"></div>
-      <div><small class="sub">Bank (vacío = actual)</small><input id="cBank" type="number" min="0" step="0.01" placeholder="Actual"></div>
+  <!-- ============ ESTADÍSTICAS ============ -->
+  <section id="t-stats" hidden>
+    <div class="seg" id="per">
+      <button data-p="day">Hoy</button>
+      <button data-p="month">Último mes</button>
+      <button data-p="all" class="on">Todo</button>
     </div>
-    <div class="grid" id="cOut" style="margin:0"></div>
-  </div>
+    <div class="grid" id="stGrid"></div>
+    <div class="card"><h2>Rendimiento por categoría</h2><div id="sportStats" class="tw"></div></div>
+    <div class="card"><h2>Resultado neto por operación</h2><div id="chBars"></div></div>
+    <div class="card"><h2>Curva de crecimiento del capital</h2><div id="chLine"></div></div>
+  </section>
 
-  <div class="card">
-    <h2>💾 Copia de seguridad local (JSON)</h2>
-    <p class="sub">Exporta tus datos a un archivo o restaura una copia manual.</p>
-    <div class="movs">
-      <button class="s" id="expBtn">⬇️ Exportar JSON</button>
-      <button class="s x" id="impBtn">⬆️ Importar JSON</button>
-      <input type="file" id="impFile" accept=".json" hidden>
+  <!-- ============ CONFIGURACIÓN ============ -->
+  <section id="t-cfg" hidden>
+    <div class="card" style="border-color:var(--pur)">
+      <h2>🎯 Configuración del Modo Reto</h2>
+      <div class="grid">
+        <div><small class="sub">Título del reto</small><input id="cfgGoalTitle" type="text" placeholder="Ej: Reto 2 € → 100 €"></div>
+        <div><small class="sub">Meta objetivo (€, 0 = ocultar barra)</small><input id="cfgGoalAmt" type="number" min="0" step="1" placeholder="100"></div>
+      </div>
+      <button class="s" id="saveGoalBtn">Guardar objetivo</button>
     </div>
-  </div>
-</section>
+
+    <div class="card">
+      <h2>📐 Estrategia de gestión de riesgo (% Stake)</h2>
+      <div class="grid">
+        <div><small class="sub">Modelo matemático</small>
+          <select id="cMode">
+            <option value="fijo">% fijo del capital</option>
+            <option value="igual">Beneficio constante (ajustado por cuota)</option>
+            <option value="tramos">Por tramos de cuota</option>
+          </select></div>
+        <div><small class="sub">% base del bankroll</small><input id="cBase" type="number" min="0.01" max="100" step="0.1"></div>
+      </div>
+      <p class="sub" id="modeInfo"></p>
+      <div class="grid" id="bxRange">
+        <div><small class="sub">Cuota mínima del rango base</small><input id="cMin" type="number" min="1.01" step="0.01"></div>
+        <div><small class="sub">Cuota máxima del rango base</small><input id="cMax" type="number" min="1.01" step="0.01"></div>
+      </div>
+      <div id="bxTiers" class="tw">
+        <table style="min-width:420px">
+          <thead><tr><th>Cuota desde</th><th>Cuota hasta</th><th>% del capital</th><th></th></tr></thead>
+          <tbody id="tiers"></tbody>
+        </table>
+        <p><button class="s" id="addTier">➕ Añadir tramo</button></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧮 Simulador de interés compuesto y posición</h2>
+      <div class="grid">
+        <div><small class="sub">Cuota base</small><input id="cOdds" type="number" min="1.01" step="0.01" placeholder="Ej: 2.00"></div>
+        <div><small class="sub">Boost (%)</small><input id="cBoost" type="number" min="0" step="1" value="0"></div>
+        <div><small class="sub">Capital (vacío = actual)</small><input id="cBank" type="number" min="0" step="0.01" placeholder="Actual"></div>
+      </div>
+      <div class="grid" id="cOut" style="margin:0"></div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Copia de seguridad local (JSON)</h2>
+      <div class="movs">
+        <button class="s" id="expBtn">⬇️ Exportar JSON</button>
+        <button class="s x" id="impBtn">⬆️ Importar JSON</button>
+        <input type="file" id="impFile" accept=".json" hidden>
+      </div>
+    </div>
+  </section>
+</div>
 </main>
+
+<!-- Banner inferior fijo (Anchor Ad) -->
+<div class="ad-anchor" id="ad-bottom">
+  <!-- Pega aquí tu script de banner inferior móvil -->
+  RiskTracker · Gestión inteligente de capital
+</div>
 
 <script type="module">
 import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const K="bank65-v2";
-const K_FB="bank65-firebase-cfg";
+const K="risktracker-v1";
 const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
 const DEF={
-  bank0:0,bets:[],mode:"fijo",refMin:1.2,refMax:1.3,refPct:65,theme:"",updatedAt:0,
+  started:false,
+  goalTitle:"Reto 2 € → 100 €",
+  goalAmount:100,
+  bank0:2,bets:[],mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
   tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}]
 };
 const DEFAULT_FB={
@@ -316,13 +430,13 @@ const DEFAULT_FB={
 };
 
 let S=JSON.parse(JSON.stringify(DEF));
-let FBCFG=Object.assign({},DEFAULT_FB);
 
 try{
-  const r=JSON.parse(localStorage.getItem(K)||localStorage.getItem("bank65-v1")||"null");
-  if(r){S=Object.assign(S,r);if(!r.mode&&r.adj)S.mode="igual"}
-  const fc=JSON.parse(localStorage.getItem(K_FB)||"null");
-  if(fc&&fc.apiKey)FBCFG=Object.assign(FBCFG,fc);
+  const r=JSON.parse(localStorage.getItem(K)||localStorage.getItem("bank65-v2")||"null");
+  if(r){
+    S=Object.assign(S,r);
+    if(r.bets&&r.bets.length>0)S.started=true;
+  }
 }catch(e){}
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
@@ -346,23 +460,14 @@ function setCloudBadge(state,text){
 
 /* ---------- Firebase Auth + Firestore ---------- */
 async function initFirebase(){
-  if(unsubDoc){unsubDoc();unsubDoc=null}
   for(const app of getApps())await deleteApp(app);
-
-  if(!FBCFG.apiKey||!FBCFG.authDomain||!FBCFG.projectId){
-    $("googleLoginBtn").hidden=true;
-    $("userChip").hidden=true;
-    setCloudBadge("","☁️ Solo local");
-    return;
-  }
-
   try{
-    const app=initializeApp(FBCFG);
+    const app=initializeApp(DEFAULT_FB);
     fbAuth=getAuth(app);
     fbAuth.useDeviceLanguage();
     fbDb=getFirestore(app);
     $("googleLoginBtn").hidden=false;
-    setCloudBadge("","☁️ Sin sesión iniciada");
+    setCloudBadge("","☁️ Modo local");
 
     onAuthStateChanged(fbAuth,async user=>{
       currentUser=user;
@@ -373,39 +478,40 @@ async function initFirebase(){
         $("userChip").hidden=false;
         $("userName").textContent=user.displayName||user.email;
         $("userAvatar").src=user.photoURL||"";
-        setCloudBadge("","☁️ Conectando...");
+        setCloudBadge("","☁️ Sincronizando...");
 
         const ref=doc(fbDb,"users",user.uid,"bank","main");
         const snap=await getDoc(ref);
-        if(!snap.exists()&&(S.bets.length||S.bank0)){
+        if(!snap.exists()&&(S.bets.length||S.started)){
           await setDoc(ref,S);
         }
 
         unsubDoc=onSnapshot(ref,docSnap=>{
           if(!docSnap.exists())return;
           const remote=docSnap.data();
-          if((remote.updatedAt||0)>(S.updatedAt||0)||(!S.bets.length&&!S.bank0)){
+          if((remote.updatedAt||0)>(S.updatedAt||0)||(!S.bets.length&&!S.started)){
             isRemoteUpdate=true;
             S=Object.assign(JSON.parse(JSON.stringify(DEF)),remote);
+            if(S.bets&&S.bets.length>0)S.started=true;
             if(S.theme)document.documentElement.dataset.theme=S.theme;
             try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
             render();
             isRemoteUpdate=false;
           }
-          setCloudBadge("ok","☁️ Sincronizado con Google");
+          setCloudBadge("ok","☁️ Guardado en Google");
         },err=>{
           console.error(err);
-          setCloudBadge("err","⚠️ Error de permisos Firestore");
+          setCloudBadge("err","⚠️ Error permisos nube");
         });
       }else{
         $("googleLoginBtn").hidden=false;
         $("userChip").hidden=true;
-        setCloudBadge("","☁️ Inicia sesión para sincronizar");
+        setCloudBadge("","☁️ Sin sesión");
       }
     });
   }catch(err){
     console.error(err);
-    setCloudBadge("err","⚠️ Config Firebase inválida");
+    setCloudBadge("err","⚠️ Sin conexión nube");
   }
 }
 
@@ -417,33 +523,33 @@ async function save(){
     setCloudBadge("","☁️ Guardando...");
     try{
       await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S);
-      setCloudBadge("ok","☁️ Sincronizado con Google");
+      setCloudBadge("ok","☁️ Guardado en Google");
     }catch(err){
       console.error(err);
-      setCloudBadge("err","⚠️ Error al guardar en nube");
+      setCloudBadge("err","⚠️ Error nube");
     }
   }
 }
 
-$("googleLoginBtn").onclick=async()=>{
+async function triggerGoogleLogin(){
   if(!fbAuth)return;
   if(location.protocol==="file:"){
-    alert("Google no permite iniciar sesión abriendo el archivo como file:///. Ábrelo desde GitHub Pages (https://953959-bot.github.io/bank-proj/) o un servidor local.");
+    alert("Abre la web desde GitHub Pages (https://953959-bot.github.io/bank-proj/) para iniciar sesión con Google.");
     return;
   }
   try{
     const provider=new GoogleAuthProvider();
     await signInWithPopup(fbAuth,provider);
   }catch(err){
-    alert("No se pudo iniciar sesión con Google: "+err.message);
+    alert("No se pudo iniciar sesión: "+err.message);
   }
-};
+}
 
-$("logoutBtn").onclick=async()=>{
-  if(fbAuth)await signOut(fbAuth);
-};
+$("googleLoginBtn").onclick=triggerGoogleLogin;
+$("wGoogleBtn").onclick=triggerGoogleLogin;
+$("logoutBtn").onclick=async()=>{if(fbAuth)await signOut(fbAuth)};
 
-/* ---------- Cálculos financieros ---------- */
+/* ---------- Cálculos ---------- */
 function effOdds(odds,boost){
   const b=num(boost);
   if(b<=0||odds<=1)return odds;
@@ -524,10 +630,36 @@ const sg=n=>(n>0?"+":n<0?"−":"")+eur(Math.abs(n));
 const cl=n=>n>0?"pos":n<0?"neg":"neu";
 
 function render(){
+  $("welcomeView").hidden=!!S.started;
+  $("appView").hidden=!S.started;
+  if(!S.started)return;
+
   const c=calc();
+  rChallenge(c);
   rMain(c);
   if(tab==="stats")rStats(c);
   if(tab==="cfg")rCfg();
+}
+
+/* ---------- Barra Modo Reto ---------- */
+function rChallenge(c){
+  const goal=num(S.goalAmount);
+  $("challengeBox").hidden=goal<=0;
+  if(goal<=0)return;
+
+  const cur=rnd(c.global+c.lock+c.lockFb);
+  const pct=Math.max(0,Math.min(100,(cur/goal)*100));
+  const done=cur>=goal;
+  const closedCount=c.rows.filter(r=>r.type==="bet"&&r.net!==null).length;
+
+  $("chTitleText").textContent=S.goalTitle||`Reto ${eur(S.bank0)} → ${eur(goal)}`;
+  $("chBadge").textContent=done?"🏆 ¡Objetivo cumplido!":`${pct.toFixed(1)}% completado`;
+  $("chBadge").className="ch-pill"+(done?" done":"");
+  $("chCur").textContent=eur(cur);
+  $("chStep").textContent=`${closedCount} ${closedCount===1?"operación cerrada":"operaciones cerradas"}`;
+  $("chGoalText").textContent=eur(goal);
+  $("chBar").style.width=pct+"%";
+  $("chBar").className="bar-fill"+(done?" done":"");
 }
 
 /* ---------- Principal ---------- */
@@ -542,7 +674,7 @@ function rMain(c){
   $("sLock").textContent=eur(c.lock)+(c.lockFb>0?` (+${eur(c.lockFb)} FB)`:"");
   $("sPot").textContent="Beneficio potencial: "+sg(c.potOpen);
   $("sDepWd").textContent=`${eur(c.dep)} / ${eur(c.wd)}`;
-  $("sNetDep").textContent=`Balance caja: ${sg(c.dep-c.wd)}`;
+  $("sNetDep").textContent=`Flujo neto: ${sg(c.dep-c.wd)}`;
   $("sProf").textContent=sg(prof);$("sProf").className=cl(prof);
   $("sPct").textContent=(g>0?"+":"")+g.toFixed(1)+"% crecimiento";$("sPct").className="hint "+cl(g);
   $("nFbAvail").textContent=eur(c.fb);
@@ -556,8 +688,8 @@ function rMain(c){
   tb.innerHTML=`
     <tr class="ini">
       <td>🏦 Inicial</td>
-      <td>Bank real de partida</td>
-      <td><input id="bank0" type="number" min="0" step="0.01" placeholder="Bank €" value="${S.bank0||""}" title="Bank real inicial"></td>
+      <td>Capital de partida</td>
+      <td><input id="bank0" type="number" min="0" step="0.01" placeholder="Capital €" value="${S.bank0||""}" title="Capital inicial"></td>
       <td colspan="5" class="sub" style="font-weight:400">Edita aquí tu capital inicial en efectivo</td>
       <td><b>${eur(S.bank0)}</b></td>
       <td></td>
@@ -567,11 +699,11 @@ function rMain(c){
     const i=r.i,tr=document.createElement("tr");
 
     if(r.type==="dep"){
-      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>💰 Ingreso de dinero</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Ingreso</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
+      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>💰 Aportación de capital</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Aportación</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
       tb.appendChild(tr);return;
     }
     if(r.type==="wd"){
-      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>🏧 Retirada de dinero</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Retirada</td><td><b class="neg">−${eur(r.out)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
+      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>🏧 Retirada de beneficios</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Retirada</td><td><b class="neg">−${eur(r.out)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
       tb.appendChild(tr);return;
     }
 
@@ -586,7 +718,7 @@ function rMain(c){
     const sportLabel=r.b.sport||r.b.note||"⚽ Fútbol";
     const sportOpts=SPORTS.map(sp=>`<option value="${sp}" ${sp===sportLabel?"selected":""}>${sp}</option>`).join("");
 
-    const resLabel=r.b.res==="w"?"✅ Ganada":r.b.refundFb?"⚪ Perdida (FB)":r.isFb&&r.b.res==="l"?"⚪ Perdida (FB)":r.b.res==="l"?"❌ Perdida":"⏳ Pendiente";
+    const resLabel=r.b.res==="w"?"✅ Acertada":r.b.refundFb?"⚪ Reembolsada (FB)":r.isFb&&r.b.res==="l"?"⚪ Fallada (FB)":r.b.res==="l"?"❌ Fallada":"⏳ En curso";
     const netHtml=r.net===null
       ?`<small class="sub">−${eur(r.stake)} ${r.isFb?"FB":""}</small>`
       :`<b class="${isGreyLoss?"neu":r.net>=0?"pos":"neg"}">${r.isFb&&r.b.res==="l"?"0,00 €":sg(r.net)}</b>`;
@@ -596,7 +728,7 @@ function rMain(c){
       acts=`<button class="s w" data-a="w" data-i="${i}">Ganada</button> `;
       acts+=`<button class="s l" data-a="l" data-i="${i}">Perdida</button> `;
       if(!r.isFb){
-        acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Perdida con reembolso de ${eur(r.stake)} en Freebet">🎁 Freebet</button> `;
+        acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Reembolso de ${eur(r.stake)} en Freebet">🎁 Freebet</button> `;
       }
     }else{
       acts+=`<button class="s x" data-a="p" data-i="${i}">Reabrir</button> `;
@@ -640,10 +772,10 @@ function updateNext(c){
     $("nFinalOdds").textContent=fO.toFixed(2)+(boost>0?` (+${boost}%)`:"");
     $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" € (Auto)":"0.00 €";
     $("nPct").textContent=custom>0
-      ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}% de ${isFb?"FB":"bank"})`
-      :isFb?`Total Freebets disponibles (${eur(autoStake)})`:`Auto: ${(p*100).toFixed(1)}% de tu bank (${eur(autoStake)})`;
+      ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}% de ${isFb?"FB":"capital"})`
+      :isFb?`Total Freebets disponibles (${eur(autoStake)})`:`Auto: ${(p*100).toFixed(1)}% de tu capital (${eur(autoStake)})`;
     $("nPot").textContent="+"+eur(pot);
-    $("nRet").textContent=isFb?`Pago neto (sin stake): ${eur(ret)}`:`Retorno total: ${eur(ret)}`;
+    $("nRet").textContent=isFb?`Ganancia neta (sin stake): ${eur(ret)}`:`Retorno total: ${eur(ret)}`;
     $("add").disabled=stake<=0||stake>avail;
   }else{
     $("nFinalOdds").textContent="—";
@@ -667,15 +799,15 @@ function rStats(c){
   const wd=c.rows.filter(r=>r.type==="wd"&&ok(r.date)).reduce((a,r)=>a+r.out,0);
 
   $("stGrid").innerHTML=
-    box("Apuestas cerradas",bets.length)+
-    box("Ganadas / Perdidas",w+" / "+l)+
-    box("Acierto",(bets.length?Math.round(w/bets.length*100):0)+"%")+
+    box("Operaciones cerradas",bets.length)+
+    box("Acertadas / Falladas",w+" / "+l)+
+    box("Tasa de acierto",(bets.length?Math.round(w/bets.length*100):0)+"%")+
     box("Beneficio neto",sg(profit),cl(profit))+
-    box("Apostado (dinero real)",eur(staked))+
+    box("Capital arriesgado",eur(staked))+
     box("Yield / ROI",(staked?(profit/staked*100).toFixed(1):"0.0")+"%",cl(profit))+
-    box("Mejor apuesta",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
-    box("Peor apuesta",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
-    box("Ingresado",eur(dep))+
+    box("Mejor operación",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
+    box("Peor operación",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
+    box("Aportado",eur(dep))+
     box("Retirado",eur(wd));
 
   const bySport={};
@@ -689,9 +821,9 @@ function rStats(c){
   });
   const spKeys=Object.keys(bySport);
   if(!spKeys.length){
-    $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas por deporte en este periodo.</div>';
+    $("sportStats").innerHTML='<div class="empty">Aún no hay operaciones cerradas por categoría en este periodo.</div>';
   }else{
-    $("sportStats").innerHTML=`<table style="min-width:500px"><thead><tr><th>Modalidad</th><th>Apuestas</th><th>Acierto</th><th>Apostado</th><th>Beneficio</th><th>ROI</th></tr></thead><tbody>`+
+    $("sportStats").innerHTML=`<table style="min-width:500px"><thead><tr><th>Categoría</th><th>Operaciones</th><th>Acierto</th><th>Arriesgado</th><th>Beneficio</th><th>ROI</th></tr></thead><tbody>`+
       spKeys.map(k=>{
         const d=bySport[k],acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0";
         return `<tr><td><b>${k}</b></td><td>${d.n} (${d.w}G / ${d.n-d.w}P)</td><td>${acc}%</td><td>${eur(d.staked)}</td><td class="${cl(d.net)}"><b>${sg(d.net)}</b></td><td class="${cl(d.net)}">${roi}%</td></tr>`;
@@ -703,7 +835,7 @@ function rStats(c){
 }
 
 function chart(rs,el){
-  if(!rs.length){el.innerHTML='<div class="empty">No hay apuestas cerradas en este periodo.</div>';return}
+  if(!rs.length){el.innerHTML='<div class="empty">No hay operaciones cerradas en este periodo.</div>';return}
   rs=rs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const gs=[];
   rs.forEach(r=>{const g=gs[gs.length-1];if(g&&g.d===r.date)g.items.push(r);else gs.push({d:r.date,items:[r]})});
@@ -722,7 +854,7 @@ function chart(rs,el){
       const h=val===0?6:Math.max(3,Math.abs(val)/rng*ph);
       const y=val>=0?y0-h:y0,ty=val>=0?y-5:y+h+13;
       const cls=isGreyLoss?"bfb":val>=0?"bw":"bl";
-      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="6"><title>${dm(g.d)}: ${sg(val)}${r.b.refundFb?" (Reembolso FB)":""}</title></rect>`;
+      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="6"><title>${dm(g.d)}: ${sg(val)}</title></rect>`;
       if(bw>=30)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${val===0?"FB":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
       x+=bw+(i<g.items.length-1?ing:0);
     });
@@ -743,7 +875,7 @@ function line(pts,el){
   pts.forEach((r,i)=>{
     const isGreyLoss=r.type==="bet"&&r.b.res==="l"&&(r.isFb||r.b.refundFb);
     const k=r.type==="dep"||r.type==="wd"?"dc":isGreyLoss?"bfb":r.net>=0?"bw":"bl";
-    const t=r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":isGreyLoss?"Perdida (FB)":r.net>=0?"Ganada":"Perdida";
+    const t=r.type==="dep"?"Aportación":r.type==="wd"?"Retirada":isGreyLoss?"Reembolso FB":r.net>=0?"Acertada":"Fallada";
     s+=`<circle class="${k}" cx="${X(i)}" cy="${Y(r.after)}" r="4.5"><title>${dm(r.date)} · ${t} · ${eur(r.after)}</title></circle>`;
   });
   s+=`<text class="tt" x="${pl}" y="14">máx ${eur(mx)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="14">mín ${eur(mn)}</text><text class="tt" x="${pl}" y="${H-8}">${dm(pts[0].date)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="${H-8}">${dm(pts[n-1].date)}</text>`;
@@ -752,14 +884,13 @@ function line(pts,el){
 
 /* ---------- Configuración ---------- */
 const INFO={
-  fijo:"Siempre apuestas el % base, sea cual sea la cuota.",
-  igual:"Dentro del rango de cuotas apuestas el % base. Fuera de él, se ajusta para ganar lo mismo (nunca más del % base).",
-  tramos:"Cada tramo de cuotas tiene su propio %. Si una cuota no cae en ningún tramo, se usa el % base."
+  fijo:"Arriesgas siempre el % base sobre tu capital actual.",
+  igual:"Dentro del rango base arriesgas el % fijo. En cuotas mayores se reduce proporcionalmente para mantener un beneficio constante.",
+  tramos:"Define un % de riesgo distinto según el rango de cuota."
 };
 function rCfg(){
-  $("fbApiKey").value=FBCFG.apiKey||"";
-  $("fbAuthDomain").value=FBCFG.authDomain||"";
-  $("fbProjectId").value=FBCFG.projectId||"";
+  $("cfgGoalTitle").value=S.goalTitle||"";
+  $("cfgGoalAmt").value=S.goalAmount||0;
   $("cMode").value=S.mode;$("cBase").value=S.refPct;$("cMin").value=S.refMin;$("cMax").value=S.refMax;
   $("modeInfo").textContent=INFO[S.mode];
   $("bxRange").hidden=S.mode!=="igual";$("bxTiers").hidden=S.mode!=="tramos";
@@ -768,12 +899,12 @@ function rCfg(){
 }
 function updateCalc(){
   const c=calc(),bk=num($("cBank").value)||c.bank,o=num($("cOdds").value),bst=num($("cBoost").value),out=$("cOut");
-  if(o<=1){out.innerHTML='<div class="empty">Escribe una cuota para calcular.</div>';return}
+  if(o<=1){out.innerHTML='<div class="empty">Escribe una cuota para simular.</div>';return}
   const fo=effOdds(o,bst),p=pctFor(fo),st=bk*p;
   out.innerHTML=
     box("Cuota final",fo.toFixed(2))+
-    box("% del bank",(p*100).toFixed(2)+"%")+
-    box("Importe a apostar",eur(st))+
+    box("% del capital",(p*100).toFixed(2)+"%")+
+    box("Importe asignado",eur(st))+
     box("Beneficio potencial","+"+eur(st*(fo-1)),"pos");
 }
 
@@ -787,28 +918,46 @@ function showTab(t){
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
 
+/* Presets y Pantalla de Bienvenida */
+document.querySelectorAll(".presets button").forEach(b=>{
+  b.onclick=()=>{
+    const [b0,gl,ttl]=b.dataset.pre.split(",");
+    $("wBank0").value=b0;
+    $("wGoal").value=gl;
+    $("wTitle").value=ttl;
+  };
+});
+
+$("wStartBtn").onclick=()=>{
+  S.bank0=Math.max(0,rnd(num($("wBank0").value)));
+  S.goalAmount=Math.max(0,rnd(num($("wGoal").value)));
+  S.goalTitle=$("wTitle").value.trim()||`Reto ${eur(S.bank0)} → ${eur(S.goalAmount)}`;
+  S.refPct=Math.max(0.1,Math.min(100,num($("wPct").value)||50));
+  S.started=true;
+  save();render();
+};
+
+$("showWelcomeBtn").onclick=()=>{
+  $("wTitle").value=S.goalTitle||"Reto 2 € → 100 €";
+  $("wBank0").value=S.bank0||2;
+  $("wGoal").value=S.goalAmount||100;
+  $("wPct").value=S.refPct||50;
+  S.started=false;
+  render();
+};
+
+$("editGoalBtn").onclick=()=>showTab("cfg");
+$("saveGoalBtn").onclick=()=>{
+  S.goalTitle=$("cfgGoalTitle").value.trim()||"Mi Reto";
+  S.goalAmount=Math.max(0,rnd(num($("cfgGoalAmt").value)));
+  save();showTab("main");
+};
+
 $("themeBtn").onclick=()=>{
   const cur=document.documentElement.dataset.theme;
   const next=cur==="dark"?"light":"dark";
   document.documentElement.dataset.theme=next;
   S.theme=next;save();
-};
-
-$("fbSaveBtn").onclick=async()=>{
-  FBCFG.apiKey=$("fbApiKey").value.trim();
-  FBCFG.authDomain=$("fbAuthDomain").value.trim();
-  FBCFG.projectId=$("fbProjectId").value.trim();
-  localStorage.setItem(K_FB,JSON.stringify(FBCFG));
-  $("fbMsg").textContent="Configuración guardada.";
-  await initFirebase();
-};
-
-$("fbResetDefBtn").onclick=async()=>{
-  FBCFG=Object.assign({},DEFAULT_FB);
-  localStorage.removeItem(K_FB);
-  rCfg();
-  $("fbMsg").textContent="Credenciales del proyecto restauradas.";
-  await initFirebase();
 };
 
 ["nOdds","nBoost","nCustomStake","nIsFb"].forEach(id=>$(id).addEventListener("input",()=>updateNext()));
@@ -854,14 +1003,14 @@ $("wdBtn").onclick=()=>{
   const c=calc();
   const v=rnd(num($("dAmt").value));
   if(v<=0)return;
-  if(v>c.bank){alert("No puedes retirar más dinero del que tienes en tu bank real disponible ("+eur(c.bank)+").");return}
+  if(v>c.bank){alert("No puedes retirar más capital del disponible ("+eur(c.bank)+").");return}
   S.bets.push({t:"w",date:today(),amount:v});
   $("dAmt").value="";save();render();
 };
 
 $("reset").onclick=()=>{
-  if(confirm("¿Borrar todas las apuestas y movimientos para empezar de nuevo? Se mantiene tu configuración.")){
-    S.bank0=0;S.bets=[];save();render();
+  if(confirm("¿Reiniciar todas las operaciones del reto actual?")){
+    S.bets=[];save();render();
   }
 };
 
@@ -904,7 +1053,7 @@ $("expBtn").onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=`control-bank-${today()}.json`;
+  a.download=`risktracker-${today()}.json`;
   a.click();
 };
 $("impBtn").onclick=()=>$("impFile").click();
@@ -914,7 +1063,7 @@ $("impFile").onchange=e=>{
   rd.onload=()=>{
     try{
       const data=JSON.parse(rd.result);
-      if(data&&Array.isArray(data.bets)){S=Object.assign(S,data);save();render();alert("Datos importados correctamente.")}
+      if(data&&Array.isArray(data.bets)){S=Object.assign(S,data);S.started=true;save();render();alert("Datos importados correctamente.")}
       else alert("El archivo no tiene un formato válido.");
     }catch(err){alert("Error al leer el archivo JSON.")}
   };
