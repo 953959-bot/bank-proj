@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de bank</title>
+<style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--tx:#161a2b;--mu:#6b7189;--bd:#e3e7f2;
+  --ac:#4f6bff;--g:#16a34a;--r:#dc2626;--gb:#dcfce7;--rb:#fee2e2;
+  --fb:#64748b;--fbb:#e2e8f0;--pur:#7c3aed;--purb:#ede9fe;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e111c;--card:#171b2b;--tx:#eef0fa;--mu:#8d93ae;--bd:#262b42;
+    --ac:#7a8dff;--g:#34d399;--r:#f87171;--gb:#12372a;--rb:#3b1a1f;
+    --fb:#94a3b8;--fbb:#1e2538;--pur:#a78bfa;--purb:#2e1d59;
+    color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e111c;--card:#171b2b;--tx:#eef0fa;--mu:#8d93ae;--bd:#262b42;
+  --ac:#7a8dff;--g:#34d399;--r:#f87171;--gb:#12372a;--rb:#3b1a1f;
+  --fb:#94a3b8;--fbb:#1e2538;--pur:#a78bfa;--purb:#2e1d59;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 48px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+.hdr-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cloud-pill{font-size:12px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);display:inline-flex;align-items:center;gap:6px}
+.cloud-pill.ok{color:var(--g);border-color:var(--g)}
+.cloud-pill.err{color:var(--r);border-color:var(--r)}
+.g-btn{background:#fff;color:#1f2937;border:1px solid var(--bd);display:inline-flex;align-items:center;gap:7px;padding:6px 12px;font-size:13px}
+.user-chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--bd);padding:4px 10px 4px 5px;border-radius:99px;font-size:12.5px}
+.user-chip img{width:22px;height:22px;border-radius:50%}
+.sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;background:transparent;color:var(--mu);padding:9px 6px}
+.tabs button.on{background:var(--ac);color:#fff}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.stat{margin:0;position:relative}
+.stat small{color:var(--mu);display:block;font-size:11.5px;margin-bottom:2px}
+.stat b{font-size:20px;display:block}
+.stat span.hint{font-size:11px;color:var(--mu)}
+.stat.hi{border-color:var(--ac)}
+.stat.fb{border-color:var(--pur)}
+.pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--fb)}.pur{color:var(--pur)}
+h2{font-size:15px;margin:0 0 10px}
+input,select,textarea{width:100%;padding:7px 9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:70px}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 13px;font:inherit;font-weight:600;background:var(--ac);color:#fff;transition:opacity .15s}
+button:hover:not(:disabled){opacity:.9}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.s{padding:5px 8px;font-size:12px;border-radius:8px}
+button.w{background:var(--g)}button.l{background:var(--r)}button.x{background:var(--bd);color:var(--mu)}button.fb-btn{background:var(--fb);color:#fff}
+.seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{background:var(--card);color:var(--mu);border:1px solid var(--bd)}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+
+/* Panel nueva apuesta */
+.next{background:linear-gradient(135deg,#4338ca,#6d28d9);color:#fff;border:0}
+.next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.next small{color:#ffffffcc;display:block;font-size:12px;margin-bottom:3px}
+.next .big{font-size:24px;font-weight:700;line-height:1.15}
+.next input,.next select{background:#ffffff24;color:#fff;border-color:#ffffff45}
+.next select option{background:#1e1b4b;color:#fff}
+.next input::placeholder{color:#ffffff99}
+.next-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff26}
+.chk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;font-weight:600;background:#ffffff1c;padding:6px 11px;border-radius:10px;user-select:none}
+.chk input{width:16px;height:16px;min-width:16px;margin:0;accent-color:#34d399}
+.next button.primary{background:#fff;color:#4338ca}
+
+/* Barra movimientos */
+.movs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.movs input{width:130px}
+.badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;vertical-align:middle}
+.badge.fb{background:var(--purb);color:var(--pur)}
+.badge.boost{background:#fef3c7;color:#b45309}
+.badge.ref{background:var(--fbb);color:var(--fb)}
+
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:940px}
+th{font-size:12px;color:var(--mu);text-align:left;font-weight:600;padding:6px 8px}
+td{padding:7px 8px;border-top:1px solid var(--bd);vertical-align:middle}
+tr.won td{background:var(--gb)}
+tr.lost td{background:var(--rb)}
+tr.lost-fb td{background:var(--fbb);color:var(--fb)}
+tr.ini td{background:var(--bg);font-weight:600}
+.empty{color:var(--mu);text-align:center;padding:18px;grid-column:1/-1}
+svg{width:100%;height:auto;display:block}
+.bw{fill:var(--g)}.bl{fill:var(--r)}.bfb{fill:var(--fb)}.dc{fill:var(--ac)}.ax{stroke:var(--bd)}.tt{fill:var(--mu);font-size:11px}
+.ar{fill:var(--ac);opacity:.12}.ln{fill:none;stroke:var(--ac);stroke-width:2.5}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>📈 Control de bank</h1>
+  <div class="hdr-acts">
+    <span id="cloudStatus" class="cloud-pill">☁️ Conectando...</span>
+    <button class="g-btn" id="googleLoginBtn" hidden>
+      <svg style="width:16px;height:16px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+      Entrar con Google
+    </button>
+    <div class="user-chip" id="userChip" hidden>
+      <img id="userAvatar" alt="">
+      <span id="userName"></span>
+      <button class="s x" id="logoutBtn" style="padding:2px 7px">Salir</button>
+    </div>
+    <button class="s x" id="themeBtn" title="Cambiar tema">🌓</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-t="main" class="on">🎲 Apuestas</button>
+  <button data-t="stats">📊 Estadísticas</button>
+  <button data-t="cfg">⚙️ Configuración</button>
+</nav>
+
+<!-- ============ PESTAÑA PRINCIPAL ============ -->
+<section id="t-main">
+  <div class="grid">
+    <div class="card stat hi"><small>Bank global (Real + FB)</small><b id="sGlobal">0,00 €</b><span class="hint">Disponible total</span></div>
+    <div class="card stat"><small>Bank real disponible</small><b id="sBank">0,00 €</b><span class="hint">Dinero efectivo</span></div>
+    <div class="card stat fb"><small>Saldo Freebets</small><b id="sFb" class="pur">0,00 €</b><span class="hint">Reembolsos disponibles</span></div>
+    <div class="card stat"><small>En juego / Potencial</small><b id="sLock">0,00 €</b><span class="hint" id="sPot">Potencial: +0,00 €</span></div>
+    <div class="card stat"><small>Ingresado / Retirado</small><b id="sDepWd">0 € / 0 €</b><span class="hint" id="sNetDep">Balance caja: 0 €</span></div>
+    <div class="card stat"><small>Beneficio real total</small><b id="sProf">0,00 €</b><span class="hint" id="sPct">0.0% crecimiento</span></div>
+  </div>
+
+  <!-- Creador de apuesta -->
+  <div class="card next">
+    <div class="next-grid">
+      <div>
+        <small>Modalidad de deporte</small>
+        <select id="nSport">
+          <option value="⚽ Fútbol">⚽ Fútbol</option>
+          <option value="🎾 Tenis">🎾 Tenis</option>
+          <option value="🏀 Baloncesto">🏀 Baloncesto</option>
+          <option value="🏎️ Motor / F1">🏎️ Motor / F1</option>
+          <option value="🥊 Combate / MMA">🥊 Combate / MMA</option>
+          <option value="🎮 eSports">🎮 eSports</option>
+          <option value="🎲 Combinada / Otro">🎲 Combinada / Otro</option>
+        </select>
+      </div>
+      <div>
+        <small>Cuota base</small>
+        <input id="nOdds" type="number" min="1.01" step="0.01" value="2.00">
+      </div>
+      <div>
+        <small>Aumento cuota (%)</small>
+        <input id="nBoost" type="number" min="0" max="500" step="1" value="0" placeholder="0%">
+      </div>
+      <div>
+        <small>Importe a apostar (€)</small>
+        <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Auto">
+      </div>
+      <div>
+        <small>Cuota final</small>
+        <div class="big" id="nFinalOdds">2.00</div>
+        <small id="nPct">65.00% del bank</small>
+      </div>
+      <div>
+        <small>Beneficio potencial</small>
+        <div class="big" id="nPot">+0,00 €</div>
+        <small id="nRet">Retorno: 0,00 €</small>
+      </div>
+    </div>
+
+    <div class="next-foot">
+      <label class="chk">
+        <input type="checkbox" id="nIsFb">
+        🎁 Apostar con Freebets (<span id="nFbAvail">0,00 €</span> disp.)
+      </label>
+      <button class="primary" id="add">➕ Registrar apuesta</button>
+    </div>
+  </div>
+
+  <!-- Movimientos de caja -->
+  <div class="card" style="padding:11px 14px">
+    <div class="movs">
+      <strong style="font-size:13px">💳 Caja:</strong>
+      <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €">
+      <button id="dep" class="w s">💰 Meter dinero</button>
+      <button id="wdBtn" class="l s">🏧 Sacar dinero</button>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="card tw">
+    <h2>Historial de movimientos y apuestas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Deporte</th>
+          <th>Bank antes</th>
+          <th>Apuesta</th>
+          <th>Cuota</th>
+          <th>Potencial</th>
+          <th>Estado</th>
+          <th>Neto</th>
+          <th>Bank real</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <p style="margin-bottom:0"><button class="x s" id="reset">Empezar de nuevo</button></p>
+  </div>
+</section>
+
+<!-- ============ ESTADÍSTICAS ============ -->
+<section id="t-stats" hidden>
+  <div class="seg" id="per">
+    <button data-p="day">Hoy</button>
+    <button data-p="month">Último mes</button>
+    <button data-p="all" class="on">Todo</button>
+  </div>
+  <div class="grid" id="stGrid"></div>
+  <div class="card"><h2>Rendimiento por deporte</h2><div id="sportStats" class="tw"></div></div>
+  <div class="card"><h2>Beneficio por apuesta</h2><div id="chBars"></div></div>
+  <div class="card"><h2>Evolución del bank real</h2><div id="chLine"></div></div>
+</section>
+
+<!-- ============ CONFIGURACIÓN ============ -->
+<section id="t-cfg" hidden>
+  <div class="card" style="border-color:var(--ac)">
+    <h2>🔐 Cuenta de Google y Nube (Firebase)</h2>
+    <p class="sub">Proyecto conectado: <b>bank-proj-c4170</b>. Inicia sesión con Google desde el botón superior para sincronizar tus datos entre dispositivos.</p>
+    <div class="grid">
+      <div><small class="sub">apiKey</small><input id="fbApiKey" type="text"></div>
+      <div><small class="sub">authDomain</small><input id="fbAuthDomain" type="text"></div>
+      <div><small class="sub">projectId</small><input id="fbProjectId" type="text"></div>
+    </div>
+    <div class="movs">
+      <button class="s" id="fbSaveBtn">💾 Actualizar credenciales</button>
+      <button class="s x" id="fbResetDefBtn">Restaurar por defecto</button>
+    </div>
+    <p class="sub" id="fbMsg" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2>% del bank según la cuota</h2>
+    <div class="grid">
+      <div><small class="sub">Modo</small>
+        <select id="cMode">
+          <option value="fijo">% fijo</option>
+          <option value="igual">Igualar beneficio (según cuota)</option>
+          <option value="tramos">Por tramos de cuota</option>
+        </select></div>
+      <div><small class="sub">% base del bank</small><input id="cBase" type="number" min="0.01" max="100" step="0.1"></div>
+    </div>
+    <p class="sub" id="modeInfo"></p>
+    <div class="grid" id="bxRange">
+      <div><small class="sub">Cuota mínima del rango base</small><input id="cMin" type="number" min="1.01" step="0.01"></div>
+      <div><small class="sub">Cuota máxima del rango base</small><input id="cMax" type="number" min="1.01" step="0.01"></div>
+    </div>
+    <div id="bxTiers" class="tw">
+      <table style="min-width:420px">
+        <thead><tr><th>Cuota desde</th><th>Cuota hasta</th><th>% del bank</th><th></th></tr></thead>
+        <tbody id="tiers"></tbody>
+      </table>
+      <p><button class="s" id="addTier">➕ Añadir tramo</button></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Calculadora rápida</h2>
+    <div class="grid">
+      <div><small class="sub">Cuota base</small><input id="cOdds" type="number" min="1.01" step="0.01" placeholder="Ej: 2.50"></div>
+      <div><small class="sub">Aumento (%)</small><input id="cBoost" type="number" min="0" step="1" value="0"></div>
+      <div><small class="sub">Bank (vacío = actual)</small><input id="cBank" type="number" min="0" step="0.01" placeholder="Actual"></div>
+    </div>
+    <div class="grid" id="cOut" style="margin:0"></div>
+  </div>
+
+  <div class="card">
+    <h2>💾 Copia de seguridad local (JSON)</h2>
+    <p class="sub">Exporta tus datos a un archivo o restaura una copia manual.</p>
+    <div class="movs">
+      <button class="s" id="expBtn">⬇️ Exportar JSON</button>
+      <button class="s x" id="impBtn">⬆️ Importar JSON</button>
+      <input type="file" id="impFile" accept=".json" hidden>
+    </div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const K="bank65-v2";
+const K_FB="bank65-firebase-cfg";
+const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
+const DEF={
+  bank0:0,bets:[],mode:"fijo",refMin:1.2,refMax:1.3,refPct:65,theme:"",updatedAt:0,
+  tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}]
+};
+const DEFAULT_FB={
+  apiKey: "AIzaSyCmcoESdJdhOnx7mzV3SmLP0I-hF8cH7sY",
+  authDomain: "bank-proj-c4170.firebaseapp.com",
+  projectId: "bank-proj-c4170",
+  storageBucket: "bank-proj-c4170.firebasestorage.app",
+  messagingSenderId: "78675146480",
+  appId: "1:78675146480:web:37a7577d9579c23f637435",
+  measurementId: "G-K8J8BX27M2"
+};
+
+let S=JSON.parse(JSON.stringify(DEF));
+let FBCFG=Object.assign({},DEFAULT_FB);
+
+try{
+  const r=JSON.parse(localStorage.getItem(K)||localStorage.getItem("bank65-v1")||"null");
+  if(r){S=Object.assign(S,r);if(!r.mode&&r.adj)S.mode="igual"}
+  const fc=JSON.parse(localStorage.getItem(K_FB)||"null");
+  if(fc&&fc.apiKey)FBCFG=Object.assign(FBCFG,fc);
+}catch(e){}
+
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+
+let tab="main",per="all";
+let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
+
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
+const num=v=>parseFloat(v)||0;
+const rnd=n=>Math.round(n*100)/100;
+const today=()=>new Date().toISOString().slice(0,10);
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+
+function setCloudBadge(state,text){
+  const el=$("cloudStatus");
+  el.className="cloud-pill "+(state||"");
+  el.textContent=text;
+}
+
+/* ---------- Firebase Auth + Firestore ---------- */
+async function initFirebase(){
+  if(unsubDoc){unsubDoc();unsubDoc=null}
+  for(const app of getApps())await deleteApp(app);
+
+  if(!FBCFG.apiKey||!FBCFG.authDomain||!FBCFG.projectId){
+    $("googleLoginBtn").hidden=true;
+    $("userChip").hidden=true;
+    setCloudBadge("","☁️ Solo local");
+    return;
+  }
+
+  try{
+    const app=initializeApp(FBCFG);
+    fbAuth=getAuth(app);
+    fbAuth.useDeviceLanguage();
+    fbDb=getFirestore(app);
+    $("googleLoginBtn").hidden=false;
+    setCloudBadge("","☁️ Sin sesión iniciada");
+
+    onAuthStateChanged(fbAuth,async user=>{
+      currentUser=user;
+      if(unsubDoc){unsubDoc();unsubDoc=null}
+
+      if(user){
+        $("googleLoginBtn").hidden=true;
+        $("userChip").hidden=false;
+        $("userName").textContent=user.displayName||user.email;
+        $("userAvatar").src=user.photoURL||"";
+        setCloudBadge("","☁️ Conectando...");
+
+        const ref=doc(fbDb,"users",user.uid,"bank","main");
+        const snap=await getDoc(ref);
+        if(!snap.exists()&&(S.bets.length||S.bank0)){
+          await setDoc(ref,S);
+        }
+
+        unsubDoc=onSnapshot(ref,docSnap=>{
+          if(!docSnap.exists())return;
+          const remote=docSnap.data();
+          if((remote.updatedAt||0)>(S.updatedAt||0)||(!S.bets.length&&!S.bank0)){
+            isRemoteUpdate=true;
+            S=Object.assign(JSON.parse(JSON.stringify(DEF)),remote);
+            if(S.theme)document.documentElement.dataset.theme=S.theme;
+            try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+            render();
+            isRemoteUpdate=false;
+          }
+          setCloudBadge("ok","☁️ Sincronizado con Google");
+        },err=>{
+          console.error(err);
+          setCloudBadge("err","⚠️ Error de permisos Firestore");
+        });
+      }else{
+        $("googleLoginBtn").hidden=false;
+        $("userChip").hidden=true;
+        setCloudBadge("","☁️ Inicia sesión para sincronizar");
+      }
+    });
+  }catch(err){
+    console.error(err);
+    setCloudBadge("err","⚠️ Config Firebase inválida");
+  }
+}
+
+async function save(){
+  if(isRemoteUpdate)return;
+  S.updatedAt=Date.now();
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(currentUser&&fbDb){
+    setCloudBadge("","☁️ Guardando...");
+    try{
+      await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S);
+      setCloudBadge("ok","☁️ Sincronizado con Google");
+    }catch(err){
+      console.error(err);
+      setCloudBadge("err","⚠️ Error al guardar en nube");
+    }
+  }
+}
+
+$("googleLoginBtn").onclick=async()=>{
+  if(!fbAuth)return;
+  if(location.protocol==="file:"){
+    alert("Google no permite iniciar sesión abriendo el archivo como file:///. Ábrelo desde GitHub Pages (https://953959-bot.github.io/bank-proj/) o un servidor local.");
+    return;
+  }
+  try{
+    const provider=new GoogleAuthProvider();
+    await signInWithPopup(fbAuth,provider);
+  }catch(err){
+    alert("No se pudo iniciar sesión con Google: "+err.message);
+  }
+};
+
+$("logoutBtn").onclick=async()=>{
+  if(fbAuth)await signOut(fbAuth);
+};
+
+/* ---------- Cálculos financieros ---------- */
+function effOdds(odds,boost){
+  const b=num(boost);
+  if(b<=0||odds<=1)return odds;
+  return rnd(1+(odds-1)*(1+b/100));
+}
+
+function pctAdj(o){
+  const base=S.refPct/100,mid=(S.refMin+S.refMax)/2;
+  if(o<=1||mid<=1||(o>=S.refMin&&o<=S.refMax))return base;
+  return Math.min(base,base*(mid-1)/(o-1));
+}
+function pctFor(o){
+  const base=S.refPct/100;
+  if(S.mode==="igual")return pctAdj(o);
+  if(S.mode==="tramos"){const t=S.tiers.find(t=>o>=t.from&&o<=t.to);return t?t.pct/100:base}
+  return base;
+}
+
+function calc(){
+  let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,lock=0,lockFb=0,potOpen=0;
+  const rows=[];
+
+  S.bets.forEach((b,i)=>{
+    if(b.t==="d"){
+      rows.push({i,b,type:"dep",date:b.date,before:bank,after:bank+b.amount,fbAfter:fb,net:null});
+      bank=rnd(bank+b.amount);dep=rnd(dep+b.amount);
+      return;
+    }
+    if(b.t==="w"){
+      const out=Math.min(bank,b.amount);
+      rows.push({i,b,type:"wd",date:b.date,before:bank,out,after:bank-out,fbAfter:fb,net:null});
+      bank=rnd(bank-out);wd=rnd(wd+out);
+      return;
+    }
+
+    const before=bank,fbBefore=fb;
+    const isFb=!!b.isFb;
+    const fOdds=effOdds(b.odds,b.boost||0);
+    const stake=b.stake!=null?b.stake:rnd((isFb?fb:before)*pctFor(fOdds));
+    const pot=rnd(stake*(fOdds-1));
+    let net=null;
+
+    if(isFb){
+      if(b.res==="w"){
+        net=pot;w++;bank=rnd(bank+pot);
+      }else if(b.res==="l"){
+        net=0;l++;
+      }else{
+        lockFb=rnd(lockFb+stake);
+        potOpen=rnd(potOpen+pot);
+        fb=rnd(fb-stake);
+      }
+    }else{
+      if(b.res==="w"){
+        net=pot;w++;bank=rnd(bank+pot);
+      }else if(b.res==="l"){
+        l++;
+        net=-stake;
+        bank=rnd(bank-stake);
+        if(b.refundFb){
+          fb=rnd(fb+stake);
+        }
+      }else{
+        lock=rnd(lock+stake);
+        potOpen=rnd(potOpen+pot);
+        bank=rnd(bank-stake);
+      }
+    }
+
+    rows.push({i,b,type:"bet",date:b.date,before,fbBefore,stake,fOdds,pot,net,after:bank,fbAfter:fb,isFb});
+  });
+
+  return {rows,bank,fb,global:rnd(bank+fb),w,l,dep,wd,lock,lockFb,potOpen};
+}
+
+const box=(t,v,cl)=>`<div class="card stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
+const sg=n=>(n>0?"+":n<0?"−":"")+eur(Math.abs(n));
+const cl=n=>n>0?"pos":n<0?"neg":"neu";
+
+function render(){
+  const c=calc();
+  rMain(c);
+  if(tab==="stats")rStats(c);
+  if(tab==="cfg")rCfg();
+}
+
+/* ---------- Principal ---------- */
+function rMain(c){
+  const prof=rnd(c.bank+c.lock+c.wd-S.bank0-c.dep);
+  const base=S.bank0+c.dep;
+  const g=base>0?prof/base*100:0;
+
+  $("sGlobal").textContent=eur(c.global);
+  $("sBank").textContent=eur(c.bank);
+  $("sFb").textContent=eur(c.fb);
+  $("sLock").textContent=eur(c.lock)+(c.lockFb>0?` (+${eur(c.lockFb)} FB)`:"");
+  $("sPot").textContent="Beneficio potencial: "+sg(c.potOpen);
+  $("sDepWd").textContent=`${eur(c.dep)} / ${eur(c.wd)}`;
+  $("sNetDep").textContent=`Balance caja: ${sg(c.dep-c.wd)}`;
+  $("sProf").textContent=sg(prof);$("sProf").className=cl(prof);
+  $("sPct").textContent=(g>0?"+":"")+g.toFixed(1)+"% crecimiento";$("sPct").className="hint "+cl(g);
+  $("nFbAvail").textContent=eur(c.fb);
+
+  if(c.fb<=0&&$("nIsFb").checked)$("nIsFb").checked=false;
+  $("nIsFb").disabled=c.fb<=0;
+
+  updateNext(c);
+
+  const tb=$("tb");
+  tb.innerHTML=`
+    <tr class="ini">
+      <td>🏦 Inicial</td>
+      <td>Bank real de partida</td>
+      <td><input id="bank0" type="number" min="0" step="0.01" placeholder="Bank €" value="${S.bank0||""}" title="Bank real inicial"></td>
+      <td colspan="5" class="sub" style="font-weight:400">Edita aquí tu capital inicial en efectivo</td>
+      <td><b>${eur(S.bank0)}</b></td>
+      <td></td>
+    </tr>`;
+
+  c.rows.forEach(r=>{
+    const i=r.i,tr=document.createElement("tr");
+
+    if(r.type==="dep"){
+      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>💰 Ingreso de dinero</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Ingreso</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
+      tb.appendChild(tr);return;
+    }
+    if(r.type==="wd"){
+      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>🏧 Retirada de dinero</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Retirada</td><td><b class="neg">−${eur(r.out)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
+      tb.appendChild(tr);return;
+    }
+
+    const isGreyLoss=r.b.res==="l"&&(r.isFb||r.b.refundFb);
+    tr.className=r.b.res==="w"?"won":isGreyLoss?"lost-fb":r.b.res==="l"?"lost":"";
+
+    const badges=[];
+    if(r.isFb)badges.push(`<span class="badge fb">FREEBET</span>`);
+    if(r.b.boost>0)badges.push(`<span class="badge boost">+${r.b.boost}%</span>`);
+    if(r.b.refundFb)badges.push(`<span class="badge ref">+${eur(r.stake)} FB</span>`);
+
+    const sportLabel=r.b.sport||r.b.note||"⚽ Fútbol";
+    const sportOpts=SPORTS.map(sp=>`<option value="${sp}" ${sp===sportLabel?"selected":""}>${sp}</option>`).join("");
+
+    const resLabel=r.b.res==="w"?"✅ Ganada":r.b.refundFb?"⚪ Perdida (FB)":r.isFb&&r.b.res==="l"?"⚪ Perdida (FB)":r.b.res==="l"?"❌ Perdida":"⏳ Pendiente";
+    const netHtml=r.net===null
+      ?`<small class="sub">−${eur(r.stake)} ${r.isFb?"FB":""}</small>`
+      :`<b class="${isGreyLoss?"neu":r.net>=0?"pos":"neg"}">${r.isFb&&r.b.res==="l"?"0,00 €":sg(r.net)}</b>`;
+
+    let acts="";
+    if(!r.b.res){
+      acts=`<button class="s w" data-a="w" data-i="${i}">Ganada</button> `;
+      acts+=`<button class="s l" data-a="l" data-i="${i}">Perdida</button> `;
+      if(!r.isFb){
+        acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Perdida con reembolso de ${eur(r.stake)} en Freebet">🎁 Freebet</button> `;
+      }
+    }else{
+      acts+=`<button class="s x" data-a="p" data-i="${i}">Reabrir</button> `;
+    }
+
+    const oddsDisplay=r.b.boost>0
+      ?`<b>${r.fOdds.toFixed(2)}</b> <small class="sub">(${r.b.odds})</small>`
+      :`<input type="number" min="1.01" step="0.01" data-f="odds" data-i="${i}" value="${r.b.odds}">`;
+
+    tr.innerHTML=`
+      <td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td>
+      <td><select data-f="sport" data-i="${i}" style="width:auto;min-width:130px">${sportOpts}</select> ${badges.join(" ")}</td>
+      <td>${eur(r.before)}</td>
+      <td><b>${eur(r.stake)}</b> ${r.isFb?'<span class="pur">FB</span>':`<small class="sub">(${(r.before>0?r.stake/r.before*100:0).toFixed(1)}%)</small>`}</td>
+      <td>${oddsDisplay}</td>
+      <td class="pos">+${eur(r.pot)}</td>
+      <td>${resLabel}</td>
+      <td>${netHtml}</td>
+      <td><b>${eur(r.after)}</b>${r.fbAfter>0?` <small class="pur">(+${eur(r.fbAfter)} FB)</small>`:""}</td>
+      <td style="white-space:nowrap">${acts}<button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function updateNext(c){
+  if(!c)c=calc();
+  const baseO=num($("nOdds").value);
+  const boost=Math.max(0,num($("nBoost").value));
+  const isFb=$("nIsFb").checked;
+  const custom=num($("nCustomStake").value);
+  const avail=isFb?c.fb:c.bank;
+
+  if(baseO>1){
+    const fO=effOdds(baseO,boost);
+    const p=pctFor(fO);
+    const autoStake=isFb?rnd(avail):rnd(avail*p);
+    const stake=custom>0?custom:autoStake;
+    const pot=rnd(stake*(fO-1));
+    const ret=isFb?pot:rnd(stake*fO);
+
+    $("nFinalOdds").textContent=fO.toFixed(2)+(boost>0?` (+${boost}%)`:"");
+    $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" € (Auto)":"0.00 €";
+    $("nPct").textContent=custom>0
+      ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}% de ${isFb?"FB":"bank"})`
+      :isFb?`Total Freebets disponibles (${eur(autoStake)})`:`Auto: ${(p*100).toFixed(1)}% de tu bank (${eur(autoStake)})`;
+    $("nPot").textContent="+"+eur(pot);
+    $("nRet").textContent=isFb?`Pago neto (sin stake): ${eur(ret)}`:`Retorno total: ${eur(ret)}`;
+    $("add").disabled=stake<=0||stake>avail;
+  }else{
+    $("nFinalOdds").textContent="—";
+    $("nPct").textContent="Introduce cuota > 1.00";
+    $("nPot").textContent="—";
+    $("nRet").textContent="";
+    $("add").disabled=true;
+  }
+}
+
+/* ---------- Estadísticas ---------- */
+function rStats(c){
+  const ok=d=>per==="all"||(per==="day"?d===today():d>=ago(30));
+  document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===per));
+  const bets=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date));
+  const w=bets.filter(r=>r.b.res==="w").length,l=bets.length-w;
+  const profit=bets.reduce((a,r)=>a+r.net,0);
+  const staked=bets.filter(r=>!r.isFb).reduce((a,r)=>a+r.stake,0);
+  const nets=bets.map(r=>r.net);
+  const dep=c.rows.filter(r=>r.type==="dep"&&ok(r.date)).reduce((a,r)=>a+r.b.amount,0);
+  const wd=c.rows.filter(r=>r.type==="wd"&&ok(r.date)).reduce((a,r)=>a+r.out,0);
+
+  $("stGrid").innerHTML=
+    box("Apuestas cerradas",bets.length)+
+    box("Ganadas / Perdidas",w+" / "+l)+
+    box("Acierto",(bets.length?Math.round(w/bets.length*100):0)+"%")+
+    box("Beneficio neto",sg(profit),cl(profit))+
+    box("Apostado (dinero real)",eur(staked))+
+    box("Yield / ROI",(staked?(profit/staked*100).toFixed(1):"0.0")+"%",cl(profit))+
+    box("Mejor apuesta",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
+    box("Peor apuesta",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
+    box("Ingresado",eur(dep))+
+    box("Retirado",eur(wd));
+
+  const bySport={};
+  bets.forEach(r=>{
+    const sp=r.b.sport||r.b.note||"⚽ Fútbol";
+    if(!bySport[sp])bySport[sp]={n:0,w:0,staked:0,net:0};
+    bySport[sp].n++;
+    if(r.b.res==="w")bySport[sp].w++;
+    if(!r.isFb)bySport[sp].staked+=r.stake;
+    bySport[sp].net+=r.net;
+  });
+  const spKeys=Object.keys(bySport);
+  if(!spKeys.length){
+    $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas por deporte en este periodo.</div>';
+  }else{
+    $("sportStats").innerHTML=`<table style="min-width:500px"><thead><tr><th>Modalidad</th><th>Apuestas</th><th>Acierto</th><th>Apostado</th><th>Beneficio</th><th>ROI</th></tr></thead><tbody>`+
+      spKeys.map(k=>{
+        const d=bySport[k],acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0";
+        return `<tr><td><b>${k}</b></td><td>${d.n} (${d.w}G / ${d.n-d.w}P)</td><td>${acc}%</td><td>${eur(d.staked)}</td><td class="${cl(d.net)}"><b>${sg(d.net)}</b></td><td class="${cl(d.net)}">${roi}%</td></tr>`;
+      }).join("")+`</tbody></table>`;
+  }
+
+  chart(bets,$("chBars"));
+  line(c.rows.filter(r=>(r.type==="dep"||r.type==="wd"||r.net!==null)&&ok(r.date)),$("chLine"));
+}
+
+function chart(rs,el){
+  if(!rs.length){el.innerHTML='<div class="empty">No hay apuestas cerradas en este periodo.</div>';return}
+  rs=rs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const gs=[];
+  rs.forEach(r=>{const g=gs[gs.length-1];if(g&&g.d===r.date)g.items.push(r);else gs.push({d:r.date,items:[r]})});
+  const N=rs.length,G=gs.length,ing=4,gap=26,px=14,pt=26,pb=36,H=270,ph=H-pt-pb;
+  const W=Math.max(700,px*2+(G-1)*gap+(N-G)*ing+N*18);
+  const bw=Math.min(46,(W-px*2-(G-1)*gap-(N-G)*ing)/N);
+  const hi=Math.max(0,...rs.map(r=>r.net)),lo=Math.min(0,...rs.map(r=>r.net));
+  const rng=(hi-lo)||1,y0=pt+hi/rng*ph,tot=N*bw+(N-G)*ing+(G-1)*gap;
+  let x=px+(W-px*2-tot)/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
+  gs.forEach((g,gi)=>{
+    const gx=x;
+    g.items.forEach((r,i)=>{
+      const isGreyLoss=r.b.res==="l"&&(r.isFb||r.b.refundFb);
+      const val=r.net;
+      const h=val===0?6:Math.max(3,Math.abs(val)/rng*ph);
+      const y=val>=0?y0-h:y0,ty=val>=0?y-5:y+h+13;
+      const cls=isGreyLoss?"bfb":val>=0?"bw":"bl";
+      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="6"><title>${dm(g.d)}: ${sg(val)}${r.b.refundFb?" (Reembolso FB)":""}</title></rect>`;
+      if(bw>=30)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${val===0?"FB":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
+      x+=bw+(i<g.items.length-1?ing:0);
+    });
+    s+=`<text class="tt" text-anchor="middle" x="${(gx+x)/2}" y="${H-12}">${dm(g.d)}${g.items.length>1?" ("+g.items.length+")":""}</text>`;
+    if(gi<G-1)s+=`<line class="ax" x1="${x+gap/2}" x2="${x+gap/2}" y1="${pt}" y2="${H-pb+8}" stroke-dasharray="3 4"/>`;
+    x+=gap;
+  });
+  el.innerHTML=s+"</svg>";
+}
+
+function line(pts,el){
+  if(pts.length<2){el.innerHTML='<div class="empty">Hacen falta al menos 2 movimientos en este periodo.</div>';return}
+  const W=700,H=230,pl=10,pr=10,pt=24,pb=30,n=pts.length;
+  const ys=pts.map(r=>r.after),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1;
+  const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(mx-v)/rg*(H-pt-pb);
+  const d=pts.map((r,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(r.after).toFixed(1)).join(" ");
+  let s=`<svg viewBox="0 0 ${W} ${H}"><path class="ar" d="${d} L${X(n-1)} ${H-pb} L${X(0)} ${H-pb} Z"/><path class="ln" d="${d}"/>`;
+  pts.forEach((r,i)=>{
+    const isGreyLoss=r.type==="bet"&&r.b.res==="l"&&(r.isFb||r.b.refundFb);
+    const k=r.type==="dep"||r.type==="wd"?"dc":isGreyLoss?"bfb":r.net>=0?"bw":"bl";
+    const t=r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":isGreyLoss?"Perdida (FB)":r.net>=0?"Ganada":"Perdida";
+    s+=`<circle class="${k}" cx="${X(i)}" cy="${Y(r.after)}" r="4.5"><title>${dm(r.date)} · ${t} · ${eur(r.after)}</title></circle>`;
+  });
+  s+=`<text class="tt" x="${pl}" y="14">máx ${eur(mx)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="14">mín ${eur(mn)}</text><text class="tt" x="${pl}" y="${H-8}">${dm(pts[0].date)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="${H-8}">${dm(pts[n-1].date)}</text>`;
+  el.innerHTML=s+"</svg>";
+}
+
+/* ---------- Configuración ---------- */
+const INFO={
+  fijo:"Siempre apuestas el % base, sea cual sea la cuota.",
+  igual:"Dentro del rango de cuotas apuestas el % base. Fuera de él, se ajusta para ganar lo mismo (nunca más del % base).",
+  tramos:"Cada tramo de cuotas tiene su propio %. Si una cuota no cae en ningún tramo, se usa el % base."
+};
+function rCfg(){
+  $("fbApiKey").value=FBCFG.apiKey||"";
+  $("fbAuthDomain").value=FBCFG.authDomain||"";
+  $("fbProjectId").value=FBCFG.projectId||"";
+  $("cMode").value=S.mode;$("cBase").value=S.refPct;$("cMin").value=S.refMin;$("cMax").value=S.refMax;
+  $("modeInfo").textContent=INFO[S.mode];
+  $("bxRange").hidden=S.mode!=="igual";$("bxTiers").hidden=S.mode!=="tramos";
+  $("tiers").innerHTML=S.tiers.map((t,i)=>`<tr><td><input type="number" min="1.01" step="0.01" data-k="from" data-i="${i}" value="${t.from}"></td><td><input type="number" min="1.01" step="0.01" data-k="to" data-i="${i}" value="${t.to}"></td><td><input type="number" min="0" max="100" step="0.01" data-k="pct" data-i="${i}" value="${t.pct}"></td><td><button class="s x" data-del="${i}">🗑</button></td></tr>`).join("");
+  updateCalc();
+}
+function updateCalc(){
+  const c=calc(),bk=num($("cBank").value)||c.bank,o=num($("cOdds").value),bst=num($("cBoost").value),out=$("cOut");
+  if(o<=1){out.innerHTML='<div class="empty">Escribe una cuota para calcular.</div>';return}
+  const fo=effOdds(o,bst),p=pctFor(fo),st=bk*p;
+  out.innerHTML=
+    box("Cuota final",fo.toFixed(2))+
+    box("% del bank",(p*100).toFixed(2)+"%")+
+    box("Importe a apostar",eur(st))+
+    box("Beneficio potencial","+"+eur(st*(fo-1)),"pos");
+}
+
+/* ---------- Eventos ---------- */
+function showTab(t){
+  tab=t;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  ["main","stats","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  render();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
+
+$("themeBtn").onclick=()=>{
+  const cur=document.documentElement.dataset.theme;
+  const next=cur==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=next;
+  S.theme=next;save();
+};
+
+$("fbSaveBtn").onclick=async()=>{
+  FBCFG.apiKey=$("fbApiKey").value.trim();
+  FBCFG.authDomain=$("fbAuthDomain").value.trim();
+  FBCFG.projectId=$("fbProjectId").value.trim();
+  localStorage.setItem(K_FB,JSON.stringify(FBCFG));
+  $("fbMsg").textContent="Configuración guardada.";
+  await initFirebase();
+};
+
+$("fbResetDefBtn").onclick=async()=>{
+  FBCFG=Object.assign({},DEFAULT_FB);
+  localStorage.removeItem(K_FB);
+  rCfg();
+  $("fbMsg").textContent="Credenciales del proyecto restauradas.";
+  await initFirebase();
+};
+
+["nOdds","nBoost","nCustomStake","nIsFb"].forEach(id=>$(id).addEventListener("input",()=>updateNext()));
+
+$("add").onclick=()=>{
+  const c=calc();
+  const baseO=num($("nOdds").value);
+  const boost=Math.max(0,num($("nBoost").value));
+  const isFb=$("nIsFb").checked;
+  const custom=num($("nCustomStake").value);
+  const sport=$("nSport").value;
+  if(baseO<=1){$("nOdds").focus();return}
+
+  const fO=effOdds(baseO,boost);
+  const avail=isFb?c.fb:c.bank;
+  const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*pctFor(fO)));
+  if(stake<=0||stake>avail)return;
+
+  S.bets.push({
+    date:today(),
+    sport,
+    odds:baseO,
+    boost,
+    isFb,
+    refundFb:false,
+    res:null,
+    stake
+  });
+  $("nCustomStake").value="";
+  $("nBoost").value="0";
+  $("nIsFb").checked=false;
+  save();render();
+};
+
+$("dep").onclick=()=>{
+  const v=rnd(num($("dAmt").value));
+  if(v<=0)return;
+  S.bets.push({t:"d",date:today(),amount:v});
+  $("dAmt").value="";save();render();
+};
+
+$("wdBtn").onclick=()=>{
+  const c=calc();
+  const v=rnd(num($("dAmt").value));
+  if(v<=0)return;
+  if(v>c.bank){alert("No puedes retirar más dinero del que tienes en tu bank real disponible ("+eur(c.bank)+").");return}
+  S.bets.push({t:"w",date:today(),amount:v});
+  $("dAmt").value="";save();render();
+};
+
+$("reset").onclick=()=>{
+  if(confirm("¿Borrar todas las apuestas y movimientos para empezar de nuevo? Se mantiene tu configuración.")){
+    S.bank0=0;S.bets=[];save();render();
+  }
+};
+
+$("tb").onclick=e=>{
+  const t=e.target.closest("button");if(!t)return;
+  const i=+t.dataset.i,a=t.dataset.a;
+  if(a==="d")S.bets.splice(i,1);
+  else if(a==="fb"){
+    S.bets[i].res="l";
+    S.bets[i].refundFb=true;
+  }else{
+    S.bets[i].res=a==="p"?null:a;
+    S.bets[i].refundFb=false;
+  }
+  save();render();
+};
+
+$("tb").onchange=e=>{
+  const t=e.target;
+  if(t.id==="bank0"){S.bank0=Math.max(0,rnd(num(t.value)));save();render();return}
+  const f=t.dataset.f;if(!f)return;
+  const bt=S.bets[+t.dataset.i];
+  if(f==="odds"&&!bt.res){
+    const r=calc().rows.find(x=>x.i===+t.dataset.i&&x.type==="bet");
+    const newO=Math.max(1.01,num(t.value));
+    if(r)bt.stake=rnd((r.isFb?r.fbBefore:r.before)*pctFor(effOdds(newO,bt.boost||0)));
+  }
+  bt[f]=(f==="date"||f==="sport")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
+  save();render();
+};
+
+$("cMode").onchange=e=>{S.mode=e.target.value;save();render()};
+[["cBase","refPct"],["cMin","refMin"],["cMax","refMax"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=Math.max(0.01,num(e.target.value));save();render()}));
+$("tiers").onchange=e=>{const t=e.target;if(!t.dataset.k)return;S.tiers[+t.dataset.i][t.dataset.k]=Math.max(0,num(t.value));save();render()};
+$("tiers").onclick=e=>{const t=e.target.closest("button");if(!t)return;S.tiers.splice(+t.dataset.del,1);save();render()};
+$("addTier").onclick=()=>{const l=S.tiers[S.tiers.length-1],f=l?+(l.to+0.01).toFixed(2):1.01;S.tiers.push({from:f,to:+(f+1).toFixed(2),pct:1});save();render()};
+["cBank","cOdds","cBoost"].forEach(id=>$(id).addEventListener("input",updateCalc));
+
+$("expBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`control-bank-${today()}.json`;
+  a.click();
+};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(data&&Array.isArray(data.bets)){S=Object.assign(S,data);save();render();alert("Datos importados correctamente.")}
+      else alert("El archivo no tiene un formato válido.");
+    }catch(err){alert("Error al leer el archivo JSON.")}
+  };
+  rd.readAsText(f);
+};
+
+render();
+initFirebase();
+</script>
+</body>
+</html>
