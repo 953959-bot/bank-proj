@@ -275,6 +275,54 @@ svg{width:100%;height:auto;display:block}
   .ad-anchor,body.side-col .ad-anchor{left:0}
   .container{padding:12px 12px 0}
 }
+
+/* ===== Estadísticas pro ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:1px;background:var(--bd);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin:14px 0 16px}
+.kpi{background:var(--card);padding:14px 16px}
+.kpi small{display:block;color:var(--mu);font-size:11.5px;margin-bottom:3px}
+.kpi b{display:block;font-size:19px;letter-spacing:-.01em}
+.kpi.hero{grid-column:span 2}
+.kpi.hero b{font-size:29px;letter-spacing:-.03em;line-height:1.1}
+@media (max-width:520px){.kpi.hero{grid-column:auto}}
+#per{display:inline-flex;gap:2px;background:var(--pill);padding:3px;border-radius:10px;border:1px solid var(--bd)}
+#per button{border:0;background:transparent;padding:6px 15px;border-radius:7px;font-weight:600}
+#per button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px #0003}
+.ch-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14.5px}
+.ico{width:28px;height:28px;border-radius:8px;background:var(--pill);color:var(--brand);display:grid;place-items:center;flex-shrink:0}
+.ico svg{width:16px;height:16px}
+.lg{margin-left:auto;display:flex;gap:12px;font-size:11.5px;font-weight:500;color:var(--mu)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.pt{min-width:600px}
+.pt th{padding:8px 10px;border-bottom:1px solid var(--bd2);white-space:nowrap}
+.pt th.r,.pt td.r{text-align:right}
+.pt td{padding:12px 10px}
+.pt tbody tr:hover td{background:var(--pill)}
+.sp{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.chip{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.sub2{display:block;color:var(--mu);font-size:11px}
+.mini{height:5px;border-radius:99px;background:var(--pill);overflow:hidden;margin-top:5px;min-width:70px}
+.mini i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:gx .7s cubic-bezier(.2,.8,.2,1) both}
+.dv{position:relative;height:5px;margin-top:6px;min-width:96px;border-radius:99px;background:var(--pill)}
+.dv::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--bd2)}
+.dv i{position:absolute;top:0;height:100%;border-radius:99px;animation:gx .7s cubic-bezier(.2,.8,.2,1) both}
+#chBars,#chLine{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--bg);padding:7px 11px;border-radius:9px;font-size:11.5px;line-height:1.35;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s;z-index:5;box-shadow:0 8px 22px #0004}
+.tip b{display:block;font-size:14px}
+.gl{stroke:var(--bd);stroke-width:1}.zl{stroke:var(--bd2);stroke-width:1.3}
+.yt{fill:var(--mu);font-size:10.5px}
+.vt{fill:var(--tx);font-size:10.5px;font-weight:700}
+.bar{transform-box:fill-box;animation:gy .65s cubic-bezier(.2,.8,.2,1) both;transition:filter .15s}
+.bar.up{transform-origin:50% 100%}.bar.dn{transform-origin:50% 0}
+.bar:hover{filter:brightness(1.15)}
+.ln2{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s .05s cubic-bezier(.4,0,.2,1) forwards}
+.ar2{animation:fi .9s .35s ease both}
+.xh{stroke:var(--mu);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.xd{stroke:var(--card);stroke-width:2.5;opacity:0}
+@keyframes gy{from{transform:scaleY(0)}}
+@keyframes gx{from{transform:scaleX(0)}}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes fi{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bar,.ln2,.ar2,.mini i,.dv i{animation:none!important;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -585,15 +633,15 @@ svg{width:100%;height:auto;display:block}
 
       <!-- ============ VISTA 3: ESTADÍSTICAS ============ -->
       <section id="t-stats" hidden>
-        <div class="seg" id="per" style="margin-bottom:14px">
+        <div class="seg" id="per">
           <button data-p="day">Hoy</button>
           <button data-p="month">Último mes</button>
           <button data-p="all" class="on">Todo</button>
         </div>
-        <div class="grid" id="stGrid"></div>
-        <div class="card tw"><h3 style="margin:0 0 10px;font-size:14.5px">🏅 Por deporte</h3><div id="sportStats"></div></div>
-        <div class="card"><h3 style="margin:0 0 10px;font-size:14.5px">📊 Ganancia / pérdida por apuesta</h3><div id="chBars"></div></div>
-        <div class="card"><h3 style="margin:0 0 10px;font-size:14.5px">📈 Evolución del bank</h3><div id="chLine"></div></div>
+        <div class="kpis" id="stGrid"></div>
+        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div id="sportStats"></div></div>
+        <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
+        <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
       </section>
 
       <!-- ============ VISTA 4: AJUSTES Y HERRAMIENTAS ============ -->
@@ -1284,7 +1332,8 @@ function rStats(c){
   const ok=d=>per==="all"||(per==="day"?d===today():d>=ago(30));
   document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===per));
   const bets=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date));
-  const w=bets.filter(r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0)).length;
+  const isW=r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0);
+  const w=bets.filter(isW).length;
   const l=bets.filter(r=>r.b.res==="l"||(r.b.res==="co"&&r.net<0)).length;
   const profit=bets.reduce((a,r)=>a+r.net,0);
   const staked=bets.filter(r=>!r.isFb&&r.b.res!=="v").reduce((a,r)=>a+r.stake,0);
@@ -1292,35 +1341,44 @@ function rStats(c){
   const dep=c.rows.filter(r=>r.type==="dep"&&ok(r.date)).reduce((a,r)=>a+r.b.amount,0);
   const wd=c.rows.filter(r=>r.type==="wd"&&ok(r.date)).reduce((a,r)=>a+r.out,0);
 
+  const kp=(t,v,k,h)=>`<div class="kpi${h?" hero":""}"><small>${t}</small><b class="${k||""}">${v}</b></div>`;
   $("stGrid").innerHTML=
-    box("Apuestas cerradas",bets.length)+
-    box("Verdes / Rojas",w+" / "+l)+
-    box("% Acierto",(w+l?Math.round(w/(w+l)*100):0)+"%")+
-    box("Beneficio neto",sg(profit),cl(profit))+
-    box("Total jugado",eur(staked))+
-    box("Yield",(staked?(profit/staked*100).toFixed(1):"0.0")+"%",cl(profit))+
-    box("Mejor apuesta",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
-    box("Peor apuesta",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
-    box("Ingresado",eur(dep))+
-    box("Retirado",eur(wd));
+    kp("Beneficio neto",sg(profit),cl(profit),1)+
+    kp("Yield",(staked?(profit/staked*100).toFixed(1):"0.0")+"%",cl(profit),1)+
+    kp("Apuestas cerradas",bets.length)+
+    kp("Verdes / Rojas",w+" / "+l)+
+    kp("% Acierto",(w+l?Math.round(w/(w+l)*100):0)+"%")+
+    kp("Total jugado",eur(staked))+
+    kp("Mejor apuesta",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
+    kp("Peor apuesta",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
+    kp("Ingresado",eur(dep))+
+    kp("Retirado",eur(wd));
 
   const bySport={};
   bets.forEach(r=>{
     const sp=r.b.sport||r.b.note||"⚽ Fútbol";
     if(!bySport[sp])bySport[sp]={n:0,w:0,staked:0,net:0};
     bySport[sp].n++;
-    if(r.b.res==="w"||(r.b.res==="co"&&r.net>0))bySport[sp].w++;
+    if(isW(r))bySport[sp].w++;
     if(!r.isFb&&r.b.res!=="v")bySport[sp].staked+=r.stake;
     bySport[sp].net+=r.net;
   });
-  const spKeys=Object.keys(bySport);
+  const spKeys=Object.keys(bySport).sort((a,b)=>bySport[b].net-bySport[a].net);
   if(!spKeys.length){
     $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas en este periodo.</div>';
   }else{
-    $("sportStats").innerHTML=`<table style="min-width:500px"><thead><tr><th>Deporte</th><th>Apuestas</th><th>Acierto</th><th>Jugado</th><th>Balance</th><th>Yield</th></tr></thead><tbody>`+
+    const mx=Math.max(1,...spKeys.map(k=>Math.abs(bySport[k].net)));
+    $("sportStats").innerHTML=`<table class="pt"><thead><tr><th>Deporte</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
       spKeys.map(k=>{
         const d=bySport[k],acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0";
-        return `<tr><td><b>${k}</b></td><td>${d.n} (${d.w}V / ${d.n-d.w}R)</td><td>${acc}%</td><td>${eur(d.staked)}</td><td class="${cl(d.net)}"><b>${sg(d.net)}</b></td><td class="${cl(d.net)}">${roi}%</td></tr>`;
+        const nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360,p=Math.abs(d.net)/mx*50;
+        const bar=d.net>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r);transform-origin:right`;
+        return `<tr><td><div class="sp"><span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>${nm}</div></td>`+
+          `<td class="r">${d.n}<span class="sub2">${d.w}V · ${d.n-d.w}R</span></td>`+
+          `<td class="r"><b>${acc}%</b><div class="mini"><i style="width:${acc}%;background:var(${acc>=50?"--g":"--r"})"></i></div></td>`+
+          `<td class="r">${eur(d.staked)}</td>`+
+          `<td class="r ${cl(d.net)}"><b>${sg(d.net)}</b><div class="dv"><i style="${bar}"></i></div></td>`+
+          `<td class="r ${cl(d.net)}"><b>${roi}%</b></td></tr>`;
       }).join("")+`</tbody></table>`;
   }
 
@@ -1328,52 +1386,98 @@ function rStats(c){
   line(c.rows.filter(r=>(r.type==="dep"||r.type==="wd"||r.net!==null)&&ok(r.date)),$("chLine"));
 }
 
+/* ---------- Gráficas ---------- */
+const LBL=r=>r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":r.b.res==="w"?"Ganada":r.b.res==="co"?"Cash out":r.b.res==="v"?"Nula":(r.isFb||r.b.refundFb)?"Bono perdido":"Perdida";
+const axl=v=>S.hideMoney?"":(Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(+v.toFixed(2)))+"€";
+function ticks(lo,hi,n){
+  const r=(hi-lo)||1,s0=r/n,m=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;
+  const o=[];for(let v=Math.floor(lo/st)*st;v<=Math.ceil(hi/st)*st+st/2;v+=st)o.push(+v.toFixed(8));return o;
+}
+function smooth(p){
+  const n=p.length;
+  if(n<3)return p.map((q,i)=>(i?"L":"M")+q[0]+" "+q[1]).join(" ");
+  const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){
+    if(m[i]===0){t[i]=t[i+1]=0;continue}
+    const a=t[i]/m[i],b=t[i+1]/m[i],q=a*a+b*b;
+    if(q>9){const k=3/Math.sqrt(q);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}
+  }
+  let d=`M${p[0][0]} ${p[0][1]}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${p[i][0]+h} ${p[i][1]+t[i]*h} ${p[i+1][0]-h} ${p[i+1][1]-t[i+1]*h} ${p[i+1][0]} ${p[i+1][1]}`}
+  return d;
+}
+const uid=()=>"c"+Math.random().toString(36).slice(2,7);
+const grad=(id,v,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${v});stop-opacity:${a}"/><stop offset="1" style="stop-color:var(${v});stop-opacity:${b}"/></linearGradient>`;
+
 function chart(rs,el){
   if(!rs.length){el.innerHTML='<div class="empty">No hay apuestas cerradas en este periodo.</div>';return}
   rs=rs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const gs=[];
   rs.forEach(r=>{const g=gs[gs.length-1];if(g&&g.d===r.date)g.items.push(r);else gs.push({d:r.date,items:[r]})});
-  const N=rs.length,G=gs.length,ing=4,gap=26,px=14,pt=26,pb=36,H=250,ph=H-pt-pb;
-  const W=Math.max(700,px*2+(G-1)*gap+(N-G)*ing+N*18);
-  const bw=Math.min(44,(W-px*2-(G-1)*gap-(N-G)*ing)/N);
-  const hi=Math.max(0,...rs.map(r=>r.net)),lo=Math.min(0,...rs.map(r=>r.net));
-  const rng=(hi-lo)||1,y0=pt+hi/rng*ph,tot=N*bw+(N-G)*ing+(G-1)*gap;
-  let x=px+(W-px*2-tot)/2;
-  let s=`<svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`;
+  const N=rs.length,G=gs.length,ing=5,gap=30,pl=50,pr=12,pt=16,pb=32,H=290,ph=H-pt-pb;
+  const W=Math.max(720,pl+pr+(G-1)*gap+(N-G)*ing+N*22);
+  const bw=Math.min(44,(W-pl-pr-(G-1)*gap-(N-G)*ing)/N);
+  const vals=rs.map(r=>r.net),tk=ticks(Math.min(0,...vals),Math.max(0,...vals),4);
+  const lo=tk[0],hi=tk[tk.length-1],rng=(hi-lo)||1,Y=v=>pt+(hi-v)/rng*ph,y0=Y(0);
+  const tot=N*bw+(N-G)*ing+(G-1)*gap,id=uid();
+  let x=pl+(W-pl-pr-tot)/2,k=0;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ganancia o pérdida por apuesta"><defs>${grad(id+"g","--g",1,.7)}${grad(id+"r","--r",1,.7)}${grad(id+"f","--fb",1,.7)}</defs>`;
+  tk.forEach(v=>{s+=`<line class="${v===0?"zl":"gl"}" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yt" x="${pl-8}" y="${Y(v)+3.5}" text-anchor="end">${axl(v)}</text>`});
   gs.forEach((g,gi)=>{
     const gx=x;
     g.items.forEach((r,i)=>{
-      const isGreyLoss=(r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v";
-      const val=r.net;
-      const h=val===0?5:Math.max(3,Math.abs(val)/rng*ph);
-      const y=val>=0?y0-h:y0,ty=val>=0?y-5:y+h+13;
-      const cls=isGreyLoss?"bfb":val>=0?"bw":"bl";
-      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="4"><title>${dm(g.d)}: ${sg(val)}</title></rect>`;
-      if(bw>=28)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${S.hideMoney?"•":val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
+      const val=r.net,grey=(r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v";
+      const h=val===0?4:Math.max(3,Math.abs(val)/rng*ph),y=val>=0?y0-h:y0;
+      s+=`<rect class="bar ${val>=0?"up":"dn"}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="url(#${id}${grey?"f":val>=0?"g":"r"})" style="animation-delay:${Math.min(k++,28)*20}ms" data-tip="${dm(g.d)} · ${LBL(r)}|${sg(val)}"/>`;
+      if(bw>=32&&!S.hideMoney)s+=`<text class="vt" text-anchor="middle" x="${x+bw/2}" y="${val>=0?y-6:y+h+14}">${val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
       x+=bw+(i<g.items.length-1?ing:0);
     });
-    s+=`<text class="tt" text-anchor="middle" x="${(gx+x)/2}" y="${H-12}">${dm(g.d)}</text>`;
-    if(gi<G-1)s+=`<line class="ax" x1="${x+gap/2}" x2="${x+gap/2}" y1="${pt}" y2="${H-pb+8}" stroke-dasharray="3 4"/>`;
+    s+=`<text class="yt" text-anchor="middle" x="${(gx+x)/2}" y="${H-10}">${dm(g.d)}</text>`;
     x+=gap;
   });
-  el.innerHTML=s+"</svg>";
+  el.innerHTML=s+`</svg><div class="tip"></div>`;
 }
 
 function line(pts,el){
   if(pts.length<2){el.innerHTML='<div class="empty">Hacen falta al menos 2 movimientos en este periodo.</div>';return}
-  const W=700,H=220,pl=10,pr=10,pt=24,pb=30,n=pts.length;
-  const ys=pts.map(r=>r.after),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1;
-  const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(mx-v)/rg*(H-pt-pb);
-  const d=pts.map((r,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(r.after).toFixed(1)).join(" ");
-  let s=`<svg viewBox="0 0 ${W} ${H}"><path class="ar" d="${d} L${X(n-1)} ${H-pb} L${X(0)} ${H-pb} Z"/><path class="ln" d="${d}"/>`;
-  pts.forEach((r,i)=>{
-    const isGreyLoss=r.type==="bet"&&((r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v");
-    const k=r.type==="dep"||r.type==="wd"?"dc":isGreyLoss?"bfb":r.net>=0?"bw":"bl";
-    s+=`<circle class="${k}" cx="${X(i)}" cy="${Y(r.after)}" r="4"><title>${dm(r.date)} · ${eur(r.after)}</title></circle>`;
-  });
-  s+=`<text class="tt" x="${pl}" y="14">máx ${eur(mx)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="14">mín ${eur(mn)}</text><text class="tt" x="${pl}" y="${H-8}">${dm(pts[0].date)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="${H-8}">${dm(pts[n-1].date)}</text>`;
-  el.innerHTML=s+"</svg>";
+  const W=720,H=270,pl=50,pr=16,pt=16,pb=32,n=pts.length;
+  const ys=pts.map(r=>r.after),tk=ticks(Math.min(...ys),Math.max(...ys),4);
+  const lo=tk[0],hi=tk[tk.length-1],rg=(hi-lo)||1;
+  const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(hi-v)/rg*(H-pt-pb);
+  const P=pts.map((r,i)=>[+X(i).toFixed(1),+Y(r.after).toFixed(1)]),d=smooth(P);
+  const col=ys[n-1]>=ys[0]?"--g":"--r",id=uid(),sl=(W-pl-pr)/(n-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del bank"><defs>${grad(id,col,.32,0)}</defs>`;
+  tk.forEach(v=>{s+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yt" x="${pl-8}" y="${Y(v)+3.5}" text-anchor="end">${axl(v)}</text>`});
+  s+=`<path class="ar2" d="${d} L${P[n-1][0]} ${H-pb} L${P[0][0]} ${H-pb} Z" fill="url(#${id})"/><path class="ln2" pathLength="1" d="${d}" stroke="var(${col})"/>`;
+  const cnt=Math.min(6,n);
+  for(let j=0;j<cnt;j++){const i=cnt===1?0:Math.round(j*(n-1)/(cnt-1));s+=`<text class="yt" x="${P[i][0]}" y="${H-10}" text-anchor="${j===0?"start":j===cnt-1?"end":"middle"}">${dm(pts[i].date)}</text>`}
+  s+=`<line class="xh" y1="${pt}" y2="${H-pb}"/><circle class="xd" r="5.5" fill="var(${col})"/><circle cx="${P[n-1][0]}" cy="${P[n-1][1]}" r="4.5" fill="var(${col})" stroke="var(--card)" stroke-width="2"/>`;
+  pts.forEach((r,i)=>{s+=`<rect x="${P[i][0]-sl/2}" y="${pt}" width="${sl}" height="${H-pt-pb}" fill="transparent" data-x="${P[i][0]}" data-y="${P[i][1]}" data-tip="${dm(r.date)} · ${LBL(r)}|${eur(r.after)}"/>`});
+  el.innerHTML=s+`</svg><div class="tip"></div>`;
 }
+
+function wireTip(el){
+  const hide=()=>{const t=el.querySelector(".tip");if(t)t.style.opacity=0;el.querySelectorAll(".xh,.xd").forEach(q=>q.style.opacity=0)};
+  el.addEventListener("pointermove",e=>{
+    const t=e.target.closest("[data-tip]"),tip=el.querySelector(".tip");
+    if(!t||!tip){hide();return}
+    const [h,v]=t.dataset.tip.split("|"),r=el.getBoundingClientRect();
+    tip.innerHTML=`${h}<b>${v}</b>`;
+    tip.style.left=Math.min(Math.max(e.clientX-r.left,64),r.width-64)+"px";
+    tip.style.top=(e.clientY-r.top-14)+"px";tip.style.opacity=1;
+    if(t.dataset.x){
+      const xh=el.querySelector(".xh"),xd=el.querySelector(".xd");
+      xh.setAttribute("x1",t.dataset.x);xh.setAttribute("x2",t.dataset.x);
+      xd.setAttribute("cx",t.dataset.x);xd.setAttribute("cy",t.dataset.y);
+      xh.style.opacity=xd.style.opacity=1;
+    }
+  });
+  el.addEventListener("pointerleave",hide);
+}
+wireTip($("chBars"));wireTip($("chLine"));
 
 /* ---------- Ajustes + Escalera Progresiva ---------- */
 const INFO={
