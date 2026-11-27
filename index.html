@@ -323,6 +323,15 @@ svg{width:100%;height:auto;display:block}
 @keyframes dr{to{stroke-dashoffset:0}}
 @keyframes fi{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bar,.ln2,.ar2,.mini i,.dv i{animation:none!important;stroke-dashoffset:0}}
+.cico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.cico.em{display:inline-grid;place-items:center;background:var(--pill);border-radius:9px;line-height:1}
+.comp-row{display:flex;align-items:center;gap:10px}
+.comp-row select{flex:1;min-width:0}
+.rowcomp{display:flex;align-items:center;gap:6px;margin-top:5px}
+.rowcomp select{font-size:12px;padding:4px 6px;max-width:170px}
+.pt tr.sub td{padding-top:8px;padding-bottom:8px;font-size:12.5px}
+.pt tr.sub .sp{padding-left:22px;position:relative;font-weight:500}
+.pt tr.sub .sp::before{content:"";position:absolute;left:7px;top:-18px;bottom:50%;width:9px;border-left:1.5px solid var(--bd2);border-bottom:1.5px solid var(--bd2);border-radius:0 0 0 7px}
 </style>
 </head>
 <body>
@@ -497,6 +506,10 @@ svg{width:100%;height:auto;display:block}
                 <option value="🎮 eSports">🎮 eSports</option>
                 <option value="🎲 Combinada / Otro">🎲 Combinada / Otro</option>
               </select>
+            </div>
+            <div class="field" id="nCompWrap">
+              <label for="nComp">Competición</label>
+              <div class="comp-row"><span id="nCompIco"></span><select id="nComp"></select></div>
             </div>
             <div class="field">
               <label for="nOdds">Cuota</label>
@@ -763,6 +776,38 @@ import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstat
 
 const K="risktracker-v1";
 const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
+
+/* ---------- Competiciones ---------- */
+const SPK={"⚽ Fútbol":"f","🎾 Tenis":"t","🏀 Baloncesto":"b"};
+/* [id, nombre, código, color1, color2]  ·  con 3 elementos: [id, nombre, emoji] */
+const COMPS={
+ f:[
+  ["Cinco grandes ligas",[["laliga","LaLiga","LL","#ee2737","#ff8a00"],["premier","Premier League","PL","#3d195b","#e90052"],["seriea","Serie A","SA","#0a56a8","#1e90ff"],["bundes","Bundesliga","BL","#d20515","#7a0010"],["ligue1","Ligue 1","L1","#091c3e","#c9d31b"]]],
+  ["Copas y ligas locales",[["copadelrey","Copa del Rey","CR","#c60b1e","#e8a900"],["fa","FA Cup","FA","#c8102e","#6e0a1c"],["efl","EFL Cup","EFL","#00a650","#006b35"],["coppa","Coppa Italia","CI","#0f4c9c","#0a2a5e"],["dfb","DFB-Pokal","DP","#e2001a","#1a1a1a"],["cdf","Coupe de France","CF","#1b3c86","#e2231a"]]],
+  ["Competiciones europeas",[["ucl","Champions League","UCL","#0a1f5c","#2a6bff"],["uel","Europa League","UEL","#f26b00","#b34400"],["uecl","Conference League","UECL","#00a84f","#006b30"]]],
+  ["Otras ligas",[["ere","Eredivisie","🇳🇱"],["por","Primeira Liga","🇵🇹"],["tur","Süper Lig","🇹🇷"],["bel","Pro League","🇧🇪"],["sco","Scottish Premiership","🇬🇧"],["mls","MLS","🇺🇸"],["mex","Liga MX","🇲🇽"],["bra","Brasileirão","🇧🇷"],["arg","Liga Argentina","🇦🇷"],["sau","Saudi Pro League","🇸🇦"],["fotra","Otra competición","🌍"]]]
+ ],
+ t:[
+  ["Grand Slam",[["ao","Australian Open","AO","#0a5bd3","#06308a"],["rg","Roland Garros","RG","#d4571f","#8c3210"],["wim","Wimbledon","W","#1e6b3a","#5a2a82"],["uso","US Open","US","#0b2f6b","#2f6fed"]]],
+  ["ATP y WTA",[["atpf","ATP Finals","ATPF","#0b1d3a","#b8923c"],["m1000","ATP Masters 1000","1000","#0b1d3a","#2f6fed"],["a500","ATP 500","500","#0b1d3a","#2a7f9e"],["a250","ATP 250","250","#0b1d3a","#4f8f78"],["wta","WTA Tour","WTA","#6a1b9a","#c2185b"]]],
+  ["Equipos y otros",[["davis","Copa Davis","DC","#1a237e","#c9a227"],["chall","Challenger / ITF","CH","#455a64","#78909c"],["totra","Otro torneo","🎾"]]]
+ ],
+ b:[
+  ["Norteamérica",[["nba","NBA","NBA","#1d428a","#c8102e"],["wnba","WNBA","WN","#e35205","#1d1160"],["ncaa","NCAA","NCAA","#0b3b8c","#1c6ed6"]]],
+  ["Europa y selecciones",[["eurol","Euroliga","EL","#f26b00","#1a1a2e"],["eurocup","EuroCup","EC","#0073c6","#003e7e"],["acb","Liga Endesa","ACB","#e30613","#a30010"],["copaacb","Copa del Rey ACB","CR","#c60b1e","#e8a900"],["lega","Lega Basket","🇮🇹"],["bbl","BBL","🇩🇪"],["lnb","Betclic Élite","🇫🇷"],["fiba","FIBA / Selecciones","FIBA","#0b3d91","#e30613"],["botra","Otra competición","🏀"]]]
+ ]
+};
+const CMAP={};
+Object.entries(COMPS).forEach(([sk,gr])=>gr.forEach(([g,l])=>l.forEach(x=>CMAP[x[0]]={id:x[0],name:x[1],code:x[2],c1:x[3],c2:x[4],sk})));
+/* Escudos originales (no son los logos oficiales): degradado con los colores de cada torneo y sus siglas */
+function compIco(id,sz){
+  const c=CMAP[id];if(!c)return"";
+  const st=`width:${sz}px;height:${sz}px`;
+  if(!c.c1)return `<span class="cico em" style="${st};font-size:${Math.round(sz*.6)}px" title="${c.name}">${c.code}</span>`;
+  const n=c.code.length,fs=n>=4?8.6:n===3?10.5:13.5;
+  return `<svg class="cico" style="${st}" viewBox="0 0 32 32" role="img" aria-label="${c.name}"><title>${c.name}</title><defs><linearGradient id="cg_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient></defs><path d="M16 1.5l12.5 3.5v10.2c0 7.2-5.2 12.4-12.5 15.3C8.7 27.6 3.5 22.4 3.5 15.2V5z" fill="url(#cg_${id})"/><path d="M16 1.5l12.5 3.5v3.2H3.5V5z" fill="#fff" opacity=".18"/><text x="16" y="${n>=4?19:19.5}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" font-family="Inter,system-ui,sans-serif" letter-spacing="-.3">${c.code}</text></svg>`;
+}
+const compOpts=(k,sel)=>COMPS[k].map(([g,l])=>`<optgroup label="${g}">`+l.map(x=>`<option value="${x[0]}" ${x[0]===sel?"selected":""}>${x[1]}</option>`).join("")+`</optgroup>`).join("");
 const DEF={
   started:false,
   hideMoney:false,
@@ -1199,7 +1244,7 @@ function renderRowHTML(r,compact){
   if(compact){
     return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
       <td>${dm(r.date)}</td>
-      <td><b>${sp}</b> ${badges.join(" ")}</td>
+      <td><b>${sp}</b> ${r.b.comp?compIco(r.b.comp,20):""} ${badges.join(" ")}</td>
       <td><b>${eur(r.stake)}</b></td>
       <td>${r.fOdds.toFixed(2)}</td>
       <td>${resLabel}</td>
@@ -1215,7 +1260,7 @@ function renderRowHTML(r,compact){
 
   return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
     <td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td>
-    <td><select data-f="sport" data-i="${i}">${sportOpts}</select> ${badges.join(" ")}</td>
+    <td><select data-f="sport" data-i="${i}">${sportOpts}</select> ${badges.join(" ")}${SPK[sp]?`<div class="rowcomp">${compIco(r.b.comp,22)}<select data-f="comp" data-i="${i}"><option value="">Competición…</option>${compOpts(SPK[sp],r.b.comp)}</select></div>`:""}</td>
     <td>${eur(r.before)}</td>
     <td><b>${eur(r.stake)}</b></td>
     <td>${oddsDisplay}</td>
@@ -1354,31 +1399,37 @@ function rStats(c){
     kp("Ingresado",eur(dep))+
     kp("Retirado",eur(wd));
 
+  const mk=()=>({n:0,w:0,staked:0,net:0});
+  const addTo=(d,r)=>{d.n++;if(isW(r))d.w++;if(!r.isFb&&r.b.res!=="v")d.staked+=r.stake;d.net+=r.net};
   const bySport={};
   bets.forEach(r=>{
     const sp=r.b.sport||r.b.note||"⚽ Fútbol";
-    if(!bySport[sp])bySport[sp]={n:0,w:0,staked:0,net:0};
-    bySport[sp].n++;
-    if(isW(r))bySport[sp].w++;
-    if(!r.isFb&&r.b.res!=="v")bySport[sp].staked+=r.stake;
-    bySport[sp].net+=r.net;
+    const o=bySport[sp]||(bySport[sp]={...mk(),comps:{}});
+    addTo(o,r);
+    const ci=r.b.comp;
+    if(ci&&CMAP[ci])addTo(o.comps[ci]||(o.comps[ci]=mk()),r);
   });
   const spKeys=Object.keys(bySport).sort((a,b)=>bySport[b].net-bySport[a].net);
   if(!spKeys.length){
     $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas en este periodo.</div>';
   }else{
     const mx=Math.max(1,...spKeys.map(k=>Math.abs(bySport[k].net)));
-    $("sportStats").innerHTML=`<table class="pt"><thead><tr><th>Deporte</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
+    const R=(chip,name,d,sub)=>{
+      const acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0",p=Math.abs(d.net)/mx*50;
+      const bar=d.net>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r);transform-origin:right`;
+      return `<tr class="${sub?"sub":""}"><td><div class="sp">${chip}${name}</div></td>`+
+        `<td class="r">${d.n}<span class="sub2">${d.w}V · ${d.n-d.w}R</span></td>`+
+        `<td class="r"><b>${acc}%</b><div class="mini"><i style="width:${acc}%;background:var(${acc>=50?"--g":"--r"})"></i></div></td>`+
+        `<td class="r">${eur(d.staked)}</td>`+
+        `<td class="r ${cl(d.net)}"><b>${sg(d.net)}</b><div class="dv"><i style="${bar}"></i></div></td>`+
+        `<td class="r ${cl(d.net)}"><b>${roi}%</b></td></tr>`;
+    };
+    $("sportStats").innerHTML=`<table class="pt"><thead><tr><th>Deporte / competición</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
       spKeys.map(k=>{
-        const d=bySport[k],acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0";
-        const nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360,p=Math.abs(d.net)/mx*50;
-        const bar=d.net>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r);transform-origin:right`;
-        return `<tr><td><div class="sp"><span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>${nm}</div></td>`+
-          `<td class="r">${d.n}<span class="sub2">${d.w}V · ${d.n-d.w}R</span></td>`+
-          `<td class="r"><b>${acc}%</b><div class="mini"><i style="width:${acc}%;background:var(${acc>=50?"--g":"--r"})"></i></div></td>`+
-          `<td class="r">${eur(d.staked)}</td>`+
-          `<td class="r ${cl(d.net)}"><b>${sg(d.net)}</b><div class="dv"><i style="${bar}"></i></div></td>`+
-          `<td class="r ${cl(d.net)}"><b>${roi}%</b></td></tr>`;
+        const d=bySport[k],nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360;
+        const cs=Object.keys(d.comps).sort((a,b)=>d.comps[b].net-d.comps[a].net);
+        return R(`<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`,nm,d,false)+
+          cs.map(ci=>R(compIco(ci,24),CMAP[ci].name,d.comps[ci],true)).join("");
       }).join("")+`</tbody></table>`;
   }
 
@@ -1610,13 +1661,25 @@ $("themeBtn").onclick=()=>{
 
 ["nOdds","nBoost","nCustomStake","nIsFb"].forEach(id=>$(id).addEventListener("input",()=>updateNext()));
 
+function fillComps(){
+  const k=SPK[$("nSport").value];
+  $("nCompWrap").hidden=!k;
+  if(!k)return;
+  const prev=$("nComp").value,keep=CMAP[prev]&&CMAP[prev].sk===k;
+  $("nComp").innerHTML=compOpts(k,keep?prev:COMPS[k][0][1][0][0]);
+  $("nCompIco").innerHTML=compIco($("nComp").value,36);
+}
+$("nSport").addEventListener("change",fillComps);
+$("nComp").addEventListener("change",()=>{$("nCompIco").innerHTML=compIco($("nComp").value,36)});
+fillComps();
+
 $("add").onclick=()=>{
   const c=calc();
   const baseO=num($("nOdds").value);
   const boost=Math.max(0,num($("nBoost").value));
   const isFb=$("nIsFb").checked;
   const custom=num($("nCustomStake").value);
-  const sport=$("nSport").value;
+  const sport=$("nSport").value,comp=SPK[sport]?$("nComp").value:"";
   if(baseO<=1){$("nOdds").focus();return}
 
   const fO=effOdds(baseO,boost);
@@ -1625,7 +1688,7 @@ $("add").onclick=()=>{
   if(stake<=0||stake>avail)return;
 
   pushUndo();
-  S.bets.push({date:today(),sport,odds:baseO,boost,isFb,refundFb:false,res:null,stake});
+  S.bets.push({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake});
   $("nCustomStake").value="";
   $("nBoost").value="0";
   $("nIsFb").checked=false;
@@ -1688,7 +1751,8 @@ $("tb").onchange=e=>{
     const newO=Math.max(1.01,num(t.value));
     if(r)bt.stake=rnd((r.isFb?r.fbBefore:r.before)*pctFor(effOdds(newO,bt.boost||0)));
   }
-  bt[f]=(f==="date"||f==="sport")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
+  bt[f]=(f==="date"||f==="sport"||f==="comp")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
+  if(f==="sport")bt.comp="";
   save();render();
 };
 
