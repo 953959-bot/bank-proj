@@ -3,530 +3,655 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Calculadora de gestión de bankroll, interés compuesto y seguimiento de retos financieros paso a paso.">
-<title>RiskTracker · Bankroll & Compounding</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Cpath d='M8 24l6-6 4 4 9-10m0 0h-6m6 0v6' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="RiskTracker — Terminal minimalista de gestión de bankroll, interés compuesto y control de riesgo.">
+<title>RiskTracker — Bankroll & Risk Terminal</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230f172a'/%3E%3Cpath d='M9 24l6-6 4 4 8-9m0 0h-5m5 0v5' fill='none' stroke='%2310b981' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f8fafc;--card:#ffffff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;
-  --ac:#2563eb;--ac2:#10b981;--g:#16a34a;--r:#dc2626;--gb:#dcfce7;--rb:#fee2e2;
-  --fb:#475569;--fbb:#f1f5f9;--pur:#7c3aed;--purb:#ede9fe;--amb:#d97706;
-  color-scheme:light;box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+  --bg:#f6f7f9;--side:#ffffff;--card:#ffffff;--subcard:#f1f3f6;
+  --tx:#111827;--mu:#6b7280;--bd:#e5e7eb;--bd2:#d1d5db;
+  --ac:#111827;--ac-tx:#ffffff;--brand:#059669;
+  --g:#059669;--r:#dc2626;--gb:#ecfdf5;--rb:#fef2f2;
+  --fb:#4b5563;--fbb:#f3f4f6;--pur:#6d28d9;--purb:#f5f3ff;--amb:#d97706;
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#090d16;--card:#111827;--tx:#f1f5f9;--mu:#94a3b8;--bd:#1f2937;
-    --ac:#3b82f6;--ac2:#10b981;--g:#34d399;--r:#f87171;--gb:#064e3b;--rb:#450a0a;
-    --fb:#94a3b8;--fbb:#1e293b;--pur:#a78bfa;--purb:#2e1065;--amb:#fbbf24;
+    --bg:#0b0e14;--side:#0f131c;--card:#131823;--subcard:#19202e;
+    --tx:#f3f4f6;--mu:#8b949e;--bd:#1f2633;--bd2:#2d3648;
+    --ac:#f3f4f6;--ac-tx:#0b0e14;--brand:#10b981;
+    --g:#10b981;--r:#f87171;--gb:#064e3b44;--rb:#450a0a55;
+    --fb:#9ca3af;--fbb:#1c2331;--pur:#a78bfa;--purb:#2e106555;--amb:#fbbf24;
     color-scheme:dark
   }
 }
 :root[data-theme="dark"]{
-  --bg:#090d16;--card:#111827;--tx:#f1f5f9;--mu:#94a3b8;--bd:#1f2937;
-  --ac:#3b82f6;--ac2:#10b981;--g:#34d399;--r:#f87171;--gb:#064e3b;--rb:#450a0a;
-  --fb:#94a3b8;--fbb:#1e293b;--pur:#a78bfa;--purb:#2e1065;--amb:#fbbf24;
+  --bg:#0b0e14;--side:#0f131c;--card:#131823;--subcard:#19202e;
+  --tx:#f3f4f6;--mu:#8b949e;--bd:#1f2633;--bd2:#2d3648;
+  --ac:#f3f4f6;--ac-tx:#0b0e14;--brand:#10b981;
+  --g:#10b981;--r:#f87171;--gb:#064e3b44;--rb:#450a0a55;
+  --fb:#9ca3af;--fbb:#1c2331;--pur:#a78bfa;--purb:#2e106555;--amb:#fbbf24;
   color-scheme:dark
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1040px;margin:0 auto;padding:16px 14px 118px}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+}
 
-/* Header & Brand */
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
-.logo-svg{width:38px;height:38px;flex-shrink:0;filter:drop-shadow(0 4px 10px #2563eb33)}
-h1{font-size:19px;font-weight:800;letter-spacing:-0.02em;margin:0;line-height:1.1;display:flex;align-items:center;gap:6px}
-.tag-beta{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--fbb);color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
-.brand small{color:var(--mu);font-size:11.5px;display:block}
-.hdr-acts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.cloud-pill{font-size:11.5px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);display:inline-flex;align-items:center;gap:5px}
-.cloud-pill.ok{color:var(--g);border-color:var(--g)}
-.cloud-pill.err{color:var(--r);border-color:var(--r)}
-.g-btn{background:#fff;color:#1f2937;border:1px solid var(--bd);display:inline-flex;align-items:center;gap:7px;padding:6px 12px;font-size:12.5px}
-.user-chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--bd);padding:3px 9px 3px 4px;border-radius:99px;font-size:12px}
-.user-chip img{width:22px;height:22px;border-radius:50%}
-.sub{color:var(--mu);font-size:12.5px;margin:0 0 10px}
+/* Layout principal: Sidebar izquierda + Contenido central */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:248px;flex-shrink:0;background:var(--side);border-right:1px solid var(--bd);
+  padding:20px 14px;display:flex;flex-direction:column;justify-content:space-between;
+  position:sticky;top:0;height:100vh;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px;border-bottom:1px solid var(--bd)}
+.brand svg{width:30px;height:30px;flex-shrink:0}
+.brand-name{font-weight:700;font-size:15.5px;letter-spacing:-0.02em;line-height:1.1}
+.brand-sub{font-size:11px;color:var(--mu);display:block;margin-top:2px}
 
-/* Onboarding */
-.welcome{max-width:580px;margin:20px auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:26px 22px;box-shadow:0 16px 40px #00000018}
-.welcome-badge{display:inline-flex;align-items:center;gap:6px;background:var(--fbb);color:var(--ac);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:10px}
-.welcome h2{font-size:23px;letter-spacing:-0.02em;margin:0 0 8px;line-height:1.2}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.presets button{background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-size:12.5px;padding:7px 11px}
-.presets button:hover{border-color:var(--ac);color:var(--ac)}
-.w-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 18px}
-.w-actions{display:flex;flex-direction:column;gap:10px}
-.w-actions button.start{padding:12px;font-size:14.5px;background:linear-gradient(135deg,#2563eb,#10b981)}
-.divider{text-align:center;color:var(--mu);font-size:12px;margin:2px 0}
+.nav-group{margin-top:16px;display:flex;flex-direction:column;gap:4px}
+.nav-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding:6px 10px 4px}
+.nav-btn{
+  width:100%;text-align:left;background:transparent;color:var(--mu);
+  padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;
+  display:flex;align-items:center;gap:9px;border:0;cursor:pointer;transition:all .15s;
+}
+.nav-btn:hover{background:var(--subcard);color:var(--tx)}
+.nav-btn.on{background:var(--subcard);color:var(--tx);font-weight:600;box-shadow:inset 2px 0 0 var(--brand)}
 
-/* Barra de Modo Reto */
-.challenge{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 16px;margin-bottom:12px}
-.ch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.ch-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
-.ch-pill{background:var(--fbb);color:var(--ac);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
-.ch-pill.done{background:var(--gb);color:var(--g)}
-.ch-nums{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:6px;flex-wrap:wrap;gap:6px}
-.ch-nums b{color:var(--tx)}
-.bar-bg{height:9px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
-.bar-fill{height:100%;background:linear-gradient(90deg,#2563eb,#10b981);border-radius:99px;transition:width .35s ease}
+.side-footer{border-top:1px solid var(--bd);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.cloud-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--mu);padding:0 4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu);display:inline-block;margin-right:6px}
+.dot.ok{background:var(--g)}.dot.err{background:var(--r)}
+.g-btn{
+  width:100%;background:var(--card);color:var(--tx);border:1px solid var(--bd2);
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;
+  font-size:12.5px;font-weight:600;border-radius:8px;cursor:pointer;
+}
+.g-btn:hover{border-color:var(--tx)}
+.user-box{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--subcard);padding:6px 8px;border-radius:8px;font-size:12px}
+.user-box img{width:22px;height:22px;border-radius:50%}
+.util-row{display:flex;gap:6px}
+.util-row button{flex:1;background:var(--subcard);color:var(--mu);border:1px solid var(--bd);padding:6px;font-size:12px;border-radius:8px}
+.util-row button:hover{color:var(--tx)}
 
-/* Navegación y tarjetas */
-.tabs{display:flex;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-bottom:12px}
-.tabs button{flex:1;background:transparent;color:var(--mu);padding:8px 6px;font-size:13.5px}
-.tabs button.on{background:var(--ac);color:#fff}
-.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
-.stat{margin:0;padding:12px 14px}
-.stat small{color:var(--mu);display:block;font-size:11.5px;margin-bottom:2px}
-.stat b{font-size:21px;letter-spacing:-0.02em;display:block}
-.stat span.hint{font-size:11px;color:var(--mu)}
-.stat.hi{border-color:var(--ac)}
-.stat.fb{border-color:var(--pur)}
-.pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--fb)}.pur{color:var(--pur)}.amb{color:var(--amb)}
-h2{font-size:14.5px;margin:0 0 10px}
-input,select{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:65px}
-button{cursor:pointer;border:0;border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;background:var(--ac);color:#fff;transition:opacity .15s}
-button:hover:not(:disabled){opacity:.9}
-button:disabled{opacity:.42;cursor:not-allowed}
-button.s{padding:5px 9px;font-size:12px;border-radius:8px}
-button.w{background:var(--g)}button.l{background:var(--r)}button.x{background:var(--bd);color:var(--mu)}button.fb-btn{background:var(--fb);color:#fff}button.co-btn{background:var(--amb);color:#111827}
-button.share-btn{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff}
+/* Área central */
+.workspace{flex:1;min-width:0;padding:0 0 110px}
 
-/* Desplegables (Details / Summary) */
-details.acc{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px;overflow:hidden}
-details.acc summary{list-style:none;cursor:pointer;padding:10px 14px;font-size:13px;font-weight:600;color:var(--mu);display:flex;align-items:center;justify-content:space-between;user-select:none}
+/* Banner superior editorial */
+.top-banner{
+  background:var(--card);border-bottom:1px solid var(--bd);
+  padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.banner-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.banner-tag{
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 8px;border-radius:6px;background:var(--gb);color:var(--g);border:1px solid var(--bd);
+}
+.banner-title{font-weight:600;font-size:13.5px}
+.banner-meta{font-size:12.5px;color:var(--mu)}
+.banner-meta b{color:var(--tx)}
+.banner-prog{display:flex;align-items:center;gap:10px;min-width:190px;flex:1;max-width:300px}
+.bar-bg{flex:1;height:6px;background:var(--subcard);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:var(--brand);border-radius:99px;transition:width .3s ease}
+.banner-acts{display:flex;gap:6px}
+
+.container{max-width:940px;margin:0 auto;padding:22px 22px 0}
+
+/* KPI Strip minimalista */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--bd);border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:16px;
+}
+.kpi{background:var(--card);padding:14px 18px}
+.kpi small{display:block;font-size:11.5px;color:var(--mu);margin-bottom:4px;font-weight:500}
+.kpi strong{font-size:22px;font-weight:700;letter-spacing:-0.02em;display:block}
+.kpi span{font-size:11.5px;color:var(--mu)}
+.pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--fb)}.pur{color:var(--pur)}
+
+/* Ticket Central Protagonista (Crear Apuesta) */
+.ticket-card{
+  background:var(--card);border:1px solid var(--bd2);border-radius:14px;
+  padding:24px;margin-bottom:18px;box-shadow:0 4px 20px #00000008;
+}
+.ticket-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--bd);flex-wrap:wrap;
+}
+.ticket-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-0.01em}
+.ticket-head span{font-size:12px;color:var(--mu)}
+
+.ticket-grid{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-bottom:20px;
+}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:6px}
+.field input,.field select{
+  width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--bd2);
+  background:var(--bg);color:var(--tx);font-size:16px;font-weight:600;font-family:inherit;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand)}
+
+.quote-box{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  background:var(--subcard);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;
+}
+.q-item small{display:block;font-size:11.5px;color:var(--mu);margin-bottom:4px}
+.q-item .val{font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.1}
+.q-item .val.green{color:var(--g)}
+.q-item .subval{font-size:11.5px;color:var(--mu);margin-top:3px;display:block}
+
+/* Desplegables limpios */
+details.acc{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:14px}
+details.acc summary{
+  list-style:none;cursor:pointer;padding:10px 14px;font-size:12.5px;font-weight:600;
+  color:var(--mu);display:flex;align-items:center;justify-content:space-between;user-select:none;
+}
 details.acc summary::-webkit-details-marker{display:none}
 details.acc summary:hover{color:var(--tx)}
-details.acc summary::after{content:"▾";font-size:13px;transition:transform .2s}
-details.acc[open] summary::after{transform:rotate(180deg)}
-details.acc .acc-body{padding:0 14px 14px;border-top:1px solid var(--bd);padding-top:12px}
+details.acc summary::after{content:"+";font-size:15px;font-weight:400}
+details.acc[open] summary::after{content:"−"}
+details.acc .acc-body{padding:14px;border-top:1px solid var(--bd)}
 
-/* Panel nueva posición (Fintech dark gradient) */
-.next{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:1px solid #334155}
-.next-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;align-items:end}
-.next small{color:#94a3b8;display:block;font-size:11.5px;margin-bottom:3px}
-.next .big{font-size:23px;font-weight:800;letter-spacing:-0.02em;line-height:1.15}
-.next .big.green{color:#34d399}
-.next input,.next select{background:#ffffff14;color:#fff;border-color:#ffffff2e}
-.next select option{background:#0f172a;color:#fff}
-.next input::placeholder{color:#94a3b8}
+.adv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.chk{
+  display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;
+  background:var(--subcard);border:1px solid var(--bd);padding:10px 12px;border-radius:9px;user-select:none;
+}
+.chk input{width:15px;height:15px;margin:0;accent-color:var(--brand)}
 
-/* Desplegable interno dentro de tarjeta oscura */
-details.next-adv{margin-top:12px;background:#ffffff0a;border:1px solid #ffffff1c;border-radius:12px}
-details.next-adv summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:12.5px;font-weight:600;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;user-select:none}
-details.next-adv summary::-webkit-details-marker{display:none}
-details.next-adv summary::after{content:"▾";transition:transform .2s}
-details.next-adv[open] summary::after{transform:rotate(180deg)}
-.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;padding:10px 12px 12px;border-top:1px solid #ffffff14;align-items:end}
-.chk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:600;background:#ffffff14;padding:7px 10px;border-radius:10px;user-select:none;color:#e2e8f0}
-.chk input{width:15px;height:15px;min-width:15px;margin:0;accent-color:#10b981}
+.ticket-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+button{
+  cursor:pointer;border:0;border-radius:9px;padding:9px 14px;font:inherit;
+  font-weight:600;background:var(--ac);color:var(--ac-tx);transition:opacity .15s;
+}
+button:hover:not(:disabled){opacity:.88}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.cta{
+  background:var(--brand);color:#fff;padding:13px 26px;font-size:14.5px;font-weight:700;
+  border-radius:10px;letter-spacing:-0.01em;
+}
+button.s{padding:5px 9px;font-size:12px;border-radius:7px}
+button.w{background:var(--g);color:#fff}button.l{background:var(--r);color:#fff}
+button.ghost{background:var(--subcard);color:var(--tx);border:1px solid var(--bd)}
+button.fb-btn{background:var(--fb);color:#fff}button.co-btn{background:var(--amb);color:#111827}
 
-.next-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-.next button.primary{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff;padding:10px 18px}
-
-/* Toast flotante Deshacer */
-.undo-toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #334155;padding:9px 14px;border-radius:99px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px #00000044;z-index:80;font-size:13px}
-.undo-toast button{background:#3b82f6;color:#fff;padding:4px 11px;font-size:12px;border-radius:99px}
-
-/* Filtros y badges */
-.seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.seg button{background:var(--bg);color:var(--mu);border:1px solid var(--bd);padding:5px 10px;font-size:12px}
-.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+/* Inputs generales y tablas */
+input,select{padding:7px 10px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx);font:inherit}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
+.stat small{color:var(--mu);display:block;font-size:11.5px;margin-bottom:2px}
+.stat b{font-size:19px;display:block}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{background:var(--subcard);color:var(--mu);border:1px solid var(--bd);padding:5px 10px;font-size:12px}
+.seg button.on{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
 .movs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.movs input{width:130px}
-.badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:700;vertical-align:middle}
+.badge{display:inline-block;padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:700;vertical-align:middle}
 .badge.fb{background:var(--purb);color:var(--pur)}
 .badge.boost{background:#fef3c7;color:#b45309}
 .badge.ref{background:var(--fbb);color:var(--fb)}
 
-/* Espacios publicitarios Adsterra */
-.ad-slot{border:1px solid var(--bd);border-radius:14px;padding:8px;text-align:center;margin-bottom:12px;background:var(--card);overflow:hidden;min-height:60px}
-.ad-anchor{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding:4px 0;display:flex;justify-content:center;align-items:center;z-index:50;min-height:58px}
-
 .tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:920px}
-th{font-size:11.5px;color:var(--mu);text-align:left;font-weight:600;padding:6px 8px}
-td{padding:7px 8px;border-top:1px solid var(--bd);vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:880px}
+th{font-size:11.5px;color:var(--mu);text-align:left;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--bd)}
+td{padding:8px;border-bottom:1px solid var(--bd);vertical-align:middle;font-size:13.5px}
+tr:last-child td{border-bottom:0}
 tr.won td{background:var(--gb)}
 tr.lost td{background:var(--rb)}
 tr.lost-fb td{background:var(--fbb);color:var(--fb)}
-tr.ini td{background:var(--bg);font-weight:600}
-.empty{color:var(--mu);text-align:center;padding:18px;grid-column:1/-1}
+tr.ini td{background:var(--subcard);font-weight:600}
+.empty{color:var(--mu);text-align:center;padding:20px;grid-column:1/-1}
+
+/* Onboarding minimalista */
+.welcome{max-width:540px;margin:48px auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:28px 24px}
+.welcome h2{font-size:22px;letter-spacing:-0.02em;margin:0 0 6px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.presets button{background:var(--subcard);color:var(--tx);border:1px solid var(--bd);font-size:12.5px;padding:7px 11px}
+.presets button:hover{border-color:var(--brand)}
+.w-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0 18px}
+
+/* Espacios publicitarios Adsterra */
+.ad-slot{border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;margin-bottom:16px;background:var(--card);overflow:hidden;min-height:60px}
+.ad-anchor{position:fixed;bottom:0;left:248px;right:0;background:var(--card);border-top:1px solid var(--bd);padding:4px 0;display:flex;justify-content:center;align-items:center;z-index:40;min-height:56px}
+
+/* Toast Deshacer */
+.undo-toast{position:fixed;bottom:68px;left:calc(50% + 124px);transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px #00000033;z-index:80;font-size:12.5px}
+.undo-toast button{background:var(--brand);color:#fff;padding:4px 11px;font-size:12px;border-radius:99px}
+
 svg{width:100%;height:auto;display:block}
-.bw{fill:var(--g)}.bl{fill:var(--r)}.bfb{fill:var(--fb)}.dc{fill:var(--ac)}.ax{stroke:var(--bd)}.tt{fill:var(--mu);font-size:11px}
-.ar{fill:var(--ac);opacity:.12}.ln{fill:none;stroke:var(--ac);stroke-width:2.5}
+.bw{fill:var(--g)}.bl{fill:var(--r)}.bfb{fill:var(--fb)}.dc{fill:var(--brand)}.ax{stroke:var(--bd)}.tt{fill:var(--mu);font-size:11px}
+.ar{fill:var(--brand);opacity:.10}.ln{fill:none;stroke:var(--brand);stroke-width:2.2}
+
+/* Responsive móvil: Sidebar pasa arriba compacta */
+@media (max-width: 820px){
+  .shell{flex-direction:column}
+  .sidebar{
+    width:100%;height:auto;position:static;flex-direction:row;align-items:center;
+    padding:10px 14px;gap:10px;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--bd);
+  }
+  .brand{border:0;padding:0}
+  .nav-group{flex-direction:row;margin:0;order:3;width:100%;border-top:1px solid var(--bd);padding-top:8px}
+  .nav-label{display:none}
+  .nav-btn{justify-content:center;padding:7px 8px;font-size:13px}
+  .nav-btn.on{box-shadow:none;background:var(--ac);color:var(--ac-tx)}
+  .side-footer{border:0;padding:0;flex-direction:row;align-items:center;margin-left:auto}
+  .cloud-row{display:none}
+  .ticket-grid{grid-template-columns:1fr}
+  .quote-box{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:1fr}
+  .ad-anchor{left:0}
+  .undo-toast{left:50%}
+  .container{padding:14px 12px 0}
+}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <div class="brand">
-    <svg class="logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="rtGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#2563eb"/>
-          <stop offset="100%" stop-color="#10b981"/>
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill="url(#rtGrad)"/>
-      <path d="M9 26.5L16.5 19L21.5 23.5L31 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M24.5 13H31V19.5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="16.5" cy="19" r="2.2" fill="white"/>
-    </svg>
+
+<div class="shell">
+  <!-- ============ SIDEBAR IZQUIERDA ============ -->
+  <aside class="sidebar">
     <div>
-      <h1>RiskTracker <span class="tag-beta">Pro</span></h1>
-      <small>Bankroll & Compounding Manager</small>
-    </div>
-  </div>
-  <div class="hdr-acts">
-    <span id="cloudStatus" class="cloud-pill">☁️ Conectando...</span>
-    <button class="g-btn" id="googleLoginBtn" hidden>
-      <svg style="width:15px;height:15px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-      Entrar con Google
-    </button>
-    <div class="user-chip" id="userChip" hidden>
-      <img id="userAvatar" alt="">
-      <span id="userName"></span>
-      <button class="s x" id="logoutBtn" style="padding:2px 7px">Salir</button>
-    </div>
-    <button class="s x" id="privacyBtn" title="Ocultar / Mostrar cifras">👁️</button>
-    <button class="s x" id="themeBtn" title="Cambiar tema">🌓</button>
-  </div>
-</header>
-
-<!-- ============ PANTALLA DE BIENVENIDA ============ -->
-<section id="welcomeView" class="welcome" hidden>
-  <span class="welcome-badge">⚡ Gestión cuantitativa de capital</span>
-  <h2>Define tu reto y controla tu bankroll paso a paso</h2>
-  <p class="sub">Calcula automáticamente el tamaño óptimo de cada posición según tu cuota, gestiona bonos de reembolso y visualiza tu curva de crecimiento.</p>
-
-  <div class="presets">
-    <button type="button" data-pre="2,100,Reto 2 € → 100 €">🔥 Reto 2 € → 100 €</button>
-    <button type="button" data-pre="10,250,Reto 10 € → 250 €">📈 Reto 10 € → 250 €</button>
-    <button type="button" data-pre="50,1000,Reto 50 € → 1.000 €">💎 Reto 50 € → 1.000 €</button>
-  </div>
-
-  <div class="w-grid">
-    <div>
-      <small class="sub">Nombre del reto</small>
-      <input id="wTitle" type="text" value="Reto 2 € → 100 €" placeholder="Ej: Reto 2 € → 100 €">
-    </div>
-    <div>
-      <small class="sub">Capital inicial (€)</small>
-      <input id="wBank0" type="number" min="0.1" step="0.1" value="2">
-    </div>
-    <div>
-      <small class="sub">Meta / Objetivo (€)</small>
-      <input id="wGoal" type="number" min="1" step="1" value="100">
-    </div>
-    <div>
-      <small class="sub">% de riesgo base</small>
-      <input id="wPct" type="number" min="1" max="100" step="1" value="50">
-    </div>
-  </div>
-
-  <div class="w-actions">
-    <button class="start" id="wStartBtn">🎯 Empezar mi reto ahora</button>
-    <div class="divider">o sincroniza tu cuenta para guardar tu progreso en la nube</div>
-    <button class="g-btn" id="wGoogleBtn" style="justify-content:center;padding:10px">
-      <svg style="width:16px;height:16px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-      Continuar con Google
-    </button>
-  </div>
-</section>
-
-<!-- ============ APLICACIÓN PRINCIPAL ============ -->
-<div id="appView" hidden>
-  <!-- Tarjeta Modo Reto -->
-  <div class="challenge" id="challengeBox">
-    <div class="ch-top">
-      <div class="ch-title">
-        <span>🎯</span>
-        <span id="chTitleText">Reto 2 € → 100 €</span>
-        <span class="ch-pill" id="chBadge">0% completado</span>
-      </div>
-      <div class="movs">
-        <button class="s share-btn" id="shareCardBtn" title="Descargar imagen 9:16 para TikTok / Stories">📸 Tarjeta</button>
-        <button class="s x" id="editGoalBtn">✏️ Objetivo</button>
-      </div>
-    </div>
-    <div class="ch-nums">
-      <span>Actual: <b id="chCur">0,00 €</b></span>
-      <span id="chStep">0 operaciones</span>
-      <span>Meta: <b id="chGoalText">100,00 €</b></span>
-    </div>
-    <div class="bar-bg"><div class="bar-fill" id="chBar" style="width:0%"></div></div>
-  </div>
-
-  <nav class="tabs">
-    <button data-t="main" class="on">📊 Panel</button>
-    <button data-t="stats">📈 Analítica</button>
-    <button data-t="cfg">⚙️ Ajustes</button>
-  </nav>
-
-  <!-- ============ PESTAÑA PRINCIPAL ============ -->
-  <section id="t-main">
-    <!-- 3 métricas principales siempre visibles -->
-    <div class="grid">
-      <div class="card stat hi"><small>Bankroll global</small><b id="sGlobal">0,00 €</b><span class="hint">Efectivo + Freebets</span></div>
-      <div class="card stat"><small>Capital líquido</small><b id="sBank">0,00 €</b><span class="hint" id="sLockHint">Disponible para operar</span></div>
-      <div class="card stat"><small>Rendimiento neto</small><b id="sProf">0,00 €</b><span class="hint" id="sPct">0.0% crecimiento</span></div>
-    </div>
-
-    <!-- Desplegable: Desglose de saldos y caja -->
-    <details class="acc">
-      <summary>💼 Desglose de saldos, Freebets y movimientos de caja</summary>
-      <div class="acc-body">
-        <div class="grid" style="margin-bottom:12px">
-          <div class="card stat fb" style="margin:0"><small>Saldo Freebets / Bonos</small><b id="sFb" class="pur">0,00 €</b><span class="hint">Reembolsos disponibles</span></div>
-          <div class="card stat" style="margin:0"><small>Capital en curso</small><b id="sLock">0,00 €</b><span class="hint" id="sPot">Potencial: +0,00 €</span></div>
-          <div class="card stat" style="margin:0"><small>Aportado / Retirado</small><b id="sDepWd">0 € / 0 €</b><span class="hint" id="sNetDep">Flujo neto: 0 €</span></div>
-        </div>
-        <div class="movs">
-          <strong style="font-size:12.5px">💳 Caja:</strong>
-          <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €">
-          <button id="dep" class="w s">💰 Aportar</button>
-          <button id="wdBtn" class="l s">🏧 Retirar</button>
-        </div>
-      </div>
-    </details>
-
-    <!-- Creador de operación -->
-    <div class="card next">
-      <div class="next-main">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#0f172a"/>
+          <path d="M9 24L15 18L19 22L27 13" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 13H27V18" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <div>
-          <small>Categoría</small>
-          <select id="nSport">
-            <option value="⚽ Fútbol">⚽ Fútbol</option>
-            <option value="🎾 Tenis">🎾 Tenis</option>
-            <option value="🏀 Baloncesto">🏀 Baloncesto</option>
-            <option value="🏎️ Motor / F1">🏎️ Motor / F1</option>
-            <option value="🥊 Combate / MMA">🥊 Combate / MMA</option>
-            <option value="🎮 eSports">🎮 eSports</option>
-            <option value="🎲 Combinada / Otro">🎲 Combinada / Otro</option>
-          </select>
+          <span class="brand-name">RiskTracker</span>
+          <span class="brand-sub">Bankroll Terminal</span>
+        </div>
+      </div>
+
+      <div class="nav-group" id="sideNav">
+        <div class="nav-label">Espacio de trabajo</div>
+        <button class="nav-btn on" data-t="main">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          Nueva operación
+        </button>
+        <button class="nav-btn" data-t="history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          Historial (<span id="navCount">0</span>)
+        </button>
+        <button class="nav-btn" data-t="stats">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-4 4"/></svg>
+          Analítica
+        </button>
+        <button class="nav-btn" data-t="cfg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Parámetros y herramientas
+        </button>
+      </div>
+    </div>
+
+    <div class="side-footer">
+      <div class="cloud-row">
+        <span><i class="dot" id="cloudDot"></i><span id="cloudText">Local</span></span>
+      </div>
+
+      <button class="g-btn" id="googleLoginBtn" hidden>
+        <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        Sincronizar Google
+      </button>
+
+      <div class="user-box" id="userChip" hidden>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0">
+          <img id="userAvatar" alt="">
+          <span id="userName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        </div>
+        <button class="s ghost" id="logoutBtn">Salir</button>
+      </div>
+
+      <div class="util-row">
+        <button id="privacyBtn" title="Ocultar importes">Ocultar €</button>
+        <button id="themeBtn" title="Cambiar aspecto">Tema</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ ESPACIO DE TRABAJO CENTRAL ============ -->
+  <div class="workspace">
+    <!-- Banner Superior de Reto -->
+    <div class="top-banner" id="topBanner" hidden>
+      <div class="banner-left">
+        <span class="banner-tag" id="chBadge">0%</span>
+        <span class="banner-title" id="chTitleText">Reto 2 € → 100 €</span>
+        <span class="banner-meta">Actual <b id="chCur">0,00 €</b> / Meta <b id="chGoalText">100,00 €</b></span>
+      </div>
+      <div class="banner-prog">
+        <div class="bar-bg"><div class="bar-fill" id="chBar" style="width:0%"></div></div>
+      </div>
+      <div class="banner-acts">
+        <button class="s ghost" id="shareCardBtn">Exportar tarjeta 9:16</button>
+        <button class="s ghost" id="editGoalBtn">Editar meta</button>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA DE BIENVENIDA ============ -->
+    <section id="welcomeView" class="welcome" hidden>
+      <span class="banner-tag" style="margin-bottom:10px;display:inline-block">Configuración inicial</span>
+      <h2>Define tu capital y objetivo</h2>
+      <p style="color:var(--mu);font-size:13px;margin:0 0 14px">Selecciona un punto de partida o personaliza tus parámetros de gestión de riesgo.</p>
+
+      <div class="presets">
+        <button type="button" data-pre="2,100,Reto 2 € → 100 €">2 € → 100 €</button>
+        <button type="button" data-pre="10,250,Reto 10 € → 250 €">10 € → 250 €</button>
+        <button type="button" data-pre="50,1000,Reto 50 € → 1.000 €">50 € → 1.000 €</button>
+      </div>
+
+      <div class="w-grid">
+        <div>
+          <label style="font-size:12px;color:var(--mu);display:block;margin-bottom:4px">Nombre del reto</label>
+          <input id="wTitle" type="text" value="Reto 2 € → 100 €" style="width:100%">
         </div>
         <div>
-          <small>Cuota</small>
-          <input id="nOdds" type="number" min="1.01" step="0.01" value="2.00">
+          <label style="font-size:12px;color:var(--mu);display:block;margin-bottom:4px">Capital inicial (€)</label>
+          <input id="wBank0" type="number" min="0.1" step="0.1" value="2" style="width:100%">
         </div>
         <div>
-          <small>Importe sugerido</small>
-          <div class="big" id="nStakeBig">0,00 €</div>
-          <small id="nPct">50.0% del capital</small>
+          <label style="font-size:12px;color:var(--mu);display:block;margin-bottom:4px">Meta objetivo (€)</label>
+          <input id="wGoal" type="number" min="1" step="1" value="100" style="width:100%">
         </div>
         <div>
-          <small>Beneficio potencial</small>
-          <div class="big green" id="nPot">+0,00 €</div>
-          <small id="nRet">Retorno: 0,00 €</small>
+          <label style="font-size:12px;color:var(--mu);display:block;margin-bottom:4px">Riesgo base (%)</label>
+          <input id="wPct" type="number" min="1" max="100" step="1" value="50" style="width:100%">
         </div>
       </div>
 
-      <details class="next-adv">
-        <summary>⚙️ Opciones avanzadas (Boost cuota, Importe manual, Freebet)</summary>
-        <div class="adv-grid">
-          <div>
-            <small>Boost / Aumento (%)</small>
-            <input id="nBoost" type="number" min="0" max="500" step="1" value="0" placeholder="0%">
+      <button class="cta" id="wStartBtn" style="width:100%;margin-bottom:10px">Iniciar sesión de trabajo</button>
+      <button class="g-btn" id="wGoogleBtn">
+        <svg style="width:15px;height:15px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        Cargar mis datos con Google
+      </button>
+    </section>
+
+    <div class="container" id="appView" hidden>
+      <!-- ============ VISTA 1: NUEVA OPERACIÓN (PROTAGONISTA) ============ -->
+      <section id="t-main">
+        <!-- Franja de 3 KPIs esenciales -->
+        <div class="kpi-strip">
+          <div class="kpi">
+            <small>Bankroll global</small>
+            <strong id="sGlobal">0,00 €</strong>
+            <span id="sLockHint">Disponible</span>
           </div>
-          <div>
-            <small>Importe manual (€)</small>
-            <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Auto">
+          <div class="kpi">
+            <small>Capital líquido</small>
+            <strong id="sBank">0,00 €</strong>
+            <span id="sFbHint">Freebets: 0,00 €</span>
           </div>
-          <div>
-            <label class="chk">
-              <input type="checkbox" id="nIsFb">
-              🎁 Freebet (<span id="nFbAvail">0,00 €</span>)
-            </label>
+          <div class="kpi">
+            <small>Rendimiento neto</small>
+            <strong id="sProf">0,00 €</strong>
+            <span id="sPct">0.0% crecimiento</span>
           </div>
         </div>
-      </details>
 
-      <div class="next-foot">
-        <span style="font-size:12px;color:#94a3b8" id="nFinalTag">Cuota efectiva: 2.00</span>
-        <button class="primary" id="add">➕ Registrar operación</button>
-      </div>
-    </div>
-
-    <!-- Native Banner Adsterra -->
-    <div class="ad-slot" id="ad-mid">
-      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/2973595b3355575e334d1282404b4ea8"></script>
-      <div id="container-2973595b3355575e334d1282404b4ea8"></div>
-    </div>
-
-    <!-- Historial con filtros rápidos -->
-    <div class="card tw">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-        <h2 style="margin:0">Historial de operaciones</h2>
-        <div class="seg" id="histFilter" style="margin:0">
-          <button data-f="all" class="on">Todas</button>
-          <button data-f="open">En curso</button>
-          <button data-f="w">Acertadas</button>
-          <button data-f="l">Falladas</button>
-        </div>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Categoría</th>
-            <th>Capital previo</th>
-            <th>Importe</th>
-            <th>Cuota</th>
-            <th>Potencial</th>
-            <th>Estado</th>
-            <th>Resultado</th>
-            <th>Capital tras op.</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="tb"></tbody>
-      </table>
-      <details class="acc" style="margin-top:12px;margin-bottom:0">
-        <summary>🛠️ Opciones del reto (Reiniciar / Asistente)</summary>
-        <div class="acc-body" style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="x s" id="reset">Reiniciar operaciones</button>
-          <button class="x s" id="showWelcomeBtn">Abrir asistente de inicio</button>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- ============ ESTADÍSTICAS ============ -->
-  <section id="t-stats" hidden>
-    <div class="seg" id="per">
-      <button data-p="day">Hoy</button>
-      <button data-p="month">Último mes</button>
-      <button data-p="all" class="on">Todo</button>
-    </div>
-    <div class="grid" id="stGrid"></div>
-
-    <details class="acc" open>
-      <summary>📊 Rendimiento desglosado por categoría</summary>
-      <div class="acc-body tw" id="sportStats"></div>
-    </details>
-
-    <details class="acc" open>
-      <summary>📈 Gráfica de resultado por operación</summary>
-      <div class="acc-body" id="chBars"></div>
-    </details>
-
-    <details class="acc" open>
-      <summary>💹 Curva de crecimiento del bankroll</summary>
-      <div class="acc-body" id="chLine"></div>
-    </details>
-  </section>
-
-  <!-- ============ CONFIGURACIÓN ============ -->
-  <section id="t-cfg" hidden>
-    <details class="acc" open>
-      <summary>🎯 Objetivo y parámetros del Modo Reto</summary>
-      <div class="acc-body">
-        <div class="grid">
-          <div><small class="sub">Título del reto</small><input id="cfgGoalTitle" type="text" placeholder="Ej: Reto 2 € → 100 €"></div>
-          <div><small class="sub">Meta objetivo (€, 0 = ocultar barra)</small><input id="cfgGoalAmt" type="number" min="0" step="1" placeholder="100"></div>
-        </div>
-        <button class="s" id="saveGoalBtn">Guardar objetivo</button>
-      </div>
-    </details>
-
-    <details class="acc" open>
-      <summary>📐 Estrategia de gestión de riesgo (% Stake)</summary>
-      <div class="acc-body">
-        <div class="grid">
-          <div><small class="sub">Modelo matemático</small>
-            <select id="cMode">
-              <option value="fijo">% fijo del capital</option>
-              <option value="igual">Beneficio constante (ajustado por cuota)</option>
-              <option value="tramos">Por tramos de cuota</option>
-            </select></div>
-          <div><small class="sub">% base del bankroll</small><input id="cBase" type="number" min="0.01" max="100" step="0.1"></div>
-        </div>
-        <p class="sub" id="modeInfo"></p>
-        <div class="grid" id="bxRange">
-          <div><small class="sub">Cuota mínima del rango base</small><input id="cMin" type="number" min="1.01" step="0.01"></div>
-          <div><small class="sub">Cuota máxima del rango base</small><input id="cMax" type="number" min="1.01" step="0.01"></div>
-        </div>
-        <div id="bxTiers" class="tw">
-          <table style="min-width:420px">
-            <thead><tr><th>Cuota desde</th><th>Cuota hasta</th><th>% del capital</th><th></th></tr></thead>
-            <tbody id="tiers"></tbody>
-          </table>
-          <p><button class="s" id="addTier">➕ Añadir tramo</button></p>
-        </div>
-      </div>
-    </details>
-
-    <!-- Herramienta discreta: Escalera de líneas progresivas (+0.5 / +1.5 / +2.5...) -->
-    <details class="acc">
-      <summary>🪜 Reparto en escalera (recuperar en 1ª línea + beneficio en siguientes)</summary>
-      <div class="acc-body">
-        <p class="sub">Introduce el presupuesto total (ej. <b>5 €</b>) y las cuotas de cada línea progresiva (ej. <i>+0.5, +1.5, +2.5</i>). La primera línea cubre toda la inversión para quedar a 0 € si solo aciertas esa, y el resto se reparte en las cuotas altas.</p>
-        <div class="movs" style="margin-bottom:10px">
-          <div style="width:140px">
-            <small class="sub">Presupuesto total (€)</small>
-            <input id="ladBudget" type="number" min="0.5" step="0.1" value="5">
+        <!-- Ticket Central Amplio -->
+        <div class="ticket-card">
+          <div class="ticket-head">
+            <h2>Nueva operación</h2>
+            <span id="nFinalTag">Cuota efectiva: 2.00</span>
           </div>
-          <button class="s" id="addLadRow" style="margin-top:16px">➕ Añadir escalón</button>
+
+          <div class="ticket-grid">
+            <div class="field">
+              <label for="nSport">Deporte / Mercado</label>
+              <select id="nSport">
+                <option value="Fútbol">Fútbol</option>
+                <option value="Tenis">Tenis</option>
+                <option value="Baloncesto">Baloncesto</option>
+                <option value="Motor / F1">Motor / F1</option>
+                <option value="Combate / MMA">Combate / MMA</option>
+                <option value="eSports">eSports</option>
+                <option value="Combinada / Otro">Combinada / Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nOdds">Cuota</label>
+              <input id="nOdds" type="number" min="1.01" step="0.01" value="2.00">
+            </div>
+          </div>
+
+          <div class="quote-box">
+            <div class="q-item">
+              <small>Importe calculado</small>
+              <div class="val" id="nStakeBig">0,00 €</div>
+              <span class="subval" id="nPct">50.0% del capital</span>
+            </div>
+            <div class="q-item">
+              <small>Beneficio potencial</small>
+              <div class="val green" id="nPot">+0,00 €</div>
+              <span class="subval" id="nRet">Retorno: 0,00 €</span>
+            </div>
+            <div class="q-item">
+              <small>Capital tras acierto</small>
+              <div class="val" id="nAfterWin">0,00 €</div>
+              <span class="subval" id="nGoalDist"></span>
+            </div>
+          </div>
+
+          <!-- Opciones avanzadas plegables -->
+          <details class="acc" style="margin-top:16px;margin-bottom:0">
+            <summary>Opciones avanzadas (Boost cuota, Importe manual, Freebet)</summary>
+            <div class="acc-body">
+              <div class="adv-row">
+                <div>
+                  <label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Aumento / Boost (%)</label>
+                  <input id="nBoost" type="number" min="0" max="500" step="1" value="0" style="width:100%">
+                </div>
+                <div>
+                  <label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Importe manual (€)</label>
+                  <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Automático" style="width:100%">
+                </div>
+                <div>
+                  <label class="chk">
+                    <input type="checkbox" id="nIsFb">
+                    Usar Freebet (<span id="nFbAvail">0,00 €</span>)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="ticket-foot">
+            <span style="font-size:12px;color:var(--mu)" id="chStep">0 operaciones cerradas</span>
+            <button class="cta" id="add">Registrar operación</button>
+          </div>
         </div>
-        <div class="tw">
-          <table style="min-width:520px">
+
+        <!-- Desplegable de Caja (Ingresos / Retiradas) -->
+        <details class="acc">
+          <summary>Movimientos de caja (Aportar o retirar capital)</summary>
+          <div class="acc-body">
+            <div class="movs" style="justify-content:space-between">
+              <div class="movs">
+                <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €" style="width:130px">
+                <button id="dep" class="w s">Aportar capital</button>
+                <button id="wdBtn" class="l s">Retirar beneficios</button>
+              </div>
+              <span style="font-size:12px;color:var(--mu)" id="sDepWd">Aportado: 0 € · Retirado: 0 €</span>
+            </div>
+          </div>
+        </details>
+
+        <!-- Native Banner Adsterra -->
+        <div class="ad-slot" id="ad-mid">
+          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/2973595b3355575e334d1282404b4ea8"></script>
+          <div id="container-2973595b3355575e334d1282404b4ea8"></div>
+        </div>
+
+        <!-- Resumen rápido de últimas 4 operaciones -->
+        <div class="card tw">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="margin:0;font-size:14px">Actividad reciente</h3>
+            <button class="s ghost" id="goHistBtn">Ver historial completo</button>
+          </div>
+          <table>
             <thead>
               <tr>
-                <th>Escalón / Línea</th>
+                <th>Fecha</th>
+                <th>Categoría</th>
+                <th>Importe</th>
                 <th>Cuota</th>
-                <th>Importe a poner</th>
-                <th>Cobro si se cumple</th>
-                <th>Balance acumulado</th>
-                <th></th>
+                <th>Estado</th>
+                <th>Resultado</th>
+                <th>Acciones</th>
               </tr>
             </thead>
-            <tbody id="ladBody"></tbody>
+            <tbody id="tbRecent"></tbody>
           </table>
         </div>
-        <p class="sub" id="ladWarn" style="margin:8px 0 0;color:var(--r)"></p>
-      </div>
-    </details>
+      </section>
 
-    <details class="acc">
-      <summary>🧮 Simulador rápido de cuota y stake</summary>
-      <div class="acc-body">
-        <div class="grid">
-          <div><small class="sub">Cuota base</small><input id="cOdds" type="number" min="1.01" step="0.01" placeholder="Ej: 2.00"></div>
-          <div><small class="sub">Boost (%)</small><input id="cBoost" type="number" min="0" step="1" value="0"></div>
-          <div><small class="sub">Capital (vacío = actual)</small><input id="cBank" type="number" min="0" step="0.01" placeholder="Actual"></div>
+      <!-- ============ VISTA 2: HISTORIAL COMPLETO ============ -->
+      <section id="t-history" hidden>
+        <div class="card tw">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <h2 style="margin:0;font-size:16px">Registro completo</h2>
+            <div class="seg" id="histFilter">
+              <button data-f="all" class="on">Todas</button>
+              <button data-f="open">En curso</button>
+              <button data-f="w">Acertadas</button>
+              <button data-f="l">Falladas</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Categoría</th>
+                <th>Previo</th>
+                <th>Importe</th>
+                <th>Cuota</th>
+                <th>Potencial</th>
+                <th>Estado</th>
+                <th>Resultado</th>
+                <th>Tras op.</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="s ghost" id="reset">Reiniciar operaciones</button>
+            <button class="s ghost" id="showWelcomeBtn">Asistente inicial</button>
+          </div>
         </div>
-        <div class="grid" id="cOut" style="margin:0"></div>
-      </div>
-    </details>
+      </section>
 
-    <details class="acc">
-      <summary>💾 Exportar / Importar copia de seguridad (JSON)</summary>
-      <div class="acc-body">
-        <div class="movs">
-          <button class="s" id="expBtn">⬇️ Exportar JSON</button>
-          <button class="s x" id="impBtn">⬆️ Importar JSON</button>
-          <input type="file" id="impFile" accept=".json" hidden>
+      <!-- ============ VISTA 3: ANALÍTICA ============ -->
+      <section id="t-stats" hidden>
+        <div class="seg" id="per" style="margin-bottom:14px">
+          <button data-p="day">Hoy</button>
+          <button data-p="month">Último mes</button>
+          <button data-p="all" class="on">Todo el historial</button>
         </div>
-      </div>
-    </details>
-  </section>
+        <div class="grid" id="stGrid"></div>
+        <div class="card tw"><h3 style="margin:0 0 10px;font-size:14px">Rendimiento por categoría</h3><div id="sportStats"></div></div>
+        <div class="card"><h3 style="margin:0 0 10px;font-size:14px">Resultado neto por operación</h3><div id="chBars"></div></div>
+        <div class="card"><h3 style="margin:0 0 10px;font-size:14px">Curva de capital</h3><div id="chLine"></div></div>
+      </section>
+
+      <!-- ============ VISTA 4: PARÁMETROS Y HERRAMIENTAS ============ -->
+      <section id="t-cfg" hidden>
+        <details class="acc" open>
+          <summary>Objetivo del Modo Reto</summary>
+          <div class="acc-body">
+            <div class="grid">
+              <div><label style="font-size:12px;color:var(--mu)">Título del reto</label><input id="cfgGoalTitle" type="text" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Meta objetivo (€, 0 = ocultar)</label><input id="cfgGoalAmt" type="number" min="0" step="1" style="width:100%"></div>
+            </div>
+            <button class="s" id="saveGoalBtn">Guardar objetivo</button>
+          </div>
+        </details>
+
+        <details class="acc" open>
+          <summary>Modelo de gestión de riesgo (% Stake)</summary>
+          <div class="acc-body">
+            <div class="grid">
+              <div><label style="font-size:12px;color:var(--mu)">Modelo</label>
+                <select id="cMode" style="width:100%">
+                  <option value="fijo">% fijo del capital</option>
+                  <option value="igual">Beneficio constante (ajustado por cuota)</option>
+                  <option value="tramos">Por tramos de cuota</option>
+                </select></div>
+              <div><label style="font-size:12px;color:var(--mu)">% base del bankroll</label><input id="cBase" type="number" min="0.01" max="100" step="0.1" style="width:100%"></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--mu)" id="modeInfo"></p>
+            <div class="grid" id="bxRange">
+              <div><label style="font-size:12px;color:var(--mu)">Cuota mínima rango</label><input id="cMin" type="number" min="1.01" step="0.01" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Cuota máxima rango</label><input id="cMax" type="number" min="1.01" step="0.01" style="width:100%"></div>
+            </div>
+            <div id="bxTiers" class="tw">
+              <table style="min-width:420px">
+                <thead><tr><th>Cuota desde</th><th>Cuota hasta</th><th>% del capital</th><th></th></tr></thead>
+                <tbody id="tiers"></tbody>
+              </table>
+              <p><button class="s ghost" id="addTier">Añadir tramo</button></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>Reparto en escalera (recuperar en 1ª línea + beneficio en siguientes)</summary>
+          <div class="acc-body">
+            <p style="font-size:12.5px;color:var(--mu);margin-top:0">Introduce el presupuesto total (ej. <b>5 €</b>) y las cuotas progresivas (ej. <i>+0.5, +1.5, +2.5</i>). La primera línea cubre toda la inversión para quedar a 0 € si solo aciertas esa.</p>
+            <div class="movs" style="margin-bottom:10px">
+              <div style="width:140px">
+                <label style="font-size:11.5px;color:var(--mu)">Presupuesto (€)</label>
+                <input id="ladBudget" type="number" min="0.5" step="0.1" value="5" style="width:100%">
+              </div>
+              <button class="s ghost" id="addLadRow" style="margin-top:16px">Añadir escalón</button>
+            </div>
+            <div class="tw">
+              <table style="min-width:500px">
+                <thead>
+                  <tr><th>Línea</th><th>Cuota</th><th>Importe</th><th>Cobro</th><th>Balance</th><th></th></tr>
+                </thead>
+                <tbody id="ladBody"></tbody>
+              </table>
+            </div>
+            <p style="font-size:12px;color:var(--r);margin:8px 0 0" id="ladWarn"></p>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>Simulador rápido y copia de seguridad</summary>
+          <div class="acc-body">
+            <div class="grid">
+              <div><label style="font-size:11.5px;color:var(--mu)">Cuota base</label><input id="cOdds" type="number" min="1.01" step="0.01" placeholder="2.00" style="width:100%"></div>
+              <div><label style="font-size:11.5px;color:var(--mu)">Boost (%)</label><input id="cBoost" type="number" min="0" step="1" value="0" style="width:100%"></div>
+              <div><label style="font-size:11.5px;color:var(--mu)">Capital (vacío = actual)</label><input id="cBank" type="number" min="0" step="0.01" placeholder="Actual" style="width:100%"></div>
+            </div>
+            <div class="grid" id="cOut"></div>
+            <div class="movs" style="padding-top:10px;border-top:1px solid var(--bd)">
+              <button class="s ghost" id="expBtn">Exportar JSON</button>
+              <button class="s ghost" id="impBtn">Importar JSON</button>
+              <input type="file" id="impFile" accept=".json" hidden>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
 </div>
-</main>
 
 <!-- Toast Deshacer -->
 <div class="undo-toast" id="undoToast" hidden>
-  <span>Acción aplicada</span>
-  <button id="undoBtn">↩️ Deshacer</button>
+  <span>Cambio aplicado</span>
+  <button id="undoBtn">Deshacer</button>
 </div>
 
-<!-- Banner inferior fijo responsivo Adsterra (728x90 escritorio / 320x50 móvil) -->
+<!-- Banner inferior fijo responsivo Adsterra -->
 <div class="ad-anchor" id="ad-bottom">
   <script>
     (function(){
-      var isDesk = window.innerWidth >= 760;
+      var isDesk = window.innerWidth >= 820;
       window.atOptions = isDesk
         ? { 'key': 'fc19e5ee74e98f8760b5a1ea251497f0', 'format': 'iframe', 'height': 90, 'width': 728, 'params': {} }
         : { 'key': 'e3ed11a8bf539ba4e3e5e76dc676a0b4', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
@@ -546,7 +671,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const K="risktracker-v1";
-const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
+const SPORTS=["Fútbol","Tenis","Baloncesto","Motor / F1","Combate / MMA","eSports","Combinada / Otro"];
 const DEF={
   started:false,
   hideMoney:false,
@@ -591,6 +716,7 @@ const num=v=>parseFloat(v)||0;
 const rnd=n=>Math.round(n*100)/100;
 const today=()=>new Date().toISOString().slice(0,10);
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+const cleanSport=s=>(s||"Fútbol").replace(/^[^\w\sÁÉÍÓÚáéíóúÑñ]+\s*/,"").trim()||"Fútbol";
 
 function pushUndo(){
   undoSnapshot=JSON.stringify({bank0:S.bank0,bets:S.bets});
@@ -610,9 +736,8 @@ $("undoBtn").onclick=()=>{
 };
 
 function setCloudBadge(state,text){
-  const el=$("cloudStatus");
-  el.className="cloud-pill "+(state||"");
-  el.textContent=text;
+  $("cloudDot").className="dot "+(state||"");
+  $("cloudText").textContent=text;
 }
 
 /* ---------- Firebase Auth + Firestore ---------- */
@@ -624,7 +749,7 @@ async function initFirebase(){
     fbAuth.useDeviceLanguage();
     fbDb=getFirestore(app);
     $("googleLoginBtn").hidden=false;
-    setCloudBadge("","☁️ Local");
+    setCloudBadge("","Modo local");
 
     onAuthStateChanged(fbAuth,async user=>{
       currentUser=user;
@@ -635,7 +760,7 @@ async function initFirebase(){
         $("userChip").hidden=false;
         $("userName").textContent=user.displayName||user.email;
         $("userAvatar").src=user.photoURL||"";
-        setCloudBadge("","☁️ Sincronizando...");
+        setCloudBadge("","Sincronizando...");
 
         const ref=doc(fbDb,"users",user.uid,"bank","main");
         const snap=await getDoc(ref);
@@ -655,20 +780,20 @@ async function initFirebase(){
             render();
             isRemoteUpdate=false;
           }
-          setCloudBadge("ok","☁️ Sincronizado");
+          setCloudBadge("ok","Sincronizado");
         },err=>{
           console.error(err);
-          setCloudBadge("err","⚠️ Error nube");
+          setCloudBadge("err","Error permisos");
         });
       }else{
         $("googleLoginBtn").hidden=false;
         $("userChip").hidden=true;
-        setCloudBadge("","☁️ Sin sesión");
+        setCloudBadge("","Sin sesión");
       }
     });
   }catch(err){
     console.error(err);
-    setCloudBadge("err","⚠️ Offline");
+    setCloudBadge("err","Offline");
   }
 }
 
@@ -677,13 +802,13 @@ async function save(){
   S.updatedAt=Date.now();
   try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
   if(currentUser&&fbDb){
-    setCloudBadge("","☁️ Guardando...");
+    setCloudBadge("","Guardando...");
     try{
       await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S);
-      setCloudBadge("ok","☁️ Sincronizado");
+      setCloudBadge("ok","Sincronizado");
     }catch(err){
       console.error(err);
-      setCloudBadge("err","⚠️ Error nube");
+      setCloudBadge("err","Error nube");
     }
   }
 }
@@ -792,42 +917,41 @@ function calc(){
   return {rows,bank,fb,global:rnd(bank+fb),w,l,dep,wd,lock,lockFb,potOpen};
 }
 
-const box=(t,v,cl)=>`<div class="card stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
+const box=(t,v,cl)=>`<div class="stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
 const sg=n=>S.hideMoney?"•••• €":(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
 const cl=n=>n>0?"pos":n<0?"neg":"neu";
 
 function render(){
-  $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
+  $("privacyBtn").textContent=S.hideMoney?"Mostrar €":"Ocultar €";
   $("welcomeView").hidden=!!S.started;
+  $("topBanner").hidden=!S.started;
   $("appView").hidden=!S.started;
   if(!S.started)return;
 
   const c=calc();
-  rChallenge(c);
+  $("navCount").textContent=c.rows.filter(r=>r.type==="bet").length;
+  rBanner(c);
   rMain(c);
+  if(tab==="history")rHistory(c);
   if(tab==="stats")rStats(c);
   if(tab==="cfg")rCfg();
 }
 
-/* ---------- Barra Modo Reto ---------- */
-function rChallenge(c){
+/* ---------- Banner Superior ---------- */
+function rBanner(c){
   const goal=num(S.goalAmount);
-  $("challengeBox").hidden=goal<=0;
+  $("topBanner").hidden=goal<=0;
   if(goal<=0)return;
 
   const cur=rnd(c.global+c.lock+c.lockFb);
   const pct=Math.max(0,Math.min(100,(cur/goal)*100));
   const done=cur>=goal;
-  const closedCount=c.rows.filter(r=>r.type==="bet"&&r.net!==null).length;
 
   $("chTitleText").textContent=S.goalTitle||`Reto ${rawEur(S.bank0)} → ${rawEur(goal)}`;
-  $("chBadge").textContent=done?"🏆 ¡Objetivo cumplido!":`${pct.toFixed(1)}% completado`;
-  $("chBadge").className="ch-pill"+(done?" done":"");
+  $("chBadge").textContent=done?"Completado":`${pct.toFixed(1)}%`;
   $("chCur").textContent=eur(cur);
-  $("chStep").textContent=`${closedCount} ${closedCount===1?"operación cerrada":"operaciones cerradas"}`;
   $("chGoalText").textContent=eur(goal);
   $("chBar").style.width=pct+"%";
-  $("chBar").className="bar-fill"+(done?" done":"");
 }
 
 /* ---------- Tarjeta de Progreso Descargable (Canvas 1080x1920) ---------- */
@@ -846,110 +970,86 @@ $("shareCardBtn").onclick=async()=>{
   cv.width=1080;cv.height=1920;
   const ctx=cv.getContext("2d");
 
-  // Fondo degradado oscuro fintech
-  const bg=ctx.createLinearGradient(0,0,1080,1920);
-  bg.addColorStop(0,"#090d16");
-  bg.addColorStop(0.5,"#0f172a");
-  bg.addColorStop(1,"#090d16");
-  ctx.fillStyle=bg;
+  ctx.fillStyle="#0b0e14";
   ctx.fillRect(0,0,1080,1920);
 
-  // Halo superior
-  const glow=ctx.createRadialGradient(540,420,40,540,420,540);
-  glow.addColorStop(0,"rgba(37,99,235,0.28)");
-  glow.addColorStop(1,"rgba(16,185,129,0)");
-  ctx.fillStyle=glow;
-  ctx.fillRect(0,0,1080,1000);
-
-  // Tarjeta central
-  ctx.fillStyle="#111827";
-  ctx.strokeStyle="#1f2937";
-  ctx.lineWidth=4;
+  ctx.fillStyle="#131823";
+  ctx.strokeStyle="#1f2633";
+  ctx.lineWidth=3;
   ctx.beginPath();
-  ctx.roundRect(80,260,920,1360,48);
+  ctx.roundRect(80,260,920,1360,36);
   ctx.fill();ctx.stroke();
 
-  // Logo + Marca
-  const lGrad=ctx.createLinearGradient(140,330,220,410);
-  lGrad.addColorStop(0,"#2563eb");lGrad.addColorStop(1,"#10b981");
-  ctx.fillStyle=lGrad;
-  ctx.beginPath();ctx.roundRect(140,330,80,80,22);ctx.fill();
+  ctx.fillStyle="#0f172a";
+  ctx.beginPath();ctx.roundRect(140,330,72,72,18);ctx.fill();
+  ctx.strokeStyle="#10b981";ctx.lineWidth=5.5;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(156,378);ctx.lineTo(170,364);ctx.lineTo(180,373);ctx.lineTo(196,354);ctx.stroke();
 
-  ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.beginPath();ctx.moveTo(158,383);ctx.lineTo(173,368);ctx.lineTo(183,377);ctx.lineTo(202,356);ctx.stroke();
+  ctx.fillStyle="#f3f4f6";
+  ctx.font="700 40px system-ui,-apple-system,sans-serif";
+  ctx.fillText("RiskTracker",232,380);
 
-  ctx.fillStyle="#f1f5f9";
-  ctx.font="800 44px system-ui,-apple-system,sans-serif";
-  ctx.fillText("RiskTracker",242,385);
+  ctx.fillStyle="#8b949e";
+  ctx.font="500 26px system-ui,-apple-system,sans-serif";
+  ctx.fillText(new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}),740,378);
 
-  ctx.fillStyle="#94a3b8";
-  ctx.font="500 28px system-ui,-apple-system,sans-serif";
-  ctx.fillText(new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}),740,382);
-
-  // Título del reto
-  ctx.fillStyle="#34d399";
-  ctx.font="700 32px system-ui,-apple-system,sans-serif";
+  ctx.fillStyle="#10b981";
+  ctx.font="700 28px system-ui,-apple-system,sans-serif";
   ctx.fillText("PROGRESO DEL RETO",140,510);
 
   ctx.fillStyle="#ffffff";
-  ctx.font="800 62px system-ui,-apple-system,sans-serif";
-  ctx.fillText((S.goalTitle||"Reto en curso").slice(0,26),140,585);
+  ctx.font="700 58px system-ui,-apple-system,sans-serif";
+  ctx.fillText((S.goalTitle||"Reto en curso").slice(0,26),140,582);
 
-  // Capital actual gigante
-  ctx.fillStyle="#94a3b8";
-  ctx.font="600 32px system-ui,-apple-system,sans-serif";
+  ctx.fillStyle="#8b949e";
+  ctx.font="500 30px system-ui,-apple-system,sans-serif";
   ctx.fillText("CAPITAL ACTUAL",140,700);
 
   ctx.fillStyle="#ffffff";
-  ctx.font="800 124px system-ui,-apple-system,sans-serif";
-  ctx.fillText(S.hideMoney?"•••• €":rawEur(cur),140,825);
+  ctx.font="800 120px system-ui,-apple-system,sans-serif";
+  ctx.fillText(S.hideMoney?"•••• €":rawEur(cur),140,820);
 
-  // Barra de progreso
-  ctx.fillStyle="#1e293b";
-  ctx.beginPath();ctx.roundRect(140,890,800,36,18);ctx.fill();
+  ctx.fillStyle="#1f2633";
+  ctx.beginPath();ctx.roundRect(140,890,800,24,12);ctx.fill();
 
-  const bGrad=ctx.createLinearGradient(140,890,940,890);
-  bGrad.addColorStop(0,"#2563eb");bGrad.addColorStop(1,"#10b981");
-  ctx.fillStyle=bGrad;
-  const fillW=Math.max(36,800*(pct/100));
-  ctx.beginPath();ctx.roundRect(140,890,fillW,36,18);ctx.fill();
+  ctx.fillStyle="#10b981";
+  const fillW=Math.max(24,800*(pct/100));
+  ctx.beginPath();ctx.roundRect(140,890,fillW,24,12);ctx.fill();
 
-  ctx.fillStyle="#cbd5e1";
-  ctx.font="700 32px system-ui,-apple-system,sans-serif";
-  ctx.fillText(`${pct.toFixed(1)}% completado`,140,975);
+  ctx.fillStyle="#d1d5db";
+  ctx.font="600 30px system-ui,-apple-system,sans-serif";
+  ctx.fillText(`${pct.toFixed(1)}% completado`,140,965);
   ctx.textAlign="right";
-  ctx.fillText(`Meta: ${S.hideMoney?"•••• €":rawEur(goal)}`,940,975);
+  ctx.fillText(`Meta: ${S.hideMoney?"•••• €":rawEur(goal)}`,940,965);
   ctx.textAlign="left";
 
-  // Caja de métricas inferiores (2x2)
   const boxes=[
-    ["CRECIMIENTO",(growth>=0?"+":"")+growth.toFixed(1)+"%",growth>=0?"#34d399":"#f87171"],
-    ["OPERACIONES",`${wins}G / ${closed.length-wins}P`,"#f1f5f9"],
-    ["ACIERTO",(closed.length?Math.round(wins/closed.length*100):0)+"%","#38bdf8"],
-    ["CAPITAL INICIAL",S.hideMoney?"•••• €":rawEur(S.bank0),"#f1f5f9"]
+    ["CRECIMIENTO",(growth>=0?"+":"")+growth.toFixed(1)+"%",growth>=0?"#10b981":"#f87171"],
+    ["OPERACIONES",`${wins}G / ${closed.length-wins}P`,"#f3f4f6"],
+    ["ACIERTO",(closed.length?Math.round(wins/closed.length*100):0)+"%","#f3f4f6"],
+    ["CAPITAL INICIAL",S.hideMoney?"•••• €":rawEur(S.bank0),"#f3f4f6"]
   ];
   boxes.forEach((bx,idx)=>{
     const col=idx%2,row=Math.floor(idx/2);
-    const x=140+col*415,y=1050+row*210;
-    ctx.fillStyle="#0f172a";
-    ctx.strokeStyle="#1f2937";
-    ctx.lineWidth=3;
-    ctx.beginPath();ctx.roundRect(x,y,385,180,28);ctx.fill();ctx.stroke();
+    const x=140+col*415,y=1045+row*210;
+    ctx.fillStyle="#0f131c";
+    ctx.strokeStyle="#1f2633";
+    ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y,385,180,22);ctx.fill();ctx.stroke();
 
-    ctx.fillStyle="#94a3b8";
-    ctx.font="600 26px system-ui,-apple-system,sans-serif";
-    ctx.fillText(bx[0],x+30,y+58);
+    ctx.fillStyle="#8b949e";
+    ctx.font="600 24px system-ui,-apple-system,sans-serif";
+    ctx.fillText(bx[0],x+28,y+56);
 
     ctx.fillStyle=bx[2];
-    ctx.font="800 54px system-ui,-apple-system,sans-serif";
-    ctx.fillText(bx[1],x+30,y+130);
+    ctx.font="700 50px system-ui,-apple-system,sans-serif";
+    ctx.fillText(bx[1],x+28,y+128);
   });
 
-  // Pie / Marca de agua
-  ctx.fillStyle="#64748b";
-  ctx.font="600 28px system-ui,-apple-system,sans-serif";
+  ctx.fillStyle="#6b7280";
+  ctx.font="500 26px system-ui,-apple-system,sans-serif";
   ctx.textAlign="center";
-  ctx.fillText("Seguimiento en vivo · 953959-bot.github.io/bank-proj",540,1555);
+  ctx.fillText("953959-bot.github.io/bank-proj",540,1555);
 
   cv.toBlob(async blob=>{
     const file=new File([blob],`risktracker-${today()}.png`,{type:"image/png"});
@@ -964,106 +1064,122 @@ $("shareCardBtn").onclick=async()=>{
 };
 
 /* ---------- Principal ---------- */
+function renderRowHTML(r,compact){
+  const i=r.i;
+  const isGreyLoss=(r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v";
+  const isWin=r.b.res==="w"||(r.b.res==="co"&&r.net>0);
+  const isLoss=(r.b.res==="l"&&!isGreyLoss)||(r.b.res==="co"&&r.net<0);
+
+  const badges=[];
+  if(r.isFb)badges.push(`<span class="badge fb">FB</span>`);
+  if(r.b.boost>0)badges.push(`<span class="badge boost">+${r.b.boost}%</span>`);
+  if(r.b.refundFb)badges.push(`<span class="badge ref">+${eur(r.stake)} FB</span>`);
+
+  const sp=cleanSport(r.b.sport||r.b.note);
+  const resLabel=r.b.res==="w"?"Ganada":r.b.res==="v"?"Nula":r.b.res==="co"?"Cashout":r.b.refundFb?"Reembolso FB":r.isFb&&r.b.res==="l"?"Fallada (FB)":r.b.res==="l"?"Perdida":"En curso";
+  const netHtml=r.net===null
+    ?`<span style="color:var(--mu);font-size:12px">−${eur(r.stake)}</span>`
+    :`<b class="${isGreyLoss?"neu":r.net>=0?"pos":"neg"}">${r.net===0?"0,00 €":sg(r.net)}</b>`;
+
+  let acts="";
+  if(!r.b.res){
+    acts=`<button class="s w" data-a="w" data-i="${i}">Ganada</button> `;
+    acts+=`<button class="s l" data-a="l" data-i="${i}">Perdida</button> `;
+    if(!r.isFb)acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Reembolso Freebet">FB</button> `;
+    acts+=`<button class="s co-btn" data-a="co" data-i="${i}" title="Cashout">Cashout</button> `;
+    acts+=`<button class="s ghost" data-a="v" data-i="${i}" title="Nula / Void">Nula</button> `;
+  }else{
+    acts+=`<button class="s ghost" data-a="p" data-i="${i}">Reabrir</button> `;
+  }
+
+  if(compact){
+    return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
+      <td>${dm(r.date)}</td>
+      <td><b>${sp}</b> ${badges.join(" ")}</td>
+      <td><b>${eur(r.stake)}</b></td>
+      <td>${r.fOdds.toFixed(2)}</td>
+      <td>${resLabel}</td>
+      <td>${netHtml}</td>
+      <td style="white-space:nowrap">${acts}<button class="s ghost" data-a="d" data-i="${i}">×</button></td>
+    </tr>`;
+  }
+
+  const sportOpts=SPORTS.map(s=>`<option value="${s}" ${s===sp?"selected":""}>${s}</option>`).join("");
+  const oddsDisplay=r.b.boost>0
+    ?`<b>${r.fOdds.toFixed(2)}</b> <small style="color:var(--mu)">(${r.b.odds})</small>`
+    :`<input type="number" min="1.01" step="0.01" data-f="odds" data-i="${i}" value="${r.b.odds}" style="width:74px">`;
+
+  return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
+    <td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td>
+    <td><select data-f="sport" data-i="${i}">${sportOpts}</select> ${badges.join(" ")}</td>
+    <td>${eur(r.before)}</td>
+    <td><b>${eur(r.stake)}</b></td>
+    <td>${oddsDisplay}</td>
+    <td class="pos">+${eur(r.pot)}</td>
+    <td>${resLabel}</td>
+    <td>${netHtml}</td>
+    <td><b>${eur(r.after)}</b></td>
+    <td style="white-space:nowrap">${acts}<button class="s ghost" data-a="d" data-i="${i}">×</button></td>
+  </tr>`;
+}
+
 function rMain(c){
   const prof=rnd(c.bank+c.lock+c.wd-S.bank0-c.dep);
   const base=S.bank0+c.dep;
   const g=base>0?prof/base*100:0;
+  const closedCount=c.rows.filter(r=>r.type==="bet"&&r.net!==null).length;
 
   $("sGlobal").textContent=eur(c.global);
   $("sBank").textContent=eur(c.bank);
-  $("sLockHint").textContent=(c.lock+c.lockFb)>0?`En curso: ${eur(c.lock+c.lockFb)}`:"Disponible para operar";
-  $("sFb").textContent=eur(c.fb);
-  $("sLock").textContent=eur(c.lock)+(c.lockFb>0?` (+${eur(c.lockFb)} FB)`:"");
-  $("sPot").textContent="Potencial: "+sg(c.potOpen);
-  $("sDepWd").textContent=`${eur(c.dep)} / ${eur(c.wd)}`;
-  $("sNetDep").textContent=`Flujo neto: ${sg(c.dep-c.wd)}`;
+  $("sLockHint").textContent=(c.lock+c.lockFb)>0?`En curso: ${eur(c.lock+c.lockFb)}`:"Sin posiciones abiertas";
+  $("sFbHint").textContent=`Freebets: ${eur(c.fb)}`;
+  $("sDepWd").textContent=`Aportado: ${eur(c.dep)} · Retirado: ${eur(c.wd)}`;
   $("sProf").textContent=sg(prof);$("sProf").className=cl(prof);
-  $("sPct").textContent=(g>0?"+":"")+g.toFixed(1)+"% crecimiento";$("sPct").className="hint "+cl(g);
+  $("sPct").textContent=(g>0?"+":"")+g.toFixed(1)+"% crecimiento";$("sPct").className=cl(g);
   $("nFbAvail").textContent=eur(c.fb);
+  $("chStep").textContent=`${closedCount} ${closedCount===1?"operación cerrada":"operaciones cerradas"}`;
 
   if(c.fb<=0&&$("nIsFb").checked)$("nIsFb").checked=false;
   $("nIsFb").disabled=c.fb<=0;
 
   updateNext(c);
 
+  const recentBets=c.rows.filter(r=>r.type==="bet").slice(-4).reverse();
+  $("tbRecent").innerHTML=recentBets.length
+    ?recentBets.map(r=>renderRowHTML(r,true)).join("")
+    :`<tr><td colspan="7" class="empty">Todavía no has registrado ninguna operación.</td></tr>`;
+}
+
+function rHistory(c){
   document.querySelectorAll("#histFilter button").forEach(b=>b.classList.toggle("on",b.dataset.f===hFilter));
+  let html=`<tr class="ini">
+    <td>Inicial</td>
+    <td>Capital de partida</td>
+    <td><input id="bank0" type="${S.hideMoney?"password":"number"}" min="0" step="0.01" value="${S.bank0||""}" style="width:90px"></td>
+    <td colspan="5" style="color:var(--mu);font-weight:400">Capital inicial en efectivo</td>
+    <td><b>${eur(S.bank0)}</b></td>
+    <td></td>
+  </tr>`;
 
-  const tb=$("tb");
-  tb.innerHTML=`
-    <tr class="ini">
-      <td>🏦 Inicial</td>
-      <td>Capital de partida</td>
-      <td><input id="bank0" type="${S.hideMoney?"password":"number"}" min="0" step="0.01" placeholder="Capital €" value="${S.bank0||""}" title="Capital inicial"></td>
-      <td colspan="5" class="sub" style="font-weight:400">Edita aquí tu capital inicial en efectivo</td>
-      <td><b>${eur(S.bank0)}</b></td>
-      <td></td>
-    </tr>`;
-
-  c.rows.forEach(r=>{
+  c.rows.slice().reverse().forEach(r=>{
     if(hFilter!=="all"){
       if(r.type!=="bet")return;
       if(hFilter==="open"&&r.b.res)return;
       if(hFilter==="w"&&r.b.res!=="w"&&!(r.b.res==="co"&&r.net>=0))return;
       if(hFilter==="l"&&r.b.res!=="l"&&!(r.b.res==="co"&&r.net<0))return;
     }
-
-    const i=r.i,tr=document.createElement("tr");
-
+    const i=r.i;
     if(r.type==="dep"){
-      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>💰 Aportación de capital</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Aportación</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
-      tb.appendChild(tr);return;
+      html+=`<tr><td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>Aportación</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}" style="width:80px"></td><td></td><td></td><td>Ingreso</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s ghost" data-a="d" data-i="${i}">×</button></td></tr>`;
+      return;
     }
     if(r.type==="wd"){
-      tr.innerHTML=`<td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>🏧 Retirada de beneficios</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}"></td><td></td><td></td><td>Retirada</td><td><b class="neg">−${eur(r.out)}</b></td><td>${eur(r.after)}</td><td><button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
-      tb.appendChild(tr);return;
+      html+=`<tr><td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>Retirada</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}" style="width:80px"></td><td></td><td></td><td>Retiro</td><td><b class="neg">−${eur(r.out)}</b></td><td>${eur(r.after)}</td><td><button class="s ghost" data-a="d" data-i="${i}">×</button></td></tr>`;
+      return;
     }
-
-    const isGreyLoss=(r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v";
-    const isWin=r.b.res==="w"||(r.b.res==="co"&&r.net>0);
-    const isLoss=(r.b.res==="l"&&!isGreyLoss)||(r.b.res==="co"&&r.net<0);
-    tr.className=isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":"";
-
-    const badges=[];
-    if(r.isFb)badges.push(`<span class="badge fb">FREEBET</span>`);
-    if(r.b.boost>0)badges.push(`<span class="badge boost">+${r.b.boost}%</span>`);
-    if(r.b.refundFb)badges.push(`<span class="badge ref">+${eur(r.stake)} FB</span>`);
-
-    const sportLabel=r.b.sport||r.b.note||"⚽ Fútbol";
-    const sportOpts=SPORTS.map(sp=>`<option value="${sp}" ${sp===sportLabel?"selected":""}>${sp}</option>`).join("");
-
-    const resLabel=r.b.res==="w"?"✅ Acertada":r.b.res==="v"?"⚪ Nula (Void)":r.b.res==="co"?"💵 Cashout":r.b.refundFb?"⚪ Reembolso FB":r.isFb&&r.b.res==="l"?"⚪ Fallada (FB)":r.b.res==="l"?"❌ Fallada":"⏳ En curso";
-    const netHtml=r.net===null
-      ?`<small class="sub">−${eur(r.stake)} ${r.isFb?"FB":""}</small>`
-      :`<b class="${isGreyLoss?"neu":r.net>=0?"pos":"neg"}">${r.net===0?"0,00 €":sg(r.net)}</b>`;
-
-    let acts="";
-    if(!r.b.res){
-      acts=`<button class="s w" data-a="w" data-i="${i}">Ganada</button> `;
-      acts+=`<button class="s l" data-a="l" data-i="${i}">Perdida</button> `;
-      if(!r.isFb)acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Reembolso en Freebet">🎁 FB</button> `;
-      acts+=`<button class="s co-btn" data-a="co" data-i="${i}" title="Cashout">💵</button> `;
-      acts+=`<button class="s x" data-a="v" data-i="${i}" title="Nula / Void">⚪</button> `;
-    }else{
-      acts+=`<button class="s x" data-a="p" data-i="${i}">Reabrir</button> `;
-    }
-
-    const oddsDisplay=r.b.boost>0
-      ?`<b>${r.fOdds.toFixed(2)}</b> <small class="sub">(${r.b.odds})</small>`
-      :`<input type="number" min="1.01" step="0.01" data-f="odds" data-i="${i}" value="${r.b.odds}">`;
-
-    tr.innerHTML=`
-      <td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td>
-      <td><select data-f="sport" data-i="${i}" style="width:auto;min-width:130px">${sportOpts}</select> ${badges.join(" ")}</td>
-      <td>${eur(r.before)}</td>
-      <td><b>${eur(r.stake)}</b> ${r.isFb?'<span class="pur">FB</span>':`<small class="sub">(${(r.before>0?r.stake/r.before*100:0).toFixed(1)}%)</small>`}</td>
-      <td>${oddsDisplay}</td>
-      <td class="pos">+${eur(r.pot)}</td>
-      <td>${resLabel}</td>
-      <td>${netHtml}</td>
-      <td><b>${eur(r.after)}</b>${r.fbAfter>0?` <small class="pur">(+${eur(r.fbAfter)} FB)</small>`:""}</td>
-      <td style="white-space:nowrap">${acts}<button class="s x" data-a="d" data-i="${i}">🗑</button></td>`;
-    tb.appendChild(tr);
+    html+=renderRowHTML(r,false);
   });
+  $("tb").innerHTML=html;
 }
 
 function updateNext(c){
@@ -1073,6 +1189,7 @@ function updateNext(c){
   const isFb=$("nIsFb").checked;
   const custom=num($("nCustomStake").value);
   const avail=isFb?c.fb:c.bank;
+  const goal=num(S.goalAmount);
 
   if(baseO>1){
     const fO=effOdds(baseO,boost);
@@ -1081,22 +1198,27 @@ function updateNext(c){
     const stake=custom>0?custom:autoStake;
     const pot=rnd(stake*(fO-1));
     const ret=isFb?pot:rnd(stake*fO);
+    const afterWin=rnd(c.global+c.lock+c.lockFb+pot);
 
     $("nStakeBig").textContent=eur(stake);
-    $("nFinalTag").textContent=`Cuota efectiva: ${fO.toFixed(2)}`+(boost>0?` (+${boost}% boost)`:"")+(isFb?" · Modo Freebet":"");
-    $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" € (Auto)":"0.00 €";
+    $("nFinalTag").textContent=`Cuota efectiva: ${fO.toFixed(2)}`+(boost>0?` (+${boost}%)`:"")+(isFb?" · Freebet":"");
+    $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" €":"Automático";
     $("nPct").textContent=custom>0
-      ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}% de ${isFb?"FB":"capital"})`
-      :isFb?`100% Freebets disponibles`:`${(p*100).toFixed(1)}% del capital`;
+      ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}%)`
+      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del capital`;
     $("nPot").textContent="+"+eur(pot);
-    $("nRet").textContent=isFb?`Pago neto (sin stake): ${eur(ret)}`:`Retorno total: ${eur(ret)}`;
+    $("nRet").textContent=isFb?`Neto: ${eur(ret)}`:`Retorno: ${eur(ret)}`;
+    $("nAfterWin").textContent=eur(afterWin);
+    $("nGoalDist").textContent=goal>0?(afterWin>=goal?"Alcanza objetivo":`${Math.min(100,(afterWin/goal)*100).toFixed(1)}% de meta`):"";
     $("add").disabled=stake<=0||stake>avail;
   }else{
     $("nStakeBig").textContent="—";
-    $("nFinalTag").textContent="Introduce una cuota mayor a 1.00";
+    $("nFinalTag").textContent="Introduce cuota > 1.00";
     $("nPct").textContent="";
     $("nPot").textContent="—";
     $("nRet").textContent="";
+    $("nAfterWin").textContent="—";
+    $("nGoalDist").textContent="";
     $("add").disabled=true;
   }
 }
@@ -1128,7 +1250,7 @@ function rStats(c){
 
   const bySport={};
   bets.forEach(r=>{
-    const sp=r.b.sport||r.b.note||"⚽ Fútbol";
+    const sp=cleanSport(r.b.sport||r.b.note);
     if(!bySport[sp])bySport[sp]={n:0,w:0,staked:0,net:0};
     bySport[sp].n++;
     if(r.b.res==="w"||(r.b.res==="co"&&r.net>0))bySport[sp].w++;
@@ -1137,7 +1259,7 @@ function rStats(c){
   });
   const spKeys=Object.keys(bySport);
   if(!spKeys.length){
-    $("sportStats").innerHTML='<div class="empty">Aún no hay operaciones cerradas por categoría en este periodo.</div>';
+    $("sportStats").innerHTML='<div class="empty">Sin operaciones cerradas en este periodo.</div>';
   }else{
     $("sportStats").innerHTML=`<table style="min-width:500px"><thead><tr><th>Categoría</th><th>Operaciones</th><th>Acierto</th><th>Arriesgado</th><th>Beneficio</th><th>ROI</th></tr></thead><tbody>`+
       spKeys.map(k=>{
@@ -1151,13 +1273,13 @@ function rStats(c){
 }
 
 function chart(rs,el){
-  if(!rs.length){el.innerHTML='<div class="empty">No hay operaciones cerradas en este periodo.</div>';return}
+  if(!rs.length){el.innerHTML='<div class="empty">Sin operaciones cerradas en este periodo.</div>';return}
   rs=rs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const gs=[];
   rs.forEach(r=>{const g=gs[gs.length-1];if(g&&g.d===r.date)g.items.push(r);else gs.push({d:r.date,items:[r]})});
-  const N=rs.length,G=gs.length,ing=4,gap=26,px=14,pt=26,pb=36,H=270,ph=H-pt-pb;
+  const N=rs.length,G=gs.length,ing=4,gap=26,px=14,pt=26,pb=36,H=250,ph=H-pt-pb;
   const W=Math.max(700,px*2+(G-1)*gap+(N-G)*ing+N*18);
-  const bw=Math.min(46,(W-px*2-(G-1)*gap-(N-G)*ing)/N);
+  const bw=Math.min(44,(W-px*2-(G-1)*gap-(N-G)*ing)/N);
   const hi=Math.max(0,...rs.map(r=>r.net)),lo=Math.min(0,...rs.map(r=>r.net));
   const rng=(hi-lo)||1,y0=pt+hi/rng*ph,tot=N*bw+(N-G)*ing+(G-1)*gap;
   let x=px+(W-px*2-tot)/2;
@@ -1167,14 +1289,14 @@ function chart(rs,el){
     g.items.forEach((r,i)=>{
       const isGreyLoss=(r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v";
       const val=r.net;
-      const h=val===0?6:Math.max(3,Math.abs(val)/rng*ph);
+      const h=val===0?5:Math.max(3,Math.abs(val)/rng*ph);
       const y=val>=0?y0-h:y0,ty=val>=0?y-5:y+h+13;
       const cls=isGreyLoss?"bfb":val>=0?"bw":"bl";
-      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="6"><title>${dm(g.d)}: ${sg(val)}</title></rect>`;
-      if(bw>=30)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${S.hideMoney?"•":val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
+      s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="4"><title>${dm(g.d)}: ${sg(val)}</title></rect>`;
+      if(bw>=28)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${S.hideMoney?"•":val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
       x+=bw+(i<g.items.length-1?ing:0);
     });
-    s+=`<text class="tt" text-anchor="middle" x="${(gx+x)/2}" y="${H-12}">${dm(g.d)}${g.items.length>1?" ("+g.items.length+")":""}</text>`;
+    s+=`<text class="tt" text-anchor="middle" x="${(gx+x)/2}" y="${H-12}">${dm(g.d)}</text>`;
     if(gi<G-1)s+=`<line class="ax" x1="${x+gap/2}" x2="${x+gap/2}" y1="${pt}" y2="${H-pb+8}" stroke-dasharray="3 4"/>`;
     x+=gap;
   });
@@ -1183,7 +1305,7 @@ function chart(rs,el){
 
 function line(pts,el){
   if(pts.length<2){el.innerHTML='<div class="empty">Hacen falta al menos 2 movimientos en este periodo.</div>';return}
-  const W=700,H=230,pl=10,pr=10,pt=24,pb=30,n=pts.length;
+  const W=700,H=220,pl=10,pr=10,pt=24,pb=30,n=pts.length;
   const ys=pts.map(r=>r.after),mn=Math.min(...ys),mx=Math.max(...ys),rg=(mx-mn)||1;
   const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(mx-v)/rg*(H-pt-pb);
   const d=pts.map((r,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(r.after).toFixed(1)).join(" ");
@@ -1191,8 +1313,7 @@ function line(pts,el){
   pts.forEach((r,i)=>{
     const isGreyLoss=r.type==="bet"&&((r.b.res==="l"&&(r.isFb||r.b.refundFb))||r.b.res==="v");
     const k=r.type==="dep"||r.type==="wd"?"dc":isGreyLoss?"bfb":r.net>=0?"bw":"bl";
-    const t=r.type==="dep"?"Aportación":r.type==="wd"?"Retirada":isGreyLoss?"Nula / FB":r.net>=0?"Acertada":"Fallada";
-    s+=`<circle class="${k}" cx="${X(i)}" cy="${Y(r.after)}" r="4.5"><title>${dm(r.date)} · ${t} · ${eur(r.after)}</title></circle>`;
+    s+=`<circle class="${k}" cx="${X(i)}" cy="${Y(r.after)}" r="4"><title>${dm(r.date)} · ${eur(r.after)}</title></circle>`;
   });
   s+=`<text class="tt" x="${pl}" y="14">máx ${eur(mx)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="14">mín ${eur(mn)}</text><text class="tt" x="${pl}" y="${H-8}">${dm(pts[0].date)}</text><text class="tt" text-anchor="end" x="${W-pr}" y="${H-8}">${dm(pts[n-1].date)}</text>`;
   el.innerHTML=s+"</svg>";
@@ -1211,30 +1332,21 @@ function renderLadder(){
   const body=$("ladBody");
   const warn=$("ladWarn");
   warn.textContent="";
-
   if(!steps.length){body.innerHTML="";return}
 
   const o1=Math.max(1.01,num(steps[0].odds));
   const s1=rnd(B/o1);
   const rem=Math.max(0,rnd(B-s1));
+  if(s1>=B)warn.textContent="La cuota del primer escalón es demasiado baja para cubrir el presupuesto total dejando margen.";
 
-  if(s1>=B){
-    warn.textContent="⚠️ La cuota del primer escalón es demasiado baja para cubrir el presupuesto total dejando margen para los siguientes.";
-  }
-
-  // Reparto del resto entre los escalones 2..N ponderado inversamente por cuota
   const restSteps=steps.slice(1);
   const invSum=restSteps.reduce((acc,st)=>acc+1/Math.max(1.01,num(st.odds)),0);
-  let stakes=[s1];
-  let used=s1;
+  let stakes=[s1],used=s1;
 
   restSteps.forEach((st,idx)=>{
     const o=Math.max(1.01,num(st.odds));
-    let val=idx===restSteps.length-1
-      ?rnd(Math.max(0,B-used))
-      :rnd(rem*((1/o)/invSum));
-    stakes.push(val);
-    used=rnd(used+val);
+    let val=idx===restSteps.length-1?rnd(Math.max(0,B-used)):rnd(rem*((1/o)/invSum));
+    stakes.push(val);used=rnd(used+val);
   });
 
   let cumReturn=0;
@@ -1247,11 +1359,11 @@ function renderLadder(){
 
     return `<tr>
       <td><input type="text" data-lk="label" data-li="${i}" value="${st.label}"></td>
-      <td><input type="number" min="1.01" step="0.01" data-lk="odds" data-li="${i}" value="${st.odds}"></td>
-      <td><b>${rawEur(stk)}</b> <small class="sub">(${B>0?(stk/B*100).toFixed(0):0}%)</small></td>
+      <td><input type="number" min="1.01" step="0.01" data-lk="odds" data-li="${i}" value="${st.odds}" style="width:74px"></td>
+      <td><b>${rawEur(stk)}</b></td>
       <td>${rawEur(ret)}</td>
-      <td class="${netCum>=0?"pos":"neg"}"><b>${netCum>=0?"+"+rawEur(netCum):rawEur(netCum)}</b> ${i===0?"<small class='sub'>(Recupera)</small>":""}</td>
-      <td>${steps.length>2?`<button class="s x" data-ldel="${i}">🗑</button>`:""}</td>
+      <td class="${netCum>=0?"pos":"neg"}"><b>${netCum>=0?"+"+rawEur(netCum):rawEur(netCum)}</b></td>
+      <td>${steps.length>2?`<button class="s ghost" data-ldel="${i}">×</button>`:""}</td>
     </tr>`;
   }).join("");
 }
@@ -1262,7 +1374,7 @@ function rCfg(){
   $("cMode").value=S.mode;$("cBase").value=S.refPct;$("cMin").value=S.refMin;$("cMax").value=S.refMax;
   $("modeInfo").textContent=INFO[S.mode];
   $("bxRange").hidden=S.mode!=="igual";$("bxTiers").hidden=S.mode!=="tramos";
-  $("tiers").innerHTML=S.tiers.map((t,i)=>`<tr><td><input type="number" min="1.01" step="0.01" data-k="from" data-i="${i}" value="${t.from}"></td><td><input type="number" min="1.01" step="0.01" data-k="to" data-i="${i}" value="${t.to}"></td><td><input type="number" min="0" max="100" step="0.01" data-k="pct" data-i="${i}" value="${t.pct}"></td><td><button class="s x" data-del="${i}">🗑</button></td></tr>`).join("");
+  $("tiers").innerHTML=S.tiers.map((t,i)=>`<tr><td><input type="number" min="1.01" step="0.01" data-k="from" data-i="${i}" value="${t.from}"></td><td><input type="number" min="1.01" step="0.01" data-k="to" data-i="${i}" value="${t.to}"></td><td><input type="number" min="0" max="100" step="0.01" data-k="pct" data-i="${i}" value="${t.pct}"></td><td><button class="s ghost" data-del="${i}">×</button></td></tr>`).join("");
   renderLadder();
   updateCalc();
 }
@@ -1280,21 +1392,19 @@ function updateCalc(){
 /* ---------- Eventos ---------- */
 function showTab(t){
   tab=t;
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ["main","stats","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  document.querySelectorAll("#sideNav .nav-btn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  ["main","history","stats","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+document.querySelectorAll("#sideNav .nav-btn").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$("goHistBtn").onclick=()=>showTab("history");
 document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
 document.querySelectorAll("#histFilter button").forEach(b=>b.onclick=()=>{hFilter=b.dataset.f;render()});
 
-/* Presets y Pantalla de Bienvenida */
 document.querySelectorAll(".presets button").forEach(b=>{
   b.onclick=()=>{
     const [b0,gl,ttl]=b.dataset.pre.split(",");
-    $("wBank0").value=b0;
-    $("wGoal").value=gl;
-    $("wTitle").value=ttl;
+    $("wBank0").value=b0;$("wGoal").value=gl;$("wTitle").value=ttl;
   };
 });
 
@@ -1323,11 +1433,7 @@ $("saveGoalBtn").onclick=()=>{
   save();showTab("main");
 };
 
-$("privacyBtn").onclick=()=>{
-  S.hideMoney=!S.hideMoney;
-  save();render();
-};
-
+$("privacyBtn").onclick=()=>{S.hideMoney=!S.hideMoney;save();render()};
 $("themeBtn").onclick=()=>{
   const cur=document.documentElement.dataset.theme;
   const next=cur==="dark"?"light":"dark";
@@ -1352,16 +1458,7 @@ $("add").onclick=()=>{
   if(stake<=0||stake>avail)return;
 
   pushUndo();
-  S.bets.push({
-    date:today(),
-    sport,
-    odds:baseO,
-    boost,
-    isFb,
-    refundFb:false,
-    res:null,
-    stake
-  });
+  S.bets.push({date:today(),sport,odds:baseO,boost,isFb,refundFb:false,res:null,stake});
   $("nCustomStake").value="";
   $("nBoost").value="0";
   $("nIsFb").checked=false;
@@ -1393,28 +1490,25 @@ $("reset").onclick=()=>{
   }
 };
 
-$("tb").onclick=e=>{
+function handleTableAction(e){
   const t=e.target.closest("button");if(!t)return;
   const i=+t.dataset.i,a=t.dataset.a;
   pushUndo();
   if(a==="d")S.bets.splice(i,1);
   else if(a==="fb"){
-    S.bets[i].res="l";
-    S.bets[i].refundFb=true;
+    S.bets[i].res="l";S.bets[i].refundFb=true;
   }else if(a==="co"){
     const val=prompt("Importe cobrado en el Cashout (€):",S.bets[i].stake);
     if(val===null){undoSnapshot=null;$("undoToast").hidden=true;return}
     const coNum=Math.max(0,rnd(num(val.replace(",","."))));
-    S.bets[i].res="co";
-    S.bets[i].cashout=coNum;
-    S.bets[i].refundFb=false;
+    S.bets[i].res="co";S.bets[i].cashout=coNum;S.bets[i].refundFb=false;
   }else{
-    S.bets[i].res=a==="p"?null:a;
-    S.bets[i].refundFb=false;
-    delete S.bets[i].cashout;
+    S.bets[i].res=a==="p"?null:a;S.bets[i].refundFb=false;delete S.bets[i].cashout;
   }
   save();render();
-};
+}
+$("tb").onclick=handleTableAction;
+$("tbRecent").onclick=handleTableAction;
 
 $("tb").onchange=e=>{
   const t=e.target;
@@ -1431,11 +1525,9 @@ $("tb").onchange=e=>{
   save();render();
 };
 
-/* Eventos Escalera Progresiva */
 $("ladBudget").addEventListener("input",renderLadder);
 $("ladBody").addEventListener("input",e=>{
-  const t=e.target;
-  if(!t.dataset.lk)return;
+  const t=e.target;if(!t.dataset.lk)return;
   const idx=+t.dataset.li;
   S.ladder[idx][t.dataset.lk]=t.dataset.lk==="label"?t.value:Math.max(1.01,num(t.value));
   save();
@@ -1443,8 +1535,7 @@ $("ladBody").addEventListener("input",e=>{
 });
 $("ladBody").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
-  S.ladder.splice(+b.dataset.ldel,1);
-  save();renderLadder();
+  S.ladder.splice(+b.dataset.ldel,1);save();renderLadder();
 };
 $("addLadRow").onclick=()=>{
   const n=S.ladder.length;
