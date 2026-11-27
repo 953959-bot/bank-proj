@@ -31,7 +31,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1040px;margin:0 auto;padding:16px 14px 115px}
+main{max-width:1040px;margin:0 auto;padding:16px 14px 118px}
 
 /* Header & Brand */
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
@@ -40,7 +40,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 h1{font-size:19px;font-weight:800;letter-spacing:-0.02em;margin:0;line-height:1.1;display:flex;align-items:center;gap:6px}
 .tag-beta{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--fbb);color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
 .brand small{color:var(--mu);font-size:11.5px;display:block}
-.hdr-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr-acts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .cloud-pill{font-size:11.5px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);display:inline-flex;align-items:center;gap:5px}
 .cloud-pill.ok{color:var(--g);border-color:var(--g)}
 .cloud-pill.err{color:var(--r);border-color:var(--r)}
@@ -63,7 +63,7 @@ h1{font-size:19px;font-weight:800;letter-spacing:-0.02em;margin:0;line-height:1.
 
 /* Barra de Modo Reto */
 .challenge{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px 16px;margin-bottom:12px}
-.ch-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .ch-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
 .ch-pill{background:var(--fbb);color:var(--ac);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
 .ch-pill.done{background:var(--gb);color:var(--g)}
@@ -86,12 +86,13 @@ h1{font-size:19px;font-weight:800;letter-spacing:-0.02em;margin:0;line-height:1.
 .stat.fb{border-color:var(--pur)}
 .pos{color:var(--g)}.neg{color:var(--r)}.neu{color:var(--fb)}.pur{color:var(--pur)}.amb{color:var(--amb)}
 h2{font-size:14.5px;margin:0 0 10px}
-input,select{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:70px}
+input,select{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;min-width:65px}
 button{cursor:pointer;border:0;border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;background:var(--ac);color:#fff;transition:opacity .15s}
 button:hover:not(:disabled){opacity:.9}
 button:disabled{opacity:.42;cursor:not-allowed}
 button.s{padding:5px 9px;font-size:12px;border-radius:8px}
 button.w{background:var(--g)}button.l{background:var(--r)}button.x{background:var(--bd);color:var(--mu)}button.fb-btn{background:var(--fb);color:#fff}button.co-btn{background:var(--amb);color:#111827}
+button.share-btn{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff}
 
 /* Desplegables (Details / Summary) */
 details.acc{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px;overflow:hidden}
@@ -124,6 +125,10 @@ details.next-adv[open] summary::after{transform:rotate(180deg)}
 
 .next-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .next button.primary{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff;padding:10px 18px}
+
+/* Toast flotante Deshacer */
+.undo-toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #334155;padding:9px 14px;border-radius:99px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px #00000044;z-index:80;font-size:13px}
+.undo-toast button{background:#3b82f6;color:#fff;padding:4px 11px;font-size:12px;border-radius:99px}
 
 /* Filtros y badges */
 .seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -158,7 +163,6 @@ svg{width:100%;height:auto;display:block}
 <main>
 <header>
   <div class="brand">
-    <!-- Nuevo Logotipo SVG Fintech -->
     <svg class="logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="rtGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
@@ -187,6 +191,7 @@ svg{width:100%;height:auto;display:block}
       <span id="userName"></span>
       <button class="s x" id="logoutBtn" style="padding:2px 7px">Salir</button>
     </div>
+    <button class="s x" id="privacyBtn" title="Ocultar / Mostrar cifras">👁️</button>
     <button class="s x" id="themeBtn" title="Cambiar tema">🌓</button>
   </div>
 </header>
@@ -242,7 +247,10 @@ svg{width:100%;height:auto;display:block}
         <span id="chTitleText">Reto 2 € → 100 €</span>
         <span class="ch-pill" id="chBadge">0% completado</span>
       </div>
-      <button class="s x" id="editGoalBtn">✏️ Objetivo</button>
+      <div class="movs">
+        <button class="s share-btn" id="shareCardBtn" title="Descargar imagen 9:16 para TikTok / Stories">📸 Tarjeta</button>
+        <button class="s x" id="editGoalBtn">✏️ Objetivo</button>
+      </div>
     </div>
     <div class="ch-nums">
       <span>Actual: <b id="chCur">0,00 €</b></span>
@@ -285,7 +293,7 @@ svg{width:100%;height:auto;display:block}
       </div>
     </details>
 
-    <!-- Creador de operación (Limpio + desplegable avanzado) -->
+    <!-- Creador de operación -->
     <div class="card next">
       <div class="next-main">
         <div>
@@ -316,7 +324,6 @@ svg{width:100%;height:auto;display:block}
         </div>
       </div>
 
-      <!-- Desplegable de opciones avanzadas (Boost, Importe manual, Freebet) -->
       <details class="next-adv">
         <summary>⚙️ Opciones avanzadas (Boost cuota, Importe manual, Freebet)</summary>
         <div class="adv-grid">
@@ -452,6 +459,37 @@ svg{width:100%;height:auto;display:block}
       </div>
     </details>
 
+    <!-- Herramienta discreta: Escalera de líneas progresivas (+0.5 / +1.5 / +2.5...) -->
+    <details class="acc">
+      <summary>🪜 Reparto en escalera (recuperar en 1ª línea + beneficio en siguientes)</summary>
+      <div class="acc-body">
+        <p class="sub">Introduce el presupuesto total (ej. <b>5 €</b>) y las cuotas de cada línea progresiva (ej. <i>+0.5, +1.5, +2.5</i>). La primera línea cubre toda la inversión para quedar a 0 € si solo aciertas esa, y el resto se reparte en las cuotas altas.</p>
+        <div class="movs" style="margin-bottom:10px">
+          <div style="width:140px">
+            <small class="sub">Presupuesto total (€)</small>
+            <input id="ladBudget" type="number" min="0.5" step="0.1" value="5">
+          </div>
+          <button class="s" id="addLadRow" style="margin-top:16px">➕ Añadir escalón</button>
+        </div>
+        <div class="tw">
+          <table style="min-width:520px">
+            <thead>
+              <tr>
+                <th>Escalón / Línea</th>
+                <th>Cuota</th>
+                <th>Importe a poner</th>
+                <th>Cobro si se cumple</th>
+                <th>Balance acumulado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="ladBody"></tbody>
+          </table>
+        </div>
+        <p class="sub" id="ladWarn" style="margin:8px 0 0;color:var(--r)"></p>
+      </div>
+    </details>
+
     <details class="acc">
       <summary>🧮 Simulador rápido de cuota y stake</summary>
       <div class="acc-body">
@@ -477,6 +515,12 @@ svg{width:100%;height:auto;display:block}
   </section>
 </div>
 </main>
+
+<!-- Toast Deshacer -->
+<div class="undo-toast" id="undoToast" hidden>
+  <span>Acción aplicada</span>
+  <button id="undoBtn">↩️ Deshacer</button>
+</div>
 
 <!-- Banner inferior fijo responsivo Adsterra (728x90 escritorio / 320x50 móvil) -->
 <div class="ad-anchor" id="ad-bottom">
@@ -505,10 +549,12 @@ const K="risktracker-v1";
 const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
 const DEF={
   started:false,
+  hideMoney:false,
   goalTitle:"Reto 2 € → 100 €",
   goalAmount:100,
   bank0:2,bets:[],mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
-  tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}]
+  tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}],
+  ladder:[{label:"+0.5 Tiros",odds:1.45},{label:"+1.5 Tiros",odds:2.85},{label:"+2.5 Tiros",odds:6.50}]
 };
 const DEFAULT_FB={
   apiKey: "AIzaSyCmcoESdJdhOnx7mzV3SmLP0I-hF8cH7sY",
@@ -527,21 +573,41 @@ try{
   if(r){
     S=Object.assign(S,r);
     if(r.bets&&r.bets.length>0)S.started=true;
+    if(!Array.isArray(S.ladder)||!S.ladder.length)S.ladder=JSON.parse(JSON.stringify(DEF.ladder));
   }
 }catch(e){}
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 
 let tab="main",per="all",hFilter="all";
+let undoSnapshot=null,undoTimer=null;
 let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
 const $=id=>document.getElementById(id);
-const eur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const rawEur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const eur=n=>S.hideMoney?"•••• €":rawEur(n);
 const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
 const num=v=>parseFloat(v)||0;
 const rnd=n=>Math.round(n*100)/100;
 const today=()=>new Date().toISOString().slice(0,10);
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+
+function pushUndo(){
+  undoSnapshot=JSON.stringify({bank0:S.bank0,bets:S.bets});
+  $("undoToast").hidden=false;
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(()=>{$("undoToast").hidden=true},6500);
+}
+
+$("undoBtn").onclick=()=>{
+  if(!undoSnapshot)return;
+  const prev=JSON.parse(undoSnapshot);
+  S.bank0=prev.bank0;
+  S.bets=prev.bets;
+  undoSnapshot=null;
+  $("undoToast").hidden=true;
+  save();render();
+};
 
 function setCloudBadge(state,text){
   const el=$("cloudStatus");
@@ -727,10 +793,11 @@ function calc(){
 }
 
 const box=(t,v,cl)=>`<div class="card stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
-const sg=n=>(n>0?"+":n<0?"−":"")+eur(Math.abs(n));
+const sg=n=>S.hideMoney?"•••• €":(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
 const cl=n=>n>0?"pos":n<0?"neg":"neu";
 
 function render(){
+  $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
   $("welcomeView").hidden=!!S.started;
   $("appView").hidden=!S.started;
   if(!S.started)return;
@@ -753,7 +820,7 @@ function rChallenge(c){
   const done=cur>=goal;
   const closedCount=c.rows.filter(r=>r.type==="bet"&&r.net!==null).length;
 
-  $("chTitleText").textContent=S.goalTitle||`Reto ${eur(S.bank0)} → ${eur(goal)}`;
+  $("chTitleText").textContent=S.goalTitle||`Reto ${rawEur(S.bank0)} → ${rawEur(goal)}`;
   $("chBadge").textContent=done?"🏆 ¡Objetivo cumplido!":`${pct.toFixed(1)}% completado`;
   $("chBadge").className="ch-pill"+(done?" done":"");
   $("chCur").textContent=eur(cur);
@@ -762,6 +829,139 @@ function rChallenge(c){
   $("chBar").style.width=pct+"%";
   $("chBar").className="bar-fill"+(done?" done":"");
 }
+
+/* ---------- Tarjeta de Progreso Descargable (Canvas 1080x1920) ---------- */
+$("shareCardBtn").onclick=async()=>{
+  const c=calc();
+  const goal=num(S.goalAmount)||100;
+  const cur=rnd(c.global+c.lock+c.lockFb);
+  const pct=Math.max(0,Math.min(100,(cur/goal)*100));
+  const prof=rnd(c.bank+c.lock+c.wd-S.bank0-c.dep);
+  const base=S.bank0+c.dep;
+  const growth=base>0?prof/base*100:0;
+  const closed=c.rows.filter(r=>r.type==="bet"&&r.net!==null);
+  const wins=closed.filter(r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0)).length;
+
+  const cv=document.createElement("canvas");
+  cv.width=1080;cv.height=1920;
+  const ctx=cv.getContext("2d");
+
+  // Fondo degradado oscuro fintech
+  const bg=ctx.createLinearGradient(0,0,1080,1920);
+  bg.addColorStop(0,"#090d16");
+  bg.addColorStop(0.5,"#0f172a");
+  bg.addColorStop(1,"#090d16");
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,1080,1920);
+
+  // Halo superior
+  const glow=ctx.createRadialGradient(540,420,40,540,420,540);
+  glow.addColorStop(0,"rgba(37,99,235,0.28)");
+  glow.addColorStop(1,"rgba(16,185,129,0)");
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,1080,1000);
+
+  // Tarjeta central
+  ctx.fillStyle="#111827";
+  ctx.strokeStyle="#1f2937";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.roundRect(80,260,920,1360,48);
+  ctx.fill();ctx.stroke();
+
+  // Logo + Marca
+  const lGrad=ctx.createLinearGradient(140,330,220,410);
+  lGrad.addColorStop(0,"#2563eb");lGrad.addColorStop(1,"#10b981");
+  ctx.fillStyle=lGrad;
+  ctx.beginPath();ctx.roundRect(140,330,80,80,22);ctx.fill();
+
+  ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(158,383);ctx.lineTo(173,368);ctx.lineTo(183,377);ctx.lineTo(202,356);ctx.stroke();
+
+  ctx.fillStyle="#f1f5f9";
+  ctx.font="800 44px system-ui,-apple-system,sans-serif";
+  ctx.fillText("RiskTracker",242,385);
+
+  ctx.fillStyle="#94a3b8";
+  ctx.font="500 28px system-ui,-apple-system,sans-serif";
+  ctx.fillText(new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"}),740,382);
+
+  // Título del reto
+  ctx.fillStyle="#34d399";
+  ctx.font="700 32px system-ui,-apple-system,sans-serif";
+  ctx.fillText("PROGRESO DEL RETO",140,510);
+
+  ctx.fillStyle="#ffffff";
+  ctx.font="800 62px system-ui,-apple-system,sans-serif";
+  ctx.fillText((S.goalTitle||"Reto en curso").slice(0,26),140,585);
+
+  // Capital actual gigante
+  ctx.fillStyle="#94a3b8";
+  ctx.font="600 32px system-ui,-apple-system,sans-serif";
+  ctx.fillText("CAPITAL ACTUAL",140,700);
+
+  ctx.fillStyle="#ffffff";
+  ctx.font="800 124px system-ui,-apple-system,sans-serif";
+  ctx.fillText(S.hideMoney?"•••• €":rawEur(cur),140,825);
+
+  // Barra de progreso
+  ctx.fillStyle="#1e293b";
+  ctx.beginPath();ctx.roundRect(140,890,800,36,18);ctx.fill();
+
+  const bGrad=ctx.createLinearGradient(140,890,940,890);
+  bGrad.addColorStop(0,"#2563eb");bGrad.addColorStop(1,"#10b981");
+  ctx.fillStyle=bGrad;
+  const fillW=Math.max(36,800*(pct/100));
+  ctx.beginPath();ctx.roundRect(140,890,fillW,36,18);ctx.fill();
+
+  ctx.fillStyle="#cbd5e1";
+  ctx.font="700 32px system-ui,-apple-system,sans-serif";
+  ctx.fillText(`${pct.toFixed(1)}% completado`,140,975);
+  ctx.textAlign="right";
+  ctx.fillText(`Meta: ${S.hideMoney?"•••• €":rawEur(goal)}`,940,975);
+  ctx.textAlign="left";
+
+  // Caja de métricas inferiores (2x2)
+  const boxes=[
+    ["CRECIMIENTO",(growth>=0?"+":"")+growth.toFixed(1)+"%",growth>=0?"#34d399":"#f87171"],
+    ["OPERACIONES",`${wins}G / ${closed.length-wins}P`,"#f1f5f9"],
+    ["ACIERTO",(closed.length?Math.round(wins/closed.length*100):0)+"%","#38bdf8"],
+    ["CAPITAL INICIAL",S.hideMoney?"•••• €":rawEur(S.bank0),"#f1f5f9"]
+  ];
+  boxes.forEach((bx,idx)=>{
+    const col=idx%2,row=Math.floor(idx/2);
+    const x=140+col*415,y=1050+row*210;
+    ctx.fillStyle="#0f172a";
+    ctx.strokeStyle="#1f2937";
+    ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(x,y,385,180,28);ctx.fill();ctx.stroke();
+
+    ctx.fillStyle="#94a3b8";
+    ctx.font="600 26px system-ui,-apple-system,sans-serif";
+    ctx.fillText(bx[0],x+30,y+58);
+
+    ctx.fillStyle=bx[2];
+    ctx.font="800 54px system-ui,-apple-system,sans-serif";
+    ctx.fillText(bx[1],x+30,y+130);
+  });
+
+  // Pie / Marca de agua
+  ctx.fillStyle="#64748b";
+  ctx.font="600 28px system-ui,-apple-system,sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("Seguimiento en vivo · 953959-bot.github.io/bank-proj",540,1555);
+
+  cv.toBlob(async blob=>{
+    const file=new File([blob],`risktracker-${today()}.png`,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:S.goalTitle});return}catch(e){}
+    }
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`risktracker-progreso-${today()}.png`;
+    a.click();
+  });
+};
 
 /* ---------- Principal ---------- */
 function rMain(c){
@@ -793,7 +993,7 @@ function rMain(c){
     <tr class="ini">
       <td>🏦 Inicial</td>
       <td>Capital de partida</td>
-      <td><input id="bank0" type="number" min="0" step="0.01" placeholder="Capital €" value="${S.bank0||""}" title="Capital inicial"></td>
+      <td><input id="bank0" type="${S.hideMoney?"password":"number"}" min="0" step="0.01" placeholder="Capital €" value="${S.bank0||""}" title="Capital inicial"></td>
       <td colspan="5" class="sub" style="font-weight:400">Edita aquí tu capital inicial en efectivo</td>
       <td><b>${eur(S.bank0)}</b></td>
       <td></td>
@@ -840,9 +1040,9 @@ function rMain(c){
     if(!r.b.res){
       acts=`<button class="s w" data-a="w" data-i="${i}">Ganada</button> `;
       acts+=`<button class="s l" data-a="l" data-i="${i}">Perdida</button> `;
-      if(!r.isFb)acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Reembolso de ${eur(r.stake)} en Freebet">🎁 FB</button> `;
-      acts+=`<button class="s co-btn" data-a="co" data-i="${i}" title="Cerrar anticipadamente (Cashout)">💵</button> `;
-      acts+=`<button class="s x" data-a="v" data-i="${i}" title="Marcar como Nula / Void">⚪</button> `;
+      if(!r.isFb)acts+=`<button class="s fb-btn" data-a="fb" data-i="${i}" title="Reembolso en Freebet">🎁 FB</button> `;
+      acts+=`<button class="s co-btn" data-a="co" data-i="${i}" title="Cashout">💵</button> `;
+      acts+=`<button class="s x" data-a="v" data-i="${i}" title="Nula / Void">⚪</button> `;
     }else{
       acts+=`<button class="s x" data-a="p" data-i="${i}">Reabrir</button> `;
     }
@@ -971,7 +1171,7 @@ function chart(rs,el){
       const y=val>=0?y0-h:y0,ty=val>=0?y-5:y+h+13;
       const cls=isGreyLoss?"bfb":val>=0?"bw":"bl";
       s+=`<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="6"><title>${dm(g.d)}: ${sg(val)}</title></rect>`;
-      if(bw>=30)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
+      if(bw>=30)s+=`<text class="tt" text-anchor="middle" x="${x+bw/2}" y="${ty}">${S.hideMoney?"•":val===0?"0€":(val>0?"+":"")+val.toFixed(2)+"€"}</text>`;
       x+=bw+(i<g.items.length-1?ing:0);
     });
     s+=`<text class="tt" text-anchor="middle" x="${(gx+x)/2}" y="${H-12}">${dm(g.d)}${g.items.length>1?" ("+g.items.length+")":""}</text>`;
@@ -998,12 +1198,64 @@ function line(pts,el){
   el.innerHTML=s+"</svg>";
 }
 
-/* ---------- Configuración ---------- */
+/* ---------- Configuración + Escalera Progresiva ---------- */
 const INFO={
   fijo:"Arriesgas siempre el % base sobre tu capital actual.",
   igual:"Dentro del rango base arriesgas el % fijo. En cuotas mayores se reduce proporcionalmente para mantener un beneficio constante.",
   tramos:"Define un % de riesgo distinto según el rango de cuota."
 };
+
+function renderLadder(){
+  const B=Math.max(0.1,num($("ladBudget").value));
+  const steps=S.ladder||[];
+  const body=$("ladBody");
+  const warn=$("ladWarn");
+  warn.textContent="";
+
+  if(!steps.length){body.innerHTML="";return}
+
+  const o1=Math.max(1.01,num(steps[0].odds));
+  const s1=rnd(B/o1);
+  const rem=Math.max(0,rnd(B-s1));
+
+  if(s1>=B){
+    warn.textContent="⚠️ La cuota del primer escalón es demasiado baja para cubrir el presupuesto total dejando margen para los siguientes.";
+  }
+
+  // Reparto del resto entre los escalones 2..N ponderado inversamente por cuota
+  const restSteps=steps.slice(1);
+  const invSum=restSteps.reduce((acc,st)=>acc+1/Math.max(1.01,num(st.odds)),0);
+  let stakes=[s1];
+  let used=s1;
+
+  restSteps.forEach((st,idx)=>{
+    const o=Math.max(1.01,num(st.odds));
+    let val=idx===restSteps.length-1
+      ?rnd(Math.max(0,B-used))
+      :rnd(rem*((1/o)/invSum));
+    stakes.push(val);
+    used=rnd(used+val);
+  });
+
+  let cumReturn=0;
+  body.innerHTML=steps.map((st,i)=>{
+    const o=Math.max(1.01,num(st.odds));
+    const stk=stakes[i]||0;
+    const ret=rnd(stk*o);
+    cumReturn=rnd(cumReturn+ret);
+    const netCum=rnd(cumReturn-B);
+
+    return `<tr>
+      <td><input type="text" data-lk="label" data-li="${i}" value="${st.label}"></td>
+      <td><input type="number" min="1.01" step="0.01" data-lk="odds" data-li="${i}" value="${st.odds}"></td>
+      <td><b>${rawEur(stk)}</b> <small class="sub">(${B>0?(stk/B*100).toFixed(0):0}%)</small></td>
+      <td>${rawEur(ret)}</td>
+      <td class="${netCum>=0?"pos":"neg"}"><b>${netCum>=0?"+"+rawEur(netCum):rawEur(netCum)}</b> ${i===0?"<small class='sub'>(Recupera)</small>":""}</td>
+      <td>${steps.length>2?`<button class="s x" data-ldel="${i}">🗑</button>`:""}</td>
+    </tr>`;
+  }).join("");
+}
+
 function rCfg(){
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
@@ -1011,6 +1263,7 @@ function rCfg(){
   $("modeInfo").textContent=INFO[S.mode];
   $("bxRange").hidden=S.mode!=="igual";$("bxTiers").hidden=S.mode!=="tramos";
   $("tiers").innerHTML=S.tiers.map((t,i)=>`<tr><td><input type="number" min="1.01" step="0.01" data-k="from" data-i="${i}" value="${t.from}"></td><td><input type="number" min="1.01" step="0.01" data-k="to" data-i="${i}" value="${t.to}"></td><td><input type="number" min="0" max="100" step="0.01" data-k="pct" data-i="${i}" value="${t.pct}"></td><td><button class="s x" data-del="${i}">🗑</button></td></tr>`).join("");
+  renderLadder();
   updateCalc();
 }
 function updateCalc(){
@@ -1048,7 +1301,7 @@ document.querySelectorAll(".presets button").forEach(b=>{
 $("wStartBtn").onclick=()=>{
   S.bank0=Math.max(0,rnd(num($("wBank0").value)));
   S.goalAmount=Math.max(0,rnd(num($("wGoal").value)));
-  S.goalTitle=$("wTitle").value.trim()||`Reto ${eur(S.bank0)} → ${eur(S.goalAmount)}`;
+  S.goalTitle=$("wTitle").value.trim()||`Reto ${rawEur(S.bank0)} → ${rawEur(S.goalAmount)}`;
   S.refPct=Math.max(0.1,Math.min(100,num($("wPct").value)||50));
   S.started=true;
   save();render();
@@ -1068,6 +1321,11 @@ $("saveGoalBtn").onclick=()=>{
   S.goalTitle=$("cfgGoalTitle").value.trim()||"Mi Reto";
   S.goalAmount=Math.max(0,rnd(num($("cfgGoalAmt").value)));
   save();showTab("main");
+};
+
+$("privacyBtn").onclick=()=>{
+  S.hideMoney=!S.hideMoney;
+  save();render();
 };
 
 $("themeBtn").onclick=()=>{
@@ -1093,6 +1351,7 @@ $("add").onclick=()=>{
   const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*pctFor(fO)));
   if(stake<=0||stake>avail)return;
 
+  pushUndo();
   S.bets.push({
     date:today(),
     sport,
@@ -1112,6 +1371,7 @@ $("add").onclick=()=>{
 $("dep").onclick=()=>{
   const v=rnd(num($("dAmt").value));
   if(v<=0)return;
+  pushUndo();
   S.bets.push({t:"d",date:today(),amount:v});
   $("dAmt").value="";save();render();
 };
@@ -1120,13 +1380,15 @@ $("wdBtn").onclick=()=>{
   const c=calc();
   const v=rnd(num($("dAmt").value));
   if(v<=0)return;
-  if(v>c.bank){alert("No puedes retirar más capital del disponible ("+eur(c.bank)+").");return}
+  if(v>c.bank){alert("No puedes retirar más capital del disponible ("+rawEur(c.bank)+").");return}
+  pushUndo();
   S.bets.push({t:"w",date:today(),amount:v});
   $("dAmt").value="";save();render();
 };
 
 $("reset").onclick=()=>{
   if(confirm("¿Reiniciar todas las operaciones del reto actual?")){
+    pushUndo();
     S.bets=[];save();render();
   }
 };
@@ -1134,13 +1396,14 @@ $("reset").onclick=()=>{
 $("tb").onclick=e=>{
   const t=e.target.closest("button");if(!t)return;
   const i=+t.dataset.i,a=t.dataset.a;
+  pushUndo();
   if(a==="d")S.bets.splice(i,1);
   else if(a==="fb"){
     S.bets[i].res="l";
     S.bets[i].refundFb=true;
   }else if(a==="co"){
     const val=prompt("Importe cobrado en el Cashout (€):",S.bets[i].stake);
-    if(val===null)return;
+    if(val===null){undoSnapshot=null;$("undoToast").hidden=true;return}
     const coNum=Math.max(0,rnd(num(val.replace(",","."))));
     S.bets[i].res="co";
     S.bets[i].cashout=coNum;
@@ -1155,6 +1418,7 @@ $("tb").onclick=e=>{
 
 $("tb").onchange=e=>{
   const t=e.target;
+  pushUndo();
   if(t.id==="bank0"){S.bank0=Math.max(0,rnd(num(t.value)));save();render();return}
   const f=t.dataset.f;if(!f)return;
   const bt=S.bets[+t.dataset.i];
@@ -1165,6 +1429,28 @@ $("tb").onchange=e=>{
   }
   bt[f]=(f==="date"||f==="sport")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
   save();render();
+};
+
+/* Eventos Escalera Progresiva */
+$("ladBudget").addEventListener("input",renderLadder);
+$("ladBody").addEventListener("input",e=>{
+  const t=e.target;
+  if(!t.dataset.lk)return;
+  const idx=+t.dataset.li;
+  S.ladder[idx][t.dataset.lk]=t.dataset.lk==="label"?t.value:Math.max(1.01,num(t.value));
+  save();
+  if(t.dataset.lk==="odds")renderLadder();
+});
+$("ladBody").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  S.ladder.splice(+b.dataset.ldel,1);
+  save();renderLadder();
+};
+$("addLadRow").onclick=()=>{
+  const n=S.ladder.length;
+  const lastO=n?num(S.ladder[n-1].odds):1.5;
+  S.ladder.push({label:`+${n}.5 Línea`,odds:rnd(lastO*1.8)});
+  save();renderLadder();
 };
 
 $("cMode").onchange=e=>{S.mode=e.target.value;save();render()};
