@@ -358,6 +358,26 @@ svg{width:100%;height:auto;display:block}
 .cd.emp{background:transparent;border:0}
 .cd.tod{outline:2px solid var(--brand);outline-offset:1px}
 @media (max-width:560px){.cd{min-height:58px;padding:4px}.cd b{font-size:10px}.cd span{display:none}.cal-wd,.cal-grid{gap:4px}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:200}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border:1px solid var(--bd2);border-radius:16px;width:min(740px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.mhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.mhead h3{margin:0;font-size:17px;flex:1;display:flex;align-items:center;gap:10px}
+.mx{background:var(--pill);color:var(--tx);border:1px solid var(--bd);border-radius:9px;width:32px;height:32px;font-size:16px;cursor:pointer}
+.mbody{padding:14px 18px 18px;overflow-y:auto}
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin:12px 0}
+.mk div{background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:8px 11px}
+.mk small{display:block;color:var(--mu);font-size:11px}
+.mk b{font-size:15px}
+.mnote{background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--mu);margin:0 0 14px;line-height:1.45}
+.mnote b{color:var(--tx)}
+.mlist{width:100%;border-collapse:collapse;font-size:13px}
+.mlist th{text-align:left;color:var(--mu);font-weight:600;font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--bd2);white-space:nowrap}
+.mlist td{padding:9px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.mlist th.r,.mlist td.r{text-align:right}
+.mscroll{overflow-x:auto}
+tr.clk{cursor:pointer}
+tr.clk:hover td{background:var(--pill)}
 </style>
 </head>
 <body>
@@ -689,7 +709,7 @@ svg{width:100%;height:auto;display:block}
           <select id="perMonth" class="msel" title="Ver un mes concreto"></select>
         </div>
         <div class="kpis" id="stGrid"></div>
-        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div class="roi-ctl"><label><input type="checkbox" id="roiOn"> Ajustar el stake según el ROI</label><label>Máx. ±<input type="number" id="roiMax" min="0" max="100" step="1"> %</label><span>Con 5+ apuestas en la competición (o deporte). Más ROI → stake algo mayor; menos ROI → menor.</span></div><div id="sportStats"></div></div>
+        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div class="roi-ctl"><label><input type="checkbox" id="roiOn"> Ajustar el stake según el ROI</label><label>Máx. ±<input type="number" id="roiMax" min="0" max="100" step="1"> %</label><span>Con 5+ apuestas en la competición (o deporte). Más ROI → stake algo mayor; menos ROI → menor. 👆 Pulsa una fila para ver sus apuestas.</span></div><div id="sportStats"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
       </section>
@@ -813,6 +833,13 @@ svg{width:100%;height:auto;display:block}
       document.getElementById('ad-bottom').appendChild(s);
     })();
   </script>
+</div>
+
+<div class="modal" id="spModal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <div class="mhead"><h3 id="spTitle"></h3><button class="mx" id="spClose" aria-label="Cerrar">✕</button></div>
+    <div class="mbody"><div class="seg" id="spScope" style="margin-bottom:4px"></div><div id="spBody"></div></div>
+  </div>
 </div>
 
 <script type="module">
@@ -1446,12 +1473,13 @@ function updateNext(c){
 }
 
 /* ---------- Estadísticas ---------- */
+let curOk=()=>true,spM=null;
 function rStats(c){
   const ok=d=>per==="all"||(per==="day"?d===today():per==="month"?d>=ago(30):per.startsWith("m:")?(d||"").slice(0,7)===per.slice(2):true);
   const months=[...new Set(c.rows.map(r=>(r.date||"").slice(0,7)).filter(Boolean))].sort().reverse();
   $("perMonth").innerHTML=`<option value="">📅 Elegir mes…</option>`+months.map(m=>`<option value="${m}" ${per==="m:"+m?"selected":""}>${monthName(m)}</option>`).join("");
   $("roiOn").checked=S.roiOn!==false;$("roiMax").value=S.roiMax;
-  const A=roiAll(c.rows);
+  const A=roiAll(c.rows);curOk=ok;
   document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===per));
   const bets=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date));
   const isW=r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0);
@@ -1491,12 +1519,12 @@ function rStats(c){
     $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas en este periodo.</div>';
   }else{
     const mx=Math.max(0.01,...spKeys.flatMap(k=>[bySport[k].net,...Object.values(bySport[k].comps).map(x=>x.net)]).map(Math.abs));
-    const R=(chip,name,d,sub,st)=>{
+    const R=(chip,name,d,sub,st,k,ci)=>{
       const mu=roiMultStat(st);
       const muTd=!S.roiOn?`<td class="r"><span class="sub2">off</span></td>`:mu.ok?`<td class="r"><b class="${mu.m>1.0005?"pos":mu.m<0.9995?"neg":"neu"}">×${mu.m.toFixed(2)}</b></td>`:`<td class="r"><span class="sub2">faltan datos</span></td>`;
       const acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0",p=Math.min(50,Math.abs(d.net)/mx*50);
       const bar=d.net>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r);transform-origin:right`;
-      return `<tr class="${sub?"sub":""}"><td><div class="sp">${chip}${name}</div></td>`+
+      return `<tr class="${sub?"sub":""} clk" data-sp="${(k||"").replace(/"/g,"&quot;")}" data-cp="${ci||""}"><td><div class="sp">${chip}${name}</div></td>`+
         `<td class="r">${d.n}<span class="sub2">${d.w}V · ${d.n-d.w}R</span></td>`+
         `<td class="r"><b>${acc}%</b><div class="mini"><i style="width:${acc}%;background:var(${acc>=50?"--g":"--r"})"></i></div></td>`+
         `<td class="r">${eur(d.staked)}</td>`+
@@ -1507,8 +1535,8 @@ function rStats(c){
       spKeys.map(k=>{
         const d=bySport[k],nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360;
         const cs=Object.keys(d.comps).sort((a,b)=>d.comps[b].net-d.comps[a].net);
-        return R(`<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`,nm,d,false,A.sp[k])+
-          cs.map(ci=>R(compIco(ci,24),CMAP[ci].name,d.comps[ci],true,A.cp[ci])).join("");
+        return R(`<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`,nm,d,false,A.sp[k],k,"")+
+          cs.map(ci=>R(compIco(ci,24),CMAP[ci].name,d.comps[ci],true,A.cp[ci],k,ci)).join("");
       }).join("")+`</tbody></table>`;
   }
 
@@ -1681,6 +1709,55 @@ function updateCalc(){
     box("A meter",eur(st))+
     box("Ganancia","+"+eur(st*(fo-1)),"pos");
 }
+
+/* ---------- Ventana de detalle por deporte / competición ---------- */
+function openSp(k,ci){spM={k,ci,scope:"period"};$("spModal").hidden=false;rSp()}
+function closeSp(){$("spModal").hidden=true;spM=null}
+function rSp(){
+  if(!spM)return;
+  const {k,ci,scope}=spM,c=calc(),A=roiAll(c.rows);
+  const all=c.rows.filter(r=>r.type==="bet"&&(r.b.sport||r.b.note||"⚽ Fútbol")===k&&(!ci||r.b.comp===ci));
+  const rs=scope==="all"?all:all.filter(r=>curOk(r.date));
+  const closed=rs.filter(r=>r.net!==null);
+  const isW=r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0);
+  const w=closed.filter(isW).length,l=closed.filter(r=>r.b.res==="l"||(r.b.res==="co"&&r.net<0)).length;
+  const net=closed.reduce((a,r)=>a+r.net,0);
+  const staked=closed.filter(r=>!r.isFb&&r.b.res!=="v").reduce((a,r)=>a+r.stake,0);
+  const nets=closed.map(r=>r.net);
+  const avgO=closed.length?closed.reduce((a,r)=>a+r.fOdds,0)/closed.length:0;
+  const nm=k.replace(/^[^\p{L}\p{N}]+/u,"");
+  $("spTitle").innerHTML=(ci?compIco(ci,28)+CMAP[ci].name+` <small style="color:var(--mu);font-weight:500;font-size:12.5px">${nm}</small>`:k);
+  const perTxt=per==="all"?"Todo":per==="day"?"Hoy":per==="month"?"30 días":monthName(per.slice(2));
+  $("spScope").innerHTML=`<button data-sc="period" class="${scope==="period"?"on":""}">Periodo: ${perTxt}</button><button data-sc="all" class="${scope==="all"?"on":""}">Todo el historial</button>`;
+  const kp=(t,v,x)=>`<div><small>${t}</small><b class="${x||""}">${v}</b></div>`;
+  const st=ci?A.cp[ci]:A.sp[k],mu=roiMultStat(st),mm=multFor(k,ci||"",A);
+  let note;
+  if(!S.roiOn)note="El ajuste del stake por ROI está <b>desactivado</b>.";
+  else if(mu.ok)note=`ROI histórico: <b class="${cl(mu.roi)}">${mu.roi.toFixed(1)}%</b> en ${st.n} apuestas → al apostar aquí el stake se multiplica por <b>×${mu.m.toFixed(2)}</b>.`;
+  else{const n=st?st.n:0;note=`Faltan datos: ${n} de ${ROI_MIN} apuestas cerradas necesarias para ajustar el stake.`+(mm.name?` Mientras tanto se usa <b>×${mm.m.toFixed(2)}</b> por el ROI de ${mm.name}.`:` Mientras tanto el stake no se modifica (×1.00).`);}
+  const rowsH=rs.slice().reverse().map(r=>{
+    const lab=r.net===null?"En juego":LBL(r),cls=r.net===null?"":cl(r.net);
+    return `<tr><td>${dm(r.date)}</td><td class="r">${r.fOdds.toFixed(2)}</td><td class="r">${r.isFb?"🎁 ":""}${eur(r.stake)}</td><td>${lab}</td><td class="r ${cls}"><b>${r.net===null?"—":sg(r.net)}</b></td></tr>`;
+  }).join("");
+  $("spBody").innerHTML=
+    `<div class="mk">`+
+    kp("Apuestas",closed.length+(rs.length>closed.length?` (+${rs.length-closed.length})`:""))+
+    kp("Verdes / Rojas",w+" / "+l)+
+    kp("Acierto",(w+l?Math.round(w/(w+l)*100):0)+"%")+
+    kp("Jugado",eur(staked))+
+    kp("Balance",sg(net),cl(net))+
+    kp("ROI",(staked?(net/staked*100).toFixed(1):"0.0")+"%",cl(net))+
+    kp("Cuota media",avgO?avgO.toFixed(2):"—")+
+    kp("Mejor",nets.length?sg(Math.max(...nets)):"—",nets.length?"pos":"")+
+    kp("Peor",nets.length?sg(Math.min(...nets)):"—",nets.length?"neg":"")+
+    `</div><p class="mnote">${note}</p>`+
+    (rs.length?`<div class="mscroll"><table class="mlist"><thead><tr><th>Fecha</th><th class="r">Cuota</th><th class="r">Stake</th><th>Resultado</th><th class="r">Balance</th></tr></thead><tbody>${rowsH}</tbody></table></div>`:`<div class="empty">No hay apuestas en este periodo.</div>`);
+}
+$("sportStats").onclick=e=>{const tr=e.target.closest("tr[data-sp]");if(tr)openSp(tr.dataset.sp,tr.dataset.cp)};
+$("spScope").onclick=e=>{const b=e.target.closest("[data-sc]");if(b&&spM){spM.scope=b.dataset.sc;rSp()}};
+$("spClose").onclick=closeSp;
+$("spModal").onclick=e=>{if(e.target===$("spModal"))closeSp()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&spM)closeSp()});
 
 /* ---------- Bank Calendar ---------- */
 let calM=today().slice(0,7);
