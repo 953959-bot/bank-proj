@@ -1026,14 +1026,14 @@ function calc(){
 
     if(isFb){
       if(b.res==="w"){
-        net=pot;w++;bank=rnd(bank+pot);
+        net=pot;w++;fb=rnd(fb-stake);bank=rnd(bank+pot);
       }else if(b.res==="l"){
-        net=0;l++;
+        net=0;l++;fb=rnd(fb-stake);
       }else if(b.res==="v"){
-        net=0;fb=rnd(fb+stake);
+        net=0;
       }else if(b.res==="co"){
         const coVal=num(b.cashout);
-        net=coVal;if(coVal>0)w++;bank=rnd(bank+coVal);
+        net=coVal;if(coVal>0)w++;fb=rnd(fb-stake);bank=rnd(bank+coVal);
       }else{
         lockFb=rnd(lockFb+stake);
         potOpen=rnd(potOpen+pot);
