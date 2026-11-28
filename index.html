@@ -1020,7 +1020,9 @@ function calc(){
     const before=bank,fbBefore=fb;
     const isFb=!!b.isFb;
     const fOdds=effOdds(b.odds,b.boost||0);
-    const stake=b.stake!=null?b.stake:rnd((isFb?fb:before)*pctFor(fOdds));
+    const avail=isFb?fb:bank;
+    let stake=b.stake!=null?b.stake:rnd(avail*pctFor(fOdds));
+    if(rnd(stake)>rnd(avail))stake=isFb?rnd(Math.max(0,avail)):rnd(Math.max(0,avail)*pctFor(fOdds));
     const pot=rnd(stake*(fOdds-1));
     let net=null;
 
