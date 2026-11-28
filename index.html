@@ -332,6 +332,32 @@ svg{width:100%;height:auto;display:block}
 .pt tr.sub td{padding-top:8px;padding-bottom:8px;font-size:12.5px}
 .pt tr.sub .sp{padding-left:22px;position:relative;font-weight:500}
 .pt tr.sub .sp::before{content:"";position:absolute;left:7px;top:-18px;bottom:50%;width:9px;border-left:1.5px solid var(--bd2);border-bottom:1.5px solid var(--bd2);border-radius:0 0 0 7px}
+.scx{overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+.perrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msel{background:var(--pill);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:12px;font-family:inherit}
+.roi-ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:12.5px;color:var(--mu)}
+.roi-ctl label{display:flex;align-items:center;gap:6px;color:var(--tx);font-weight:600}
+.roi-ctl input[type=number]{width:62px;padding:4px 6px;border-radius:7px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx);font-size:12.5px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cal-nav .msel{font-size:14px;font-weight:700;padding:7px 10px}
+.cal-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.cal-sum div{background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+.cal-sum small{display:block;color:var(--mu);font-size:11.5px}
+.cal-sum b{font-size:17px}
+.cal-wd,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-wd span{text-align:center;font-size:11.5px;font-weight:700;color:var(--mu);padding:2px 0 6px}
+.cd{min-height:78px;border-radius:10px;padding:6px 7px;display:flex;flex-direction:column;gap:2px;border:1px solid transparent;overflow:hidden;min-width:0}
+.cd i{font-style:normal;font-size:11.5px;font-weight:700;opacity:.75}
+.cd b{font-size:13px;margin-top:auto;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.cd span{font-size:10.5px;opacity:.85}
+.cd.none{background:var(--pill);color:var(--mu);border-color:var(--bd)}
+.cd.win{background:var(--gb);color:var(--g)}
+.cd.lose{background:var(--rb);color:var(--r)}
+.cd.zero{background:var(--pill);color:var(--tx);border-color:var(--bd2)}
+.cd.pend{background:var(--pill);color:var(--amb);border-color:var(--amb)}
+.cd.emp{background:transparent;border:0}
+.cd.tod{outline:2px solid var(--brand);outline-offset:1px}
+@media (max-width:560px){.cd{min-height:58px;padding:4px}.cd b{font-size:10px}.cd span{display:none}.cal-wd,.cal-grid{gap:4px}}
 </style>
 </head>
 <body>
@@ -369,6 +395,10 @@ svg{width:100%;height:auto;display:block}
         <button class="nav-rect" data-t="stats" title="Estadísticas">
           <span class="nav-ico">📈</span>
           <span class="hide-col">Números</span>
+        </button>
+        <button class="nav-rect" data-t="cal" title="Bank calendar">
+          <span class="nav-ico">🗓️</span>
+          <span class="hide-col">Bank calendar</span>
         </button>
         <button class="nav-rect" data-t="ladder" title="Escalera progresiva">
           <span class="nav-ico">🪜</span>
@@ -650,15 +680,23 @@ svg{width:100%;height:auto;display:block}
 
       <!-- ============ VISTA 3: ESTADÍSTICAS ============ -->
       <section id="t-stats" hidden>
-        <div class="seg" id="per">
-          <button data-p="day">Hoy</button>
-          <button data-p="month">Último mes</button>
-          <button data-p="all" class="on">Todo</button>
+        <div class="perrow">
+          <div class="seg" id="per">
+            <button data-p="day">Hoy</button>
+            <button data-p="month">30 días</button>
+            <button data-p="all" class="on">Todo</button>
+          </div>
+          <select id="perMonth" class="msel" title="Ver un mes concreto"></select>
         </div>
         <div class="kpis" id="stGrid"></div>
-        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div id="sportStats"></div></div>
+        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div class="roi-ctl"><label><input type="checkbox" id="roiOn"> Ajustar el stake según el ROI</label><label>Máx. ±<input type="number" id="roiMax" min="0" max="100" step="1"> %</label><span>Con 5+ apuestas en la competición (o deporte). Más ROI → stake algo mayor; menos ROI → menor.</span></div><div id="sportStats"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
+      </section>
+
+      <!-- ============ VISTA: BANK CALENDAR ============ -->
+      <section id="t-cal" hidden>
+        <div class="card"><div id="calBody"></div></div>
       </section>
 
       <!-- ============ VISTA 4: AJUSTES Y HERRAMIENTAS ============ -->
@@ -817,7 +855,7 @@ const DEF={
   goalTitle:"Reto 2 € → 100 €",
   goalAmount:100,
   socials:{tiktok:"",insta:""},
-  bank0:2,bets:[],mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
+  bank0:2,bets:[],roiOn:true,roiMax:25,mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
   tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}],
   ladder:[{label:"+0.5 Tiros",odds:1.45},{label:"+1.5 Tiros",odds:2.85},{label:"+2.5 Tiros",odds:6.50}]
 };
@@ -853,6 +891,7 @@ const $=id=>document.getElementById(id);
 const rawEur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 const eur=n=>S.hideMoney?"•••• €":rawEur(n);
 const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
+const monthName=m=>{const [y,mo]=m.split("-");const t=new Date(+y,+mo-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
 const num=v=>parseFloat(v)||0;
 const rnd=n=>Math.round(n*100)/100;
 const today=()=>new Date().toISOString().slice(0,10);
@@ -999,6 +1038,31 @@ function pctFor(o){
   return base;
 }
 
+/* ---------- Multiplicador del stake según ROI histórico ---------- */
+const ROI_MIN=5;
+function roiAll(rows){
+  const sp={},cp={};
+  const add=(o,k,r)=>{const d=o[k]||(o[k]={n:0,staked:0,net:0});d.n++;if(!r.isFb&&r.b.res!=="v")d.staked+=r.stake;d.net+=r.net};
+  rows.filter(r=>r.type==="bet"&&r.net!==null).forEach(r=>{
+    add(sp,r.b.sport||r.b.note||"⚽ Fútbol",r);
+    if(r.b.comp&&CMAP[r.b.comp])add(cp,r.b.comp,r);
+  });
+  return{sp,cp};
+}
+function roiMultStat(st){
+  if(!st||st.n<ROI_MIN||st.staked<=0)return{ok:false,m:1};
+  const roi=st.net/st.staked*100,w=st.n/(st.n+10),mx=Math.max(0,num(S.roiMax))/100;
+  return{ok:true,roi,m:1+Math.max(-mx,Math.min(mx,roi/100*0.5*w))};
+}
+function multFor(sport,comp,A){
+  if(!S.roiOn)return{m:1,name:""};
+  const rc=comp?roiMultStat(A.cp[comp]):{ok:false};
+  if(rc.ok)return{m:rc.m,name:CMAP[comp].name,roi:rc.roi};
+  const rs=roiMultStat(A.sp[sport]);
+  if(rs.ok)return{m:rs.m,name:(sport||"").replace(/^[^\p{L}\p{N}]+/u,""),roi:rs.roi};
+  return{m:1,name:""};
+}
+
 function calc(){
   S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:0});
   let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,lock=0,lockFb=0,potOpen=0;
@@ -1088,6 +1152,7 @@ function render(){
   rMain(c);
   if(tab==="history")rHistory(c);
   if(tab==="stats")rStats(c);
+  if(tab==="cal")rCal(c);
   if(tab==="ladder")renderLadder();
   if(tab==="cfg")rCfg();
 }
@@ -1348,7 +1413,9 @@ function updateNext(c){
 
   if(baseO>1){
     const fO=effOdds(baseO,boost);
-    const p=pctFor(fO);
+    const sp0=$("nSport").value,cp0=SPK[sp0]?$("nComp").value:"";
+    const mm=multFor(sp0,cp0,roiAll(c.rows));
+    const p=Math.min(1,pctFor(fO)*mm.m);
     const autoStake=isFb?rnd(avail):rnd(avail*p);
     const stake=custom>0?custom:autoStake;
     const pot=rnd(stake*(fO-1));
@@ -1360,7 +1427,7 @@ function updateNext(c){
     $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" €":"Automático";
     $("nPct").textContent=custom>0
       ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}%)`
-      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del bank`;
+      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del bank`+(mm.m!==1?` · ×${mm.m.toFixed(2)} por ROI en ${mm.name}`:"");
     $("nPot").textContent="+"+eur(pot);
     $("nRet").textContent=isFb?`Neto: ${eur(ret)}`:`Cobras: ${eur(ret)}`;
     $("nAfterWin").textContent=eur(afterWin);
@@ -1380,7 +1447,11 @@ function updateNext(c){
 
 /* ---------- Estadísticas ---------- */
 function rStats(c){
-  const ok=d=>per==="all"||(per==="day"?d===today():d>=ago(30));
+  const ok=d=>per==="all"||(per==="day"?d===today():per==="month"?d>=ago(30):per.startsWith("m:")?(d||"").slice(0,7)===per.slice(2):true);
+  const months=[...new Set(c.rows.map(r=>(r.date||"").slice(0,7)).filter(Boolean))].sort().reverse();
+  $("perMonth").innerHTML=`<option value="">📅 Elegir mes…</option>`+months.map(m=>`<option value="${m}" ${per==="m:"+m?"selected":""}>${monthName(m)}</option>`).join("");
+  $("roiOn").checked=S.roiOn!==false;$("roiMax").value=S.roiMax;
+  const A=roiAll(c.rows);
   document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===per));
   const bets=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date));
   const isW=r=>r.b.res==="w"||(r.b.res==="co"&&r.net>0);
@@ -1420,7 +1491,9 @@ function rStats(c){
     $("sportStats").innerHTML='<div class="empty">Aún no hay apuestas cerradas en este periodo.</div>';
   }else{
     const mx=Math.max(0.01,...spKeys.flatMap(k=>[bySport[k].net,...Object.values(bySport[k].comps).map(x=>x.net)]).map(Math.abs));
-    const R=(chip,name,d,sub)=>{
+    const R=(chip,name,d,sub,st)=>{
+      const mu=roiMultStat(st);
+      const muTd=!S.roiOn?`<td class="r"><span class="sub2">off</span></td>`:mu.ok?`<td class="r"><b class="${mu.m>1.0005?"pos":mu.m<0.9995?"neg":"neu"}">×${mu.m.toFixed(2)}</b></td>`:`<td class="r"><span class="sub2">faltan datos</span></td>`;
       const acc=Math.round(d.w/d.n*100),roi=d.staked?(d.net/d.staked*100).toFixed(1):"0.0",p=Math.min(50,Math.abs(d.net)/mx*50);
       const bar=d.net>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r);transform-origin:right`;
       return `<tr class="${sub?"sub":""}"><td><div class="sp">${chip}${name}</div></td>`+
@@ -1428,14 +1501,14 @@ function rStats(c){
         `<td class="r"><b>${acc}%</b><div class="mini"><i style="width:${acc}%;background:var(${acc>=50?"--g":"--r"})"></i></div></td>`+
         `<td class="r">${eur(d.staked)}</td>`+
         `<td class="r ${cl(d.net)}"><b>${sg(d.net)}</b><div class="dv"><i style="${bar}"></i></div></td>`+
-        `<td class="r ${cl(d.net)}"><b>${roi}%</b></td></tr>`;
+        `<td class="r ${cl(d.net)}"><b>${roi}%</b></td>`+muTd+`</tr>`;
     };
-    $("sportStats").innerHTML=`<table class="pt"><thead><tr><th>Deporte / competición</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
+    $("sportStats").innerHTML=`<table class="pt"><thead><tr><th>Deporte / competición</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">ROI</th><th class="r">Stake ×</th></tr></thead><tbody>`+
       spKeys.map(k=>{
         const d=bySport[k],nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360;
         const cs=Object.keys(d.comps).sort((a,b)=>d.comps[b].net-d.comps[a].net);
-        return R(`<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`,nm,d,false)+
-          cs.map(ci=>R(compIco(ci,24),CMAP[ci].name,d.comps[ci],true)).join("");
+        return R(`<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`,nm,d,false,A.sp[k])+
+          cs.map(ci=>R(compIco(ci,24),CMAP[ci].name,d.comps[ci],true,A.cp[ci])).join("");
       }).join("")+`</tbody></table>`;
   }
 
@@ -1474,14 +1547,14 @@ function chart(rs,el){
   rs=rs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const gs=[];
   rs.forEach(r=>{const g=gs[gs.length-1];if(g&&g.d===r.date)g.items.push(r);else gs.push({d:r.date,items:[r]})});
-  const N=rs.length,G=gs.length,ing=5,gap=30,pl=50,pr=12,pt=16,pb=32,H=290,ph=H-pt-pb;
-  const W=Math.max(720,pl+pr+(G-1)*gap+(N-G)*ing+N*22);
+  const N=rs.length,G=gs.length,ing=5,gap=30,pl=50,pr=12,pt=16,pb=32,H=300,ph=H-pt-pb;
+  const W=Math.max(720,pl+pr+(G-1)*gap+(N-G)*ing+N*36);
   const bw=Math.min(44,(W-pl-pr-(G-1)*gap-(N-G)*ing)/N);
   const vals=rs.map(r=>r.net),tk=ticks(Math.min(0,...vals),Math.max(0,...vals),4);
   const lo=tk[0],hi=tk[tk.length-1],rng=(hi-lo)||1,Y=v=>pt+(hi-v)/rng*ph,y0=Y(0);
   const tot=N*bw+(N-G)*ing+(G-1)*gap,id=uid();
   let x=pl+(W-pl-pr-tot)/2,k=0;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ganancia o pérdida por apuesta"><defs>${grad(id+"g","--g",1,.7)}${grad(id+"r","--r",1,.7)}${grad(id+"f","--fb",1,.7)}</defs>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:max(100%,${W}px)" role="img" aria-label="Ganancia o pérdida por apuesta"><defs>${grad(id+"g","--g",1,.7)}${grad(id+"r","--r",1,.7)}${grad(id+"f","--fb",1,.7)}</defs>`;
   tk.forEach(v=>{s+=`<line class="${v===0?"zl":"gl"}" x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yt" x="${pl-8}" y="${Y(v)+3.5}" text-anchor="end">${axl(v)}</text>`});
   gs.forEach((g,gi)=>{
     const gx=x;
@@ -1495,7 +1568,8 @@ function chart(rs,el){
     s+=`<text class="yt" text-anchor="middle" x="${(gx+x)/2}" y="${H-10}">${dm(g.d)}</text>`;
     x+=gap;
   });
-  el.innerHTML=s+`</svg><div class="tip"></div>`;
+  el.innerHTML=`<div class="scx">`+s+`</svg></div><div class="tip"></div>`;
+  const sc=el.querySelector(".scx");if(sc)sc.scrollLeft=sc.scrollWidth;
 }
 
 function line(pts,el){
@@ -1608,17 +1682,64 @@ function updateCalc(){
     box("Ganancia","+"+eur(st*(fo-1)),"pos");
 }
 
+/* ---------- Bank Calendar ---------- */
+let calM=today().slice(0,7);
+function rCal(c){
+  const [y,mo]=calM.split("-").map(Number);
+  const nDays=new Date(y,mo,0).getDate(),first=(new Date(y,mo-1,1).getDay()+6)%7;
+  const by={};let tot=0,nb=0,dw=0,dl=0;
+  c.rows.filter(r=>r.type==="bet"&&(r.date||"").slice(0,7)===calM).forEach(r=>{
+    const d=by[r.date]||(by[r.date]={n:0,closed:0,net:0});
+    d.n++;nb++;
+    if(r.net!==null){d.closed++;d.net=rnd(d.net+r.net);tot=rnd(tot+r.net)}
+  });
+  Object.values(by).forEach(d=>{if(d.closed){if(d.net>0)dw++;else if(d.net<0)dl++}});
+  const ms=[...new Set(c.rows.filter(r=>r.type==="bet").map(r=>(r.date||"").slice(0,7)).concat([today().slice(0,7),calM]).filter(Boolean))].sort().reverse();
+  let cells="";
+  for(let i=0;i<first;i++)cells+=`<div class="cd emp"></div>`;
+  for(let d=1;d<=nDays;d++){
+    const ds=`${calM}-${String(d).padStart(2,"0")}`,x=by[ds];
+    let cls="cd none",body="";
+    if(x){
+      const pend=x.n-x.closed;
+      if(!x.closed){cls="cd pend";body=`<b>En juego</b>`}
+      else{cls="cd "+(x.net>0?"win":x.net<0?"lose":"zero");body=`<b>${sg(x.net)}</b>`}
+      body+=`<span>${x.n} ${x.n===1?"apuesta":"apuestas"}${pend&&x.closed?` · ${pend} en juego`:""}</span>`;
+    }
+    if(ds===today())cls+=" tod";
+    cells+=`<div class="${cls}"><i>${d}</i>${body}</div>`;
+  }
+  $("calBody").innerHTML=
+    `<div class="cal-nav"><button class="s ghost" data-cal="prev">◀</button>`+
+    `<select id="calSel" class="msel">${ms.map(m=>`<option value="${m}" ${m===calM?"selected":""}>${monthName(m)}</option>`).join("")}</select>`+
+    `<button class="s ghost" data-cal="next">▶</button></div>`+
+    `<div class="cal-sum"><div><small>Balance del mes</small><b class="${cl(tot)}">${sg(tot)}</b></div>`+
+    `<div><small>Apuestas</small><b>${nb}</b></div>`+
+    `<div><small>Días en verde / rojo</small><b><span class="pos">${dw}</span> / <span class="neg">${dl}</span></b></div></div>`+
+    `<div class="cal-wd">${["L","M","X","J","V","S","D"].map(t=>`<span>${t}</span>`).join("")}</div>`+
+    `<div class="cal-grid">${cells}</div>`;
+}
+$("calBody").onclick=e=>{
+  const b=e.target.closest("[data-cal]");if(!b)return;
+  const [y,m]=calM.split("-").map(Number),d=new Date(y,m-1+(b.dataset.cal==="prev"?-1:1),1);
+  calM=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render();
+};
+$("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render()}};
+
 /* ---------- Eventos ---------- */
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ["main","history","stats","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  ["main","history","stats","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
 document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 $("goHistBtn").onclick=()=>showTab("history");
 $("editSocialsBtn").onclick=()=>showTab("cfg");
 document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
+$("perMonth").onchange=e=>{per=e.target.value?"m:"+e.target.value:"all";render()};
+$("roiOn").onchange=e=>{S.roiOn=e.target.checked;save();render()};
+$("roiMax").onchange=e=>{S.roiMax=Math.max(0,Math.min(100,num(e.target.value)));save();render()};
 document.querySelectorAll("#histFilter button").forEach(b=>b.onclick=()=>{hFilter=b.dataset.f;render()});
 
 document.querySelectorAll(".presets button").forEach(b=>{
@@ -1690,7 +1811,8 @@ $("add").onclick=()=>{
 
   const fO=effOdds(baseO,boost);
   const avail=isFb?c.fb:c.bank;
-  const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*pctFor(fO)));
+  const mm=multFor(sport,comp,roiAll(c.rows));
+  const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
   if(stake<=0||stake>avail)return;
 
   pushUndo();
@@ -1752,9 +1874,9 @@ $("tb").onchange=e=>{
   const f=t.dataset.f;if(!f)return;
   const bt=S.bets[+t.dataset.i];
   if(f==="odds"&&!bt.res){
-    const r=calc().rows.find(x=>x.i===+t.dataset.i&&x.type==="bet");
+    const cc=calc(),r=cc.rows.find(x=>x.i===+t.dataset.i&&x.type==="bet");
     const newO=Math.max(1.01,num(t.value));
-    if(r)bt.stake=rnd((r.isFb?r.fbBefore:r.before)*pctFor(effOdds(newO,bt.boost||0)));
+    if(r)bt.stake=rnd((r.isFb?r.fbBefore:r.before)*Math.min(1,pctFor(effOdds(newO,bt.boost||0))*multFor(bt.sport||"⚽ Fútbol",bt.comp,roiAll(cc.rows)).m));
   }
   bt[f]=(f==="date"||f==="sport"||f==="comp")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
   if(f==="sport")bt.comp="";
