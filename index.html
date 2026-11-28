@@ -792,6 +792,7 @@ const COMPS={
  f:[
   ["Cinco grandes ligas",[["laliga","LaLiga","🇪🇸"],["premier","Premier League","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],["seriea","Serie A","🇮🇹"],["bundes","Bundesliga","🇩🇪"],["ligue1","Ligue 1","🇫🇷"]]],
   ["Copas y ligas locales",[["copadelrey","Copa del Rey","🇪🇸"],["fa","FA Cup","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],["efl","EFL Cup","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],["coppa","Coppa Italia","🇮🇹"],["dfb","DFB-Pokal","🇩🇪"],["cdf","Coupe de France","🇫🇷"]]],
+  ["Selecciones",[["nations","Nations League","🌍"],["mundial","Mundial","🌍"],["eurocopa","Eurocopa","🇪🇺"],["copaam","Copa América","🌎"],["copaafr","Copa Africana","🌍"],["copaasia","Copa Asiática","🌏"],["goldcup","Copa Oro","🌎"],["qmundial","Clasificación Mundial","🌍"],["qeuro","Clasificación Eurocopa","🇪🇺"],["amist","Amistosos de selecciones","🤝"],["sotra","Otra de selecciones","🌍"]]],
   ["Competiciones europeas",[["ucl","Champions League","🇪🇺"],["uel","Europa League","🇪🇺"],["uecl","Conference League","🇪🇺"]]],
   ["Otras ligas",[["ere","Eredivisie","🇳🇱"],["por","Primeira Liga","🇵🇹"],["tur","Süper Lig","🇹🇷"],["bel","Pro League","🇧🇪"],["sco","Scottish Premiership","🏴󠁧󠁢󠁳󠁣󠁴󠁿"],["mls","MLS","🇺🇸"],["mex","Liga MX","🇲🇽"],["bra","Brasileirão","🇧🇷"],["arg","Liga Argentina","🇦🇷"],["sau","Saudi Pro League","🇸🇦"],["fotra","Otra competición","🌍"]]]
  ],
@@ -999,6 +1000,7 @@ function pctFor(o){
 }
 
 function calc(){
+  S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:0});
   let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,lock=0,lockFb=0,potOpen=0;
   const rows=[];
 
@@ -1693,7 +1695,6 @@ $("add").onclick=()=>{
   S.bets.push({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake});
   $("nCustomStake").value="";
   $("nBoost").value="0";
-  $("nIsFb").checked=false;
   save();render();
 };
 
