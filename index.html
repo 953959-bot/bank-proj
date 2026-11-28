@@ -378,6 +378,30 @@ svg{width:100%;height:auto;display:block}
 .mscroll{overflow-x:auto}
 tr.clk{cursor:pointer}
 tr.clk:hover td{background:var(--pill)}
+.nav-rect.hl,.nav-rect.hl.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.nav-rect.hl.on{outline:2px solid #6ee7b7;outline-offset:1px}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:0;border-radius:14px;padding:16px 20px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(16,185,129,.28);margin-bottom:14px;font-family:inherit}
+.cta small{font-weight:500;font-size:12.5px;opacity:.9;display:block}
+.pbar{height:12px;border-radius:99px;background:var(--pill);overflow:hidden;margin:8px 0}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#34d399)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.hrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.hrow:last-child{border-bottom:0}
+.hrow .gr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hrow .mu{color:var(--mu);font-size:12px}
+.hh{margin:0 0 10px;font-size:14.5px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 2px}
+.dots span{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dots .dw{background:var(--g)}.dots .dl{background:var(--r)}.dots .dz{background:var(--fb)}
+.rsec{border:1px solid var(--bd);border-radius:12px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.rsec>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.rsec>summary::-webkit-details-marker{display:none}
+.rsec>summary::after{content:"▾";margin-left:auto;color:var(--mu);transition:transform .15s}
+.rsec:not([open])>summary::after{transform:rotate(-90deg)}
+.rbody{padding:2px 16px 16px}
+.rgrp{border:1px solid var(--bd);border-radius:10px;padding:11px 13px;margin-bottom:10px;background:var(--pill)}
+.rgrp h4{margin:0 0 6px;font-size:13.5px}
+.rgrp p{margin:6px 0 0;font-size:12px;color:var(--mu);line-height:1.45}
 </style>
 </head>
 <body>
@@ -403,7 +427,11 @@ tr.clk:hover td{background:var(--pill)}
 
       <!-- Rectángulos compactos de navegación -->
       <div class="nav-group" id="sideNav">
-        <button class="nav-rect on" data-t="main" title="Nueva apuesta">
+        <button class="nav-rect on" data-t="home" title="Inicio">
+          <span class="nav-ico">🏠</span>
+          <span class="hide-col">Inicio</span>
+        </button>
+        <button class="nav-rect hl" data-t="main" title="Nueva apuesta">
           <span class="nav-ico">🎯</span>
           <span class="hide-col">Apostar</span>
         </button>
@@ -415,6 +443,10 @@ tr.clk:hover td{background:var(--pill)}
         <button class="nav-rect" data-t="stats" title="Estadísticas">
           <span class="nav-ico">📈</span>
           <span class="hide-col">Números</span>
+        </button>
+        <button class="nav-rect" data-t="roi" title="Gestión de ROI">
+          <span class="nav-ico">⚖️</span>
+          <span class="hide-col">Gestión de ROI</span>
         </button>
         <button class="nav-rect" data-t="cal" title="Bank calendar">
           <span class="nav-ico">🗓️</span>
@@ -521,7 +553,15 @@ tr.clk:hover td{background:var(--pill)}
 
     <div class="container" id="appView" hidden>
       <!-- ============ VISTA 1: CREAR APUESTA (PROTAGONISTA) ============ -->
-      <section id="t-main">
+      <section id="t-home">
+        <div id="homeBody"></div>
+      </section>
+
+      <section id="t-roi" hidden>
+        <div id="roiBody"></div>
+      </section>
+
+      <section id="t-main" hidden>
         <!-- 3 cifras principales -->
         <div class="kpi-strip">
           <div class="kpi">
@@ -709,7 +749,7 @@ tr.clk:hover td{background:var(--pill)}
           <select id="perMonth" class="msel" title="Ver un mes concreto"></select>
         </div>
         <div class="kpis" id="stGrid"></div>
-        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><div class="roi-ctl"><label><input type="checkbox" id="roiOn"> Ajustar el stake según el ROI</label><label>Máx. ±<input type="number" id="roiMax" min="0" max="100" step="1"> %</label><span>Con 5+ apuestas en la competición (o deporte). Más ROI → stake algo mayor; menos ROI → menor. 👆 Pulsa una fila para ver sus apuestas.</span></div><div id="sportStats"></div></div>
+        <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><p style="font-size:12.5px;color:var(--mu);margin:0 0 12px">👆 Pulsa una fila para ver sus apuestas. El ajuste del stake se configura en <b>Gestión de ROI</b>.</p><div id="sportStats"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
       </section>
@@ -882,7 +922,7 @@ const DEF={
   goalTitle:"Reto 2 € → 100 €",
   goalAmount:100,
   socials:{tiktok:"",insta:""},
-  bank0:2,bets:[],roiOn:true,roiMax:25,mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
+  bank0:2,bets:[],roiOn:true,roiMax:25,streakOn:true,streakMax:25,mode:"fijo",refMin:1.2,refMax:1.3,refPct:50,theme:"",updatedAt:0,
   tiers:[{from:1.01,to:1.3,pct:65},{from:1.31,to:2,pct:30},{from:2.01,to:5,pct:10},{from:5.01,to:20,pct:3},{from:20.01,to:1000,pct:0.5}],
   ladder:[{label:"+0.5 Tiros",odds:1.45},{label:"+1.5 Tiros",odds:2.85},{label:"+2.5 Tiros",odds:6.50}]
 };
@@ -910,7 +950,7 @@ try{
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 
-let tab="main",per="all",hFilter="all";
+let tab="home",per="all",hFilter="all";
 let undoSnapshot=null,undoTimer=null;
 let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
@@ -1090,6 +1130,26 @@ function multFor(sport,comp,A){
   return{m:1,name:""};
 }
 
+function streakInfo(rows){
+  let run={type:"",n:0},bestW=0,worstL=0;
+  rows.filter(r=>r.type==="bet"&&r.net!==null&&!r.isFb&&r.b.res!=="v"&&r.net!==0).forEach(r=>{
+    const t=r.net>0?"w":"l";
+    if(run.type===t)run.n++;else run={type:t,n:1};
+    if(t==="w")bestW=Math.max(bestW,run.n);else worstL=Math.max(worstL,run.n);
+  });
+  return{type:run.type,n:run.n,bestW,worstL};
+}
+function streakMult(si){
+  if(!S.streakOn||!si.n)return{m:1};
+  const mx=Math.max(0,num(S.streakMax))/100;
+  return{m:si.type==="l"?1-Math.min(mx,0.08*si.n):1+Math.min(mx/2,0.04*si.n)};
+}
+function stakeMult(sport,comp,c){
+  const roi=multFor(sport,comp,roiAll(c.rows)),si=streakInfo(c.rows),sk=streakMult(si);
+  return{m:roi.m*sk.m,roi,sk,si};
+}
+const streakLbl=si=>!si.n?"—":si.type==="w"?`🔥 ${si.n} ${si.n===1?"verde":"verdes"}`:`🧊 ${si.n} ${si.n===1?"roja":"rojas"}`;
+
 function calc(){
   S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:0});
   let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,lock=0,lockFb=0,potOpen=0;
@@ -1178,6 +1238,8 @@ function render(){
   rBanner(c);
   rMain(c);
   if(tab==="history")rHistory(c);
+  if(tab==="home")rHome(c);
+  if(tab==="roi")rRoi(c);
   if(tab==="stats")rStats(c);
   if(tab==="cal")rCal(c);
   if(tab==="ladder")renderLadder();
@@ -1441,7 +1503,7 @@ function updateNext(c){
   if(baseO>1){
     const fO=effOdds(baseO,boost);
     const sp0=$("nSport").value,cp0=SPK[sp0]?$("nComp").value:"";
-    const mm=multFor(sp0,cp0,roiAll(c.rows));
+    const mm=stakeMult(sp0,cp0,c);
     const p=Math.min(1,pctFor(fO)*mm.m);
     const autoStake=isFb?rnd(avail):rnd(avail*p);
     const stake=custom>0?custom:autoStake;
@@ -1454,7 +1516,7 @@ function updateNext(c){
     $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" €":"Automático";
     $("nPct").textContent=custom>0
       ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}%)`
-      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del bank`+(mm.m!==1?` · ×${mm.m.toFixed(2)} por ROI en ${mm.name}`:"");
+      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del bank`+(mm.roi.m!==1?` · ROI ${mm.roi.name} ×${mm.roi.m.toFixed(2)}`:"")+(mm.sk.m!==1?` · racha (${streakLbl(mm.si).replace(/^\S+ /,"")}) ×${mm.sk.m.toFixed(2)}`:"");
     $("nPot").textContent="+"+eur(pot);
     $("nRet").textContent=isFb?`Neto: ${eur(ret)}`:`Cobras: ${eur(ret)}`;
     $("nAfterWin").textContent=eur(afterWin);
@@ -1478,7 +1540,6 @@ function rStats(c){
   const ok=d=>per==="all"||(per==="day"?d===today():per==="month"?d>=ago(30):per.startsWith("m:")?(d||"").slice(0,7)===per.slice(2):true);
   const months=[...new Set(c.rows.map(r=>(r.date||"").slice(0,7)).filter(Boolean))].sort().reverse();
   $("perMonth").innerHTML=`<option value="">📅 Elegir mes…</option>`+months.map(m=>`<option value="${m}" ${per==="m:"+m?"selected":""}>${monthName(m)}</option>`).join("");
-  $("roiOn").checked=S.roiOn!==false;$("roiMax").value=S.roiMax;
   const A=roiAll(c.rows);curOk=ok;
   document.querySelectorAll("#per button").forEach(b=>b.classList.toggle("on",b.dataset.p===per));
   const bets=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date));
@@ -1711,7 +1772,7 @@ function updateCalc(){
 }
 
 /* ---------- Ventana de detalle por deporte / competición ---------- */
-function openSp(k,ci){spM={k,ci,scope:"period"};$("spModal").hidden=false;rSp()}
+function openSp(k,ci,sc){spM={k,ci,scope:sc||"period"};$("spModal").hidden=false;rSp()}
 function closeSp(){$("spModal").hidden=true;spM=null}
 function rSp(){
   if(!spM)return;
@@ -1758,6 +1819,172 @@ $("spScope").onclick=e=>{const b=e.target.closest("[data-sc]");if(b&&spM){spM.sc
 $("spClose").onclick=closeSp;
 $("spModal").onclick=e=>{if(e.target===$("spModal"))closeSp()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&spM)closeSp()});
+
+/* ---------- Inicio ---------- */
+const spChip=k=>{const nm=k.replace(/^[^\p{L}\p{N}]+/u,""),hue=((SPORTS.indexOf(k)+1)*47+150)%360;return `<span class="chip" style="background:hsl(${hue} 52% 42%)">${nm.charAt(0)}</span>`};
+const roiOf=d=>d.staked>0?d.net/d.staked*100:0;
+function etaText(c){
+  const goal=num(S.goalAmount),cur=rnd(c.global+c.lock+c.lockFb);
+  if(goal<=0)return"";
+  if(cur>=goal)return"🏆 ¡Meta conseguida!";
+  const closed=c.rows.filter(r=>r.type==="bet"&&r.net!==null);
+  if(closed.length<5)return"Necesito al menos 5 apuestas cerradas para estimar cuándo llegarás.";
+  const days=Math.max(7,Math.round((new Date(today())-new Date(closed[0].date))/864e5));
+  const invested=S.bank0+c.dep,value=cur+c.wd;
+  if(invested<=0||value<=invested)return"A este ritmo todavía no avanzas hacia la meta.";
+  const g=Math.log(value/invested)/days,need=Math.ceil(Math.log(goal/cur)/g);
+  if(!isFinite(need)||need>3650)return"A este ritmo tardarías más de 10 años.";
+  const dt=new Date(Date.now()+need*864e5).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+  return`Con tu ritmo medio (${((Math.exp(g)-1)*100).toFixed(1)}% al día) llegarías en unos <b>${need} días</b> (${dt}).`;
+}
+function rHome(c){
+  const goal=num(S.goalAmount),cur=rnd(c.global+c.lock+c.lockFb);
+  const prof=rnd(c.bank+c.lock+c.wd-S.bank0-c.dep),base=S.bank0+c.dep,g=base>0?prof/base*100:0;
+  const closed=c.rows.filter(r=>r.type==="bet"&&r.net!==null);
+  const stk=closed.filter(r=>!r.isFb&&r.b.res!=="v").reduce((a,r)=>a+r.stake,0);
+  const roi=stk?closed.reduce((a,r)=>a+r.net,0)/stk*100:0;
+  const si=streakInfo(c.rows),sk=streakMult(si);
+  const open=c.rows.filter(r=>r.type==="bet"&&r.net===null);
+  const A=roiAll(c.rows);
+  const cm=today().slice(0,7);let mt=0,mn=0,dm0={};
+  c.rows.filter(r=>r.type==="bet"&&(r.date||"").slice(0,7)===cm).forEach(r=>{mn++;if(r.net!==null){mt=rnd(mt+r.net);dm0[r.date]=rnd((dm0[r.date]||0)+r.net)}});
+  const dw=Object.values(dm0).filter(v=>v>0).length,dl=Object.values(dm0).filter(v=>v<0).length;
+  const kp=(t,v,x,sub)=>`<div class="kpi"><small>${t}</small><b class="${x||""}">${v}</b>${sub?`<span class="sub2">${sub}</span>`:""}</div>`;
+  const pct=goal>0?Math.max(0,Math.min(100,cur/goal*100)):0;
+  const comps=Object.keys(A.cp).map(ci=>({ci,st:A.cp[ci],mu:roiMultStat(A.cp[ci])})).filter(x=>x.mu.ok).sort((a,b)=>b.mu.roi-a.mu.roi);
+  const cRow=(x,tag)=>`<div class="hrow"><div class="gr">${compIco(x.ci,22)}${CMAP[x.ci].name}</div><span class="mu">${x.st.n} ap.</span><b class="${cl(x.mu.roi)}">${x.mu.roi.toFixed(1)}%</b><span class="mu">${tag}</span></div>`;
+  const last=c.rows.filter(r=>r.type==="bet").slice(-6).reverse();
+  const bRow=r=>{const k=r.b.sport||r.b.note||"⚽ Fútbol",lab=r.net===null?"En juego":LBL(r);
+    return `<div class="hrow"><span class="mu">${dm(r.date)}</span><div class="gr">${r.b.comp&&CMAP[r.b.comp]?compIco(r.b.comp,22)+CMAP[r.b.comp].name:spChip(k)+k.replace(/^[^\p{L}\p{N}]+/u,"")}</div><span class="mu">@${r.fOdds.toFixed(2)}</span><span class="mu">${lab}</span><b class="${r.net===null?"":cl(r.net)}">${r.net===null?eur(r.stake):sg(r.net)}</b></div>`};
+  $("homeBody").innerHTML=
+    `<button class="cta" data-go="main"><span>🎯 Apostar ahora<small>Stake sugerido según tu bank, ROI y racha</small></span><span>→</span></button>`+
+    `<div class="kpis" style="margin-top:0">`+
+      kp("💰 Bank total",eur(cur),"",`Líquido ${eur(c.bank)} · Freebets ${eur(c.fb)}`)+
+      kp("📊 Beneficio neto",sg(prof),cl(prof),(g>0?"+":"")+g.toFixed(1)+"% crecimiento")+
+      kp("⚖️ ROI global",roi.toFixed(1)+"%",cl(roi),closed.length+" apuestas cerradas")+
+      kp("🔥 Racha actual",streakLbl(si),si.type==="w"?"pos":si.type==="l"?"neg":"",S.streakOn?(sk.m!==1?`Stake ×${sk.m.toFixed(2)}`:"Sin ajuste"):"Ajuste desactivado")+
+      kp("⏳ En juego",open.length+(open.length===1?" apuesta":" apuestas"),"",c.lock+c.lockFb>0?eur(c.lock+c.lockFb):"Nada pendiente")+
+    `</div>`+
+    (goal>0?`<div class="card"><h3 class="hh">🏁 ${S.goalTitle||"Reto en curso"}</h3><div style="display:flex;justify-content:space-between;font-size:13px"><b>${eur(cur)}</b><span class="mu">${pct.toFixed(1)}% · meta ${eur(goal)}</span></div><div class="pbar"><i style="width:${pct}%"></i></div><div style="font-size:12.5px;color:var(--mu)">${etaText(c)}</div></div>`:"")+
+    `<div class="hgrid">`+
+      `<div class="card"><h3 class="hh">🗓️ Este mes · ${monthName(cm)}</h3><div class="kpis" style="margin:0"><div class="kpi"><small>Balance</small><b class="${cl(mt)}">${sg(mt)}</b></div><div class="kpi"><small>Apuestas</small><b>${mn}</b></div><div class="kpi"><small>Días verde / rojo</small><b><span class="pos">${dw}</span> / <span class="neg">${dl}</span></b></div></div><button class="s ghost" data-go="cal" style="margin-top:10px">Ver Bank calendar →</button></div>`+
+      `<div class="card"><h3 class="hh">🏆 Mejores y peores competiciones</h3>`+
+        (comps.length?cRow(comps[0],"mejor")+(comps.length>1?cRow(comps[comps.length-1],"peor"):"")+`<button class="s ghost" data-go="roi" style="margin-top:10px">Gestión de ROI →</button>`:`<div class="empty" style="padding:10px">Aparecerán con 5+ apuestas cerradas en una competición.</div>`)+
+      `</div>`+
+    `</div>`+
+    (open.length?`<div class="card"><h3 class="hh">⏳ Apuestas en juego</h3>${open.map(bRow).join("")}</div>`:"")+
+    `<div class="card"><h3 class="hh">🕒 Últimas apuestas</h3>${last.length?last.map(bRow).join("")+`<button class="s ghost" data-go="history" style="margin-top:10px">Ver historial →</button>`:`<div class="empty" style="padding:10px">Aún no has apuntado ninguna apuesta.</div>`}</div>`;
+}
+$("homeBody").onclick=e=>{const b=e.target.closest("[data-go]");if(b)showTab(b.dataset.go)};
+
+/* ---------- Gestión de ROI ---------- */
+let roiOpen={};
+function roiChart(rows,el){
+  const pts=[];let cs=0,cn=0;
+  rows.filter(r=>r.type==="bet"&&r.net!==null).forEach(r=>{
+    if(!r.isFb&&r.b.res!=="v")cn+=r.stake;cs+=r.net;
+    pts.push({roi:cn>0?cs/cn*100:0,date:r.date});
+  });
+  if(pts.length<2){el.innerHTML='<div class="empty">Necesito al menos 2 apuestas cerradas.</div>';return}
+  const W=720,H=270,pl=50,pr=14,pt=14,pb=28,ph=H-pt-pb,pw=W-pl-pr;
+  let lo=Math.min(0,...pts.map(p=>p.roi)),hi=Math.max(0,...pts.map(p=>p.roi));
+  const tk=ticks(lo,hi,4);lo=tk[0];hi=tk[tk.length-1];
+  const X=i=>pl+i/(pts.length-1)*pw,Y=v=>pt+(hi-v)/((hi-lo)||1)*ph;
+  const col=pts[pts.length-1].roi>=0?"var(--g)":"var(--r)";
+  const path=pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p.roi).toFixed(1)).join("");
+  const area=path+`L${X(pts.length-1).toFixed(1)} ${Y(0).toFixed(1)}L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z`;
+  let g=tk.map(v=>`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="yt" x="${pl-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end">${+v.toFixed(1)}%</text>`).join("");
+  g+=`<line class="zl" x1="${pl}" x2="${W-pr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
+  const xi=[0,Math.floor((pts.length-1)/2),pts.length-1];
+  g+=[...new Set(xi)].map(i=>`<text class="yt" x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}">${dm(pts[i].date)}</text>`).join("");
+  const dots=pts.length<=150?pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.roi).toFixed(1)}" r="4" fill="transparent"><title>${dm(p.date)} · ROI ${p.roi.toFixed(1)}%</title></circle>`).join(""):"";
+  el.innerHTML=`<div class="scx"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del ROI acumulado">${g}<path d="${area}" fill="${col}" opacity=".12"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${dots}<circle cx="${X(pts.length-1).toFixed(1)}" cy="${Y(pts[pts.length-1].roi).toFixed(1)}" r="4.5" fill="${col}"/></svg></div>`;
+}
+function rRoi(c){
+  const A=roiAll(c.rows),si=streakInfo(c.rows),sk=streakMult(si);
+  const closed=c.rows.filter(r=>r.type==="bet"&&r.net!==null);
+  const real=r=>!r.isFb&&r.b.res!=="v";
+  const agg=rs=>{const d={n:0,w:0,staked:0,net:0};rs.forEach(r=>{d.n++;if(r.net>0)d.w++;if(real(r))d.staked+=r.stake;d.net+=r.net});return d};
+  const all=agg(closed),l10=agg(closed.slice(-10)),cm=today().slice(0,7),mo=agg(closed.filter(r=>(r.date||"").slice(0,7)===cm));
+  const kp=(t,v,x,sub)=>`<div class="kpi"><small>${t}</small><b class="${x||""}">${v}</b>${sub?`<span class="sub2">${sub}</span>`:""}</div>`;
+  const pc=d=>roiOf(d).toFixed(1)+"%";
+  const sec=(id,title,body)=>`<details class="rsec" data-id="${id}" ${roiOpen[id]===false?"":"open"}><summary>${title}</summary><div class="rbody">${body}</div></details>`;
+
+  /* Resumen */
+  const comps=Object.keys(A.cp).map(ci=>({ci,mu:roiMultStat(A.cp[ci])})).filter(x=>x.mu.ok).sort((a,b)=>b.mu.roi-a.mu.roi);
+  const s1=`<div class="kpis" style="margin-top:8px">`+
+    kp("ROI global",pc(all),cl(all.net),all.n+" apuestas")+
+    kp("ROI últimas 10",pc(l10),cl(l10.net),"tendencia reciente")+
+    kp("ROI este mes",pc(mo),cl(mo.net),mo.n+" apuestas")+
+    kp("Total jugado",eur(all.staked))+
+    kp("Beneficio",sg(all.net),cl(all.net))+
+    kp("Mejor competición",comps.length?CMAP[comps[0].ci].name:"—","pos",comps.length?comps[0].mu.roi.toFixed(1)+"%":"")+
+    kp("Peor competición",comps.length>1?CMAP[comps[comps.length-1].ci].name:"—","neg",comps.length>1?comps[comps.length-1].mu.roi.toFixed(1)+"%":"")+
+  `</div>`;
+
+  /* Multiplicadores */
+  const s2=`<div class="rgrp"><h4>⚖️ Ajuste por ROI</h4><div class="roi-ctl" style="margin:0"><label><input type="checkbox" id="roiOn" ${S.roiOn!==false?"checked":""}> Activado</label><label>Máx. ±<input type="number" id="roiMax" min="0" max="100" step="1" value="${num(S.roiMax)}"> %</label></div><p>Si una competición (o su deporte) tiene 5+ apuestas, el stake se multiplica según su ROI histórico: más ROI → algo más de stake; menos ROI → menos. Con pocas apuestas el efecto se reduce.</p></div>`+
+    `<div class="rgrp"><h4>🔥 Freno / acelerador por racha</h4><div class="roi-ctl" style="margin:0"><label><input type="checkbox" id="streakOn" ${S.streakOn!==false?"checked":""}> Activado</label><label>Freno máx. −<input type="number" id="streakMax" min="0" max="90" step="1" value="${num(S.streakMax)}"> %</label></div><p>Cada roja seguida baja el stake un 8 % (hasta el máximo) y cada verde seguida lo sube un 4 % (hasta la mitad del máximo). Se reinicia al cambiar de color. Las freebets y las nulas no cuentan.</p>`+
+    `<p style="color:var(--tx)">Ahora: <b>${streakLbl(si)}</b> ${S.streakOn?`→ stake <b class="${sk.m>1?"pos":sk.m<1?"neg":"neu"}">×${sk.m.toFixed(2)}</b>`:"(desactivado)"}</p></div>`;
+
+  /* ROI por deporte y competición */
+  const bySp={};
+  closed.forEach(r=>{
+    const k=r.b.sport||r.b.note||"⚽ Fútbol",o=bySp[k]||(bySp[k]={n:0,w:0,staked:0,net:0,comps:{}});
+    const add=d=>{d.n++;if(r.net>0)d.w++;if(real(r))d.staked+=r.stake;d.net+=r.net};
+    add(o);const ci=r.b.comp;if(ci&&CMAP[ci])add(o.comps[ci]||(o.comps[ci]={n:0,w:0,staked:0,net:0}));
+  });
+  const muTd=st=>{const mu=roiMultStat(st);return !S.roiOn?`<td class="r"><span class="sub2">off</span></td>`:mu.ok?`<td class="r"><b class="${mu.m>1.0005?"pos":mu.m<0.9995?"neg":"neu"}">×${mu.m.toFixed(2)}</b></td>`:`<td class="r"><span class="sub2">faltan datos</span></td>`};
+  const tr=(chip,name,d,st,k,ci,sub)=>`<tr class="${sub?"sub":""} clk" data-sp="${k.replace(/"/g,"&quot;")}" data-cp="${ci||""}"><td><div class="sp">${chip}${name}</div></td><td class="r">${d.n}</td><td class="r ${cl(d.net)}"><b>${pc(d)}</b></td><td class="r ${cl(d.net)}">${sg(d.net)}</td>${muTd(st)}</tr>`;
+  const sk2=Object.keys(bySp).sort((a,b)=>roiOf(bySp[b])-roiOf(bySp[a]));
+  const s3=sk2.length?`<div class="tw"><table class="pt"><thead><tr><th>Deporte / competición</th><th class="r">Apuestas</th><th class="r">ROI</th><th class="r">Balance</th><th class="r">Stake ×</th></tr></thead><tbody>`+
+    sk2.map(k=>{const d=bySp[k],cs=Object.keys(d.comps).sort((a,b)=>roiOf(d.comps[b])-roiOf(d.comps[a]));
+      return tr(spChip(k),k.replace(/^[^\p{L}\p{N}]+/u,""),d,A.sp[k],k,"",false)+cs.map(ci=>tr(compIco(ci,24),CMAP[ci].name,d.comps[ci],A.cp[ci],k,ci,true)).join("")}).join("")+
+    `</tbody></table></div><p style="font-size:12px;color:var(--mu);margin:8px 0 0">Datos de todo el historial. Pulsa una fila para ver sus apuestas.</p>`:`<div class="empty">Aún no hay apuestas cerradas.</div>`;
+
+  /* ROI por tramo de cuota */
+  const bands=[[1,1.3,"1.01 – 1.29"],[1.3,1.5,"1.30 – 1.49"],[1.5,1.8,"1.50 – 1.79"],[1.8,2.2,"1.80 – 2.19"],[2.2,3,"2.20 – 2.99"],[3,1e9,"3.00 o más"]];
+  const bd=bands.map(([a,b,t])=>{const rs=closed.filter(r=>real(r)&&r.fOdds>=a&&r.fOdds<b);return{t,d:agg(rs),l:rs.filter(r=>r.net<0).length}});
+  const best=bd.filter(x=>x.d.n>=3&&x.d.staked>0).sort((x,y)=>roiOf(y.d)-roiOf(x.d))[0];
+  const mxr=Math.max(1,...bd.map(x=>Math.abs(roiOf(x.d))));
+  const s4=`<div class="tw"><table class="pt" style="min-width:520px"><thead><tr><th>Cuota</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">ROI</th></tr></thead><tbody>`+
+    bd.map(x=>{const d=x.d,r=roiOf(d),p=Math.min(50,Math.abs(r)/mxr*50);const bar=r>=0?`left:50%;width:${p}%;background:var(--g)`:`right:50%;width:${p}%;background:var(--r)`;
+      return d.n?`<tr><td><b>${x.t}</b>${best&&best.t===x.t?` <span class="sub2" style="display:inline">⭐ mejor tramo</span>`:""}</td><td class="r">${d.n}</td><td class="r">${Math.round(d.w/d.n*100)}%</td><td class="r">${eur(d.staked)}</td><td class="r ${cl(d.net)}">${sg(d.net)}</td><td class="r ${cl(d.net)}"><b>${r.toFixed(1)}%</b><div class="dv"><i style="${bar}"></i></div></td></tr>`
+        :`<tr><td><b>${x.t}</b></td><td class="r" colspan="5"><span class="sub2">sin apuestas</span></td></tr>`}).join("")+
+    `</tbody></table></div><p style="font-size:12px;color:var(--mu);margin:8px 0 0">No cuentan freebets ni nulas. Con menos de 3 apuestas en un tramo los datos engañan.</p>`;
+
+  /* Evolución */
+  const s5=`<div id="roiChart"></div>`;
+
+  /* Rachas */
+  const dots=closed.slice(-20).map(r=>`<span class="${r.net>0?"dw":r.net<0?"dl":"dz"}" title="${dm(r.date)} · ${r.net===null?"":sg(r.net)}"></span>`).join("");
+  const s6=`<div class="kpis" style="margin-top:8px">`+
+    kp("Racha actual",streakLbl(si),si.type==="w"?"pos":si.type==="l"?"neg":"")+
+    kp("Mejor racha verde",si.bestW?`🔥 ${si.bestW}`:"—","pos")+
+    kp("Peor racha roja",si.worstL?`🧊 ${si.worstL}`:"—","neg")+
+    kp("Multiplicador ahora",S.streakOn?"×"+sk.m.toFixed(2):"off",sk.m>1?"pos":sk.m<1?"neg":"")+
+    `</div><div style="font-size:12px;color:var(--mu)">Últimas ${Math.min(20,closed.length)} apuestas (la más reciente a la derecha):</div><div class="dots">${dots||"—"}</div>`;
+
+  $("roiBody").innerHTML=
+    sec("res","📊 Resumen del ROI",s1)+
+    sec("mult","⚖️ Multiplicadores del stake",s2)+
+    sec("sp","🏆 ROI por deporte y competición",s3)+
+    sec("odds","🎯 ROI por tramo de cuota",s4)+
+    sec("evo","📈 Evolución del ROI",s5)+
+    sec("rach","🔥 Rachas",s6);
+  roiChart(c.rows,$("roiChart"));
+}
+$("roiBody").onchange=e=>{
+  const t=e.target,cp=(v,mx)=>Math.max(0,Math.min(mx,num(v)));
+  if(t.id==="roiOn")S.roiOn=t.checked;
+  else if(t.id==="roiMax")S.roiMax=cp(t.value,100);
+  else if(t.id==="streakOn")S.streakOn=t.checked;
+  else if(t.id==="streakMax")S.streakMax=cp(t.value,90);
+  else return;
+  save();render();
+};
+$("roiBody").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.id)roiOpen[d.dataset.id]=d.open},true);
+$("roiBody").onclick=e=>{const tr=e.target.closest("tr[data-sp]");if(tr)openSp(tr.dataset.sp,tr.dataset.cp,"all")};
 
 /* ---------- Bank Calendar ---------- */
 let calM=today().slice(0,7);
@@ -1807,7 +2034,7 @@ $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render(
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ["main","history","stats","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  ["home","main","history","stats","roi","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
 document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
@@ -1815,8 +2042,7 @@ $("goHistBtn").onclick=()=>showTab("history");
 $("editSocialsBtn").onclick=()=>showTab("cfg");
 document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
 $("perMonth").onchange=e=>{per=e.target.value?"m:"+e.target.value:"all";render()};
-$("roiOn").onchange=e=>{S.roiOn=e.target.checked;save();render()};
-$("roiMax").onchange=e=>{S.roiMax=Math.max(0,Math.min(100,num(e.target.value)));save();render()};
+
 document.querySelectorAll("#histFilter button").forEach(b=>b.onclick=()=>{hFilter=b.dataset.f;render()});
 
 document.querySelectorAll(".presets button").forEach(b=>{
@@ -1873,8 +2099,8 @@ function fillComps(){
   $("nComp").innerHTML=compOpts(k,keep?prev:COMPS[k][0][1][0][0]);
   $("nCompIco").innerHTML=compIco($("nComp").value,36);
 }
-$("nSport").addEventListener("change",fillComps);
-$("nComp").addEventListener("change",()=>{$("nCompIco").innerHTML=compIco($("nComp").value,36)});
+$("nSport").addEventListener("change",()=>{fillComps();updateNext()});
+$("nComp").addEventListener("change",()=>{$("nCompIco").innerHTML=compIco($("nComp").value,36);updateNext()});
 fillComps();
 
 $("add").onclick=()=>{
@@ -1888,7 +2114,7 @@ $("add").onclick=()=>{
 
   const fO=effOdds(baseO,boost);
   const avail=isFb?c.fb:c.bank;
-  const mm=multFor(sport,comp,roiAll(c.rows));
+  const mm=stakeMult(sport,comp,c);
   const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
   if(stake<=0||stake>avail)return;
 
