@@ -665,8 +665,10 @@ tr.clk:hover td{background:var(--pill)}
             <div class="movs" style="justify-content:space-between">
               <div class="movs">
                 <input id="dAmt" type="number" min="0.01" step="0.01" placeholder="Importe €" style="width:130px">
+                <input id="dDate" type="date" title="Fecha del movimiento (vacío = hoy)" style="width:140px">
                 <button id="dep" class="w s">💰 Ingresar</button>
                 <button id="wdBtn" class="l s">🏧 Retirar</button>
+                <button id="giftBtn" class="s ghost" title="Freebet que te han regalado: suma a tus freebets, no al bank">🎁 Freebet regalada</button>
               </div>
               <span style="font-size:12px;color:var(--mu)" id="sDepWd">Ingresado: 0 € · Retirado: 0 €</span>
             </div>
@@ -1151,11 +1153,17 @@ function stakeMult(sport,comp,c){
 const streakLbl=si=>!si.n?"—":si.type==="w"?`🔥 ${si.n} ${si.n===1?"verde":"verdes"}`:`🧊 ${si.n} ${si.n===1?"roja":"rojas"}`;
 
 function calc(){
-  S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:0});
-  let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,lock=0,lockFb=0,potOpen=0;
+  const ordK=b=>(b.t==="d"||b.t==="g")?0:b.t==="w"?2:1;
+  S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:ordK(a)-ordK(b)});
+  let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,wdReq=0,nClamp=0,gift=0,lock=0,lockFb=0,potOpen=0;
   const rows=[];
 
   S.bets.forEach((b,i)=>{
+    if(b.t==="g"){
+      rows.push({i,b,type:"gift",date:b.date,before:bank,after:bank,fbAfter:rnd(fb+b.amount),net:null});
+      fb=rnd(fb+b.amount);gift=rnd(gift+b.amount);
+      return;
+    }
     if(b.t==="d"){
       rows.push({i,b,type:"dep",date:b.date,before:bank,after:bank+b.amount,fbAfter:fb,net:null});
       bank=rnd(bank+b.amount);dep=rnd(dep+b.amount);
@@ -1164,7 +1172,7 @@ function calc(){
     if(b.t==="w"){
       const out=Math.min(bank,b.amount);
       rows.push({i,b,type:"wd",date:b.date,before:bank,out,after:bank-out,fbAfter:fb,net:null});
-      bank=rnd(bank-out);wd=rnd(wd+out);
+      bank=rnd(bank-out);wd=rnd(wd+out);wdReq=rnd(wdReq+b.amount);
       return;
     }
 
@@ -1173,7 +1181,7 @@ function calc(){
     const fOdds=effOdds(b.odds,b.boost||0);
     const avail=isFb?fb:bank;
     let stake=b.stake!=null?b.stake:rnd(avail*pctFor(fOdds));
-    if(rnd(stake)>rnd(avail))stake=isFb?rnd(Math.max(0,avail)):rnd(Math.max(0,avail)*pctFor(fOdds));
+    if(rnd(stake)>rnd(avail)){nClamp++;stake=isFb?rnd(Math.max(0,avail)):rnd(Math.max(0,avail)*pctFor(fOdds))}
     const pot=rnd(stake*(fOdds-1));
     let net=null;
 
@@ -1217,7 +1225,7 @@ function calc(){
     rows.push({i,b,type:"bet",date:b.date,before,fbBefore,stake,fOdds,pot,net,after:bank,fbAfter:fb,isFb});
   });
 
-  return {rows,bank,fb,global:rnd(bank+fb),w,l,dep,wd,lock,lockFb,potOpen};
+  return {rows,bank,fb,global:rnd(bank+fb),w,l,dep,wd,wdReq,nClamp,gift,lock,lockFb,potOpen};
 }
 
 const box=(t,v,cl)=>`<div class="stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
@@ -1442,7 +1450,7 @@ function rMain(c){
   $("sBank").textContent=eur(c.bank);
   $("sLockHint").textContent=(c.lock+c.lockFb)>0?`En juego: ${eur(c.lock+c.lockFb)}`:"Todo disponible";
   $("sFbHint").textContent=`Freebets: ${eur(c.fb)}`;
-  $("sDepWd").textContent=`Ingresado: ${eur(c.dep)} · Retirado: ${eur(c.wd)}`;
+  $("sDepWd").textContent=`Ingresado: ${eur(c.dep)} · Retirado: ${eur(c.wdReq)}`+(c.gift>0?` · 🎁 Regalado: ${eur(c.gift)}`:"")+((c.nClamp>0||c.wdReq-c.wd>0.005)?` · ⚠️ ${c.nClamp>0?c.nClamp+" apuestas ":""}${c.nClamp>0&&c.wdReq-c.wd>0.005?"y ":""}${c.wdReq-c.wd>0.005?"una retirada ":""}no cuadran con el bank de ese día (¿faltan ingresos o freebets regaladas?)`:"");
   $("sProf").textContent=sg(prof);$("sProf").className=cl(prof);
   $("sPct").textContent=(g>0?"+":"")+g.toFixed(1)+"% crecimiento";$("sPct").className=cl(g);
   $("nFbAvail").textContent=eur(c.fb);
@@ -1480,6 +1488,10 @@ function rHistory(c){
     const i=r.i;
     if(r.type==="dep"){
       html+=`<tr><td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>💰 Ingreso</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}" style="width:80px"></td><td></td><td></td><td>Ingreso</td><td><b class="pos">+${eur(r.b.amount)}</b></td><td>${eur(r.after)}</td><td><button class="s ghost" data-a="d" data-i="${i}">🗑</button></td></tr>`;
+      return;
+    }
+    if(r.type==="gift"){
+      html+=`<tr><td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td><td>🎁 Freebet regalada</td><td>${eur(r.before)}</td><td><input type="number" min="0.01" step="0.01" data-f="amount" data-i="${i}" value="${r.b.amount}" style="width:80px"></td><td></td><td></td><td>Regalo</td><td><b class="pos">+${eur(r.b.amount)} 🎁</b></td><td>${eur(r.after)}</td><td><button class="s ghost" data-a="d" data-i="${i}">🗑</button></td></tr>`;
       return;
     }
     if(r.type==="wd"){
@@ -1550,7 +1562,7 @@ function rStats(c){
   const staked=bets.filter(r=>!r.isFb&&r.b.res!=="v").reduce((a,r)=>a+r.stake,0);
   const nets=bets.map(r=>r.net);
   const dep=c.rows.filter(r=>r.type==="dep"&&ok(r.date)).reduce((a,r)=>a+r.b.amount,0);
-  const wd=c.rows.filter(r=>r.type==="wd"&&ok(r.date)).reduce((a,r)=>a+r.out,0);
+  const wd=c.rows.filter(r=>r.type==="wd"&&ok(r.date)).reduce((a,r)=>a+r.b.amount,0);
 
   const kp=(t,v,k,h)=>`<div class="kpi${h?" hero":""}"><small>${t}</small><b class="${k||""}">${v}</b></div>`;
   $("stGrid").innerHTML=
@@ -1606,7 +1618,7 @@ function rStats(c){
 }
 
 /* ---------- Gráficas ---------- */
-const LBL=r=>r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":r.b.res==="w"?"Ganada":r.b.res==="co"?"Cash out":r.b.res==="v"?"Nula":(r.isFb||r.b.refundFb)?"Bono perdido":"Perdida";
+const LBL=r=>r.type==="gift"?"Freebet recibida":r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":r.b.res==="w"?"Ganada":r.b.res==="co"?"Cash out":r.b.res==="v"?"Nula":(r.isFb||r.b.refundFb)?"Bono perdido":"Perdida";
 const axl=v=>S.hideMoney?"":(Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(+v.toFixed(2)))+"€";
 function ticks(lo,hi,n){
   const r=(hi-lo)||1,s0=r/n,m=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;
@@ -2129,8 +2141,8 @@ $("dep").onclick=()=>{
   const v=rnd(num($("dAmt").value));
   if(v<=0)return;
   pushUndo();
-  S.bets.push({t:"d",date:today(),amount:v});
-  $("dAmt").value="";save();render();
+  S.bets.push({t:"d",date:$("dDate").value||today(),amount:v});
+  $("dAmt").value="";$("dDate").value="";save();render();
 };
 
 $("wdBtn").onclick=()=>{
@@ -2139,8 +2151,16 @@ $("wdBtn").onclick=()=>{
   if(v<=0)return;
   if(v>c.bank){alert("No puedes sacar más dinero del disponible ("+rawEur(c.bank)+").");return}
   pushUndo();
-  S.bets.push({t:"w",date:today(),amount:v});
-  $("dAmt").value="";save();render();
+  S.bets.push({t:"w",date:$("dDate").value||today(),amount:v});
+  $("dAmt").value="";$("dDate").value="";save();render();
+};
+
+$("giftBtn").onclick=()=>{
+  const v=rnd(num($("dAmt").value));
+  if(v<=0)return;
+  pushUndo();
+  S.bets.push({t:"g",date:$("dDate").value||today(),amount:v});
+  $("dAmt").value="";$("dDate").value="";save();render();
 };
 
 $("reset").onclick=()=>{
