@@ -416,6 +416,12 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 #offPill{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #334155;padding:7px 14px;border-radius:99px;font-size:12.5px;z-index:300;display:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .inst p{margin:0 0 10px;font-size:13.5px;line-height:1.5}
 .inst .warn{font-size:12.5px;color:var(--mu);background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:12px}
+.evbox{background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:13px;line-height:1.6}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 12px}
+.tl-grid label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mu)}
+.tl-grid input,.tl-grid select{width:100%}
+.tl-note{font-size:12px;color:var(--mu);line-height:1.5;margin:10px 0 0}
+tr.hl td{background:var(--gb)}
 </style>
 </head>
 <body>
@@ -461,6 +467,10 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
         <button class="nav-rect" data-t="roi" title="Gestión de ROI">
           <span class="nav-ico">⚖️</span>
           <span class="hide-col">Gestión de ROI</span>
+        </button>
+        <button class="nav-rect" data-t="tools" title="Herramientas">
+          <span class="nav-ico">🧮</span>
+          <span class="hide-col">Herramientas</span>
         </button>
         <button class="nav-rect" data-t="cal" title="Bank calendar">
           <span class="nav-ico">🗓️</span>
@@ -571,6 +581,45 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
         <div id="homeBody"></div>
       </section>
 
+      <section id="t-tools" hidden>
+        <div class="card">
+          <h3 class="hh">🎁 Calculadora de freebet</h3>
+          <div class="tl-note" style="margin:0">Freebet que no devuelve el importe: si pierdes no pierdes nada y si ganas cobras solo la ganancia.</div>
+          <div class="tl-grid">
+            <label>Importe de la freebet (€)<input id="fbAmt" type="number" min="0.01" step="0.01" value="5"></label>
+            <label>Cuota<input id="fbOdds" type="number" min="1.01" step="0.01" value="5"></label>
+            <label>Margen de la casa (%)<input id="fbMargin" type="number" min="0" max="30" step="0.5" value="5"></label>
+            <label>Prob. mínima de ganar (%)<input id="fbMinP" type="number" min="1" max="95" step="1" value="25"></label>
+          </div>
+          <div id="fbOut"></div>
+        </div>
+        <div class="card">
+          <h3 class="hh">🛟 Apuesta asegurada</h3>
+          <div class="tl-note" style="margin:0">Si pierdes, te devuelven el importe en freebet. Calcula cuánto vale ese seguro.</div>
+          <div class="tl-grid">
+            <label>Importe apostado (€)<input id="asStake" type="number" min="0.01" step="0.01" value="5"></label>
+            <label>Cuota<input id="asOdds" type="number" min="1.01" step="0.01" value="2"></label>
+            <label>Devolución (% del importe)<input id="asRefund" type="number" min="0" max="100" step="1" value="100"></label>
+            <label>Devolución máxima (€, vacío = sin tope)<input id="asCap" type="number" min="0" step="0.01" placeholder="Sin tope"></label>
+            <label>Cuota con la que usarás la freebet<input id="asFbOdds" type="number" min="1.01" step="0.01" value="5"></label>
+            <label>Margen de la casa (%)<input id="asMargin" type="number" min="0" max="30" step="0.5" value="5"></label>
+          </div>
+          <div id="asOut"></div>
+        </div>
+        <div class="card">
+          <h3 class="hh">📐 Valor esperado y Kelly</h3>
+          <div class="tl-note" style="margin:0">Pon la probabilidad que tú le das a la apuesta y la compara con la de la casa.</div>
+          <div class="tl-grid">
+            <label>Cuota<input id="evOdds" type="number" min="1.01" step="0.01" value="2"></label>
+            <label>Mi probabilidad (%)<input id="evProb" type="number" min="1" max="99" step="0.1" value="55"></label>
+            <label>Bank (€)<input id="evBank" type="number" min="0" step="0.01" value="10"></label>
+            <label>Importe (€, vacío = Kelly)<input id="evStake" type="number" min="0" step="0.01" placeholder="Opcional"></label>
+            <label>Fracción de Kelly<select id="evFrac"><option value="1">Kelly completo</option><option value="0.5">½ Kelly</option><option value="0.25" selected>¼ Kelly (recomendado)</option></select></label>
+          </div>
+          <div id="evOut"></div>
+        </div>
+      </section>
+
       <section id="t-roi" hidden>
         <div id="roiBody"></div>
       </section>
@@ -643,6 +692,8 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
             </div>
           </div>
 
+          <div class="evbox" id="evBox" hidden></div>
+
           <!-- Opciones extra plegables -->
           <details class="acc" style="margin-top:16px;margin-bottom:0">
             <summary>⚙️ Opciones extra (Boost de cuota, importe manual o Freebet)</summary>
@@ -655,6 +706,10 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
                 <div>
                   <label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Meter importe a mano (€)</label>
                   <input id="nCustomStake" type="number" min="0.01" step="0.01" placeholder="Automático" style="width:100%">
+                </div>
+                <div>
+                  <label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Mi probabilidad estimada (%)</label>
+                  <input id="nProb" type="number" min="1" max="99" step="0.1" placeholder="Opcional" style="width:100%">
                 </div>
                 <div>
                   <label class="chk">
@@ -1299,6 +1354,7 @@ function render(){
   if(tab==="history")rHistory(c);
   if(tab==="home")rHome(c);
   if(tab==="roi")rRoi(c);
+  if(tab==="tools")initTools(c);
   if(tab==="stats")rStats(c);
   if(tab==="cal")rCal(c);
   if(tab==="ladder")renderLadder();
@@ -1585,7 +1641,17 @@ function updateNext(c){
     $("nAfterWin").textContent=eur(afterWin);
     $("nGoalDist").textContent=goal>0?(afterWin>=goal?"🎯 ¡Cumples objetivo!":`${Math.min(100,(afterWin/goal)*100).toFixed(1)}% de meta`):"";
     $("add").disabled=stake<=0||stake>avail;
+    const pr=num($("nProb").value)/100,eb=$("evBox");
+    if(pr>0&&pr<1&&stake>0){
+      const e=evCalc(fO,pr,stake,isFb);
+      let h=`<b class="${e.ev>=0?"pos":"neg"}">${e.ev>=0?"✅ Tiene valor":"❌ Sin valor"}</b> · Valor esperado: <b class="${cl(e.ev)}">${sg(rnd(e.ev))}</b> (${(e.evPct*100).toFixed(1)}% del importe) · Tú ${(pr*100).toFixed(1)}% vs casa ${(100/fO).toFixed(1)}% (${e.edge>=0?"+":""}${(e.edge*100).toFixed(1)} pts)`;
+      if(isFb)h+=`<br>🎁 Con freebet no arriesgas dinero: el valor esperado sube con las cuotas altas.`;
+      else if(e.kellyRaw>0){const kq=e.kellyRaw/4,ratio=avail>0?stake/avail:0;h+=`<br>Kelly: ${(e.kellyRaw*100).toFixed(1)}% del bank · ¼ Kelly: ${(kq*100).toFixed(1)}% (${eur(rnd(avail*kq))}) · tu importe: ${(ratio*100).toFixed(1)}%${ratio>e.kellyRaw?" ⚠️ por encima de Kelly":""}`}
+      else h+=`<br>Kelly: 0% → con esa probabilidad no conviene apostar.`;
+      eb.innerHTML=h;eb.hidden=false;
+    }else eb.hidden=true;
   }else{
+    $("evBox").hidden=true;
     $("nStakeBig").textContent="—";
     $("nFinalTag").textContent="Pon una cuota mayor a 1.00";
     $("nPct").textContent="";
@@ -2019,6 +2085,24 @@ function rRoi(c){
   /* Evolución */
   const s5=`<div id="roiChart"></div>`;
 
+  /* Valor esperado de tus probabilidades */
+  const evr=closed.filter(r=>r.b.prob>0&&(r.b.res==="w"||r.b.res==="l"));
+  let s7;
+  if(!evr.length)s7=`<div class="empty" style="padding:14px">Aún no hay apuestas con probabilidad estimada. Rellénala en <b>Opciones extra → Mi probabilidad estimada</b> al apuntar una apuesta.</div>`;
+  else{
+    let evT=0,real=0,pSum=0,edge=0,wins=0;
+    evr.forEach(r=>{const p=r.b.prob/100;evT+=evCalc(r.fOdds,p,r.stake,r.isFb).ev;real+=r.net;pSum+=p;edge+=p-1/r.fOdds;if(r.b.res==="w")wins++});
+    const nn=evr.length;
+    s7=`<div class="kpis" style="margin-top:8px">`+
+      kp("Apuestas con probabilidad",nn)+
+      kp("Beneficio esperado",sg(rnd(evT)),cl(evT),"según tus probabilidades")+
+      kp("Beneficio real",sg(rnd(real)),cl(real),"las mismas apuestas")+
+      kp("Diferencia",sg(rnd(real-evT)),cl(real-evT),"real − esperado")+
+      kp("Prob. media estimada",(pSum/nn*100).toFixed(1)+"%","",`acierto real ${(wins/nn*100).toFixed(1)}%`)+
+      kp("Ventaja media",(edge/nn*100>=0?"+":"")+(edge/nn*100).toFixed(1)+" pts","","sobre la probabilidad de la casa")+
+      `</div><p class="tl-note">${nn<30?"Con menos de 30 apuestas el azar domina: no saques conclusiones todavía. ":""}Si durante muchas apuestas tu beneficio real queda claramente por debajo del esperado y tu acierto real es menor que tu probabilidad media, probablemente estés sobreestimando tus probabilidades.</p>`;
+  }
+
   /* Rachas */
   const dots=closed.slice(-20).map(r=>`<span class="${r.net>0?"dw":r.net<0?"dl":"dz"}" title="${dm(r.date)} · ${r.net===null?"":sg(r.net)}"></span>`).join("");
   const s6=`<div class="kpis" style="margin-top:8px">`+
@@ -2034,6 +2118,7 @@ function rRoi(c){
     sec("sp","🏆 ROI por deporte y competición",s3)+
     sec("odds","🎯 ROI por tramo de cuota",s4)+
     sec("evo","📈 Evolución del ROI",s5)+
+    sec("ev","📐 Valor esperado (tus probabilidades)",s7)+
     sec("rach","🔥 Rachas",s6);
   roiChart(c.rows,$("roiChart"));
 }
@@ -2048,6 +2133,88 @@ $("roiBody").onchange=e=>{
 };
 $("roiBody").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.id)roiOpen[d.dataset.id]=d.open},true);
 $("roiBody").onclick=e=>{const tr=e.target.closest("tr[data-sp]");if(tr)openSp(tr.dataset.sp,tr.dataset.cp,"all")};
+
+/* ---------- Valor esperado / Kelly / Freebets ---------- */
+function evCalc(o,p,stake,isFb){
+  const pot=stake*(o-1);
+  const ev=isFb?p*pot:p*pot-(1-p)*stake;
+  const kr=o>1?(p*o-1)/(o-1):0;
+  return{ev,evPct:stake>0?ev/stake:0,edge:p-1/o,kellyRaw:kr};
+}
+const fbConv=(o,m)=>(1-m)*(o-1)/o;          /* parte del valor de una freebet que se espera sacar */
+const pWin=(o,m)=>Math.min(0.999,(1-m)/o);   /* probabilidad real aproximada con el margen de la casa */
+let toolsInit=false;
+function initTools(c){
+  if(!toolsInit){
+    toolsInit=true;
+    if(c.fb>0)$("fbAmt").value=rnd(c.fb);
+    if(c.bank>0)$("evBank").value=rnd(c.bank);
+  }
+  rTools();
+}
+function rTools(){
+  const n=id=>num($(id).value),pc=v=>(v*100).toFixed(1)+"%";
+  const kp=(t,v,x,sub)=>`<div class="kpi"><small>${t}</small><b class="${x||""}">${v}</b>${sub?`<span class="sub2">${sub}</span>`:""}</div>`;
+
+  /* --- Calculadora de freebet --- */
+  {
+    const F=n("fbAmt"),O=n("fbOdds"),m=Math.max(0,n("fbMargin"))/100,minP=Math.max(1,n("fbMinP"))/100;
+    if(F<=0||O<=1){$("fbOut").innerHTML='<div class="empty">Pon un importe y una cuota mayor a 1.</div>'}
+    else{
+      const p=pWin(O,m),ev=F*p*(O-1),rec=Math.max(1.05,(1-m)/minP),recEv=F*fbConv(rec,m);
+      const list=[...new Set([1.5,2,3,4,5,8,10,15,20,+O.toFixed(2),+rec.toFixed(2)])].sort((a,b)=>a-b);
+      $("fbOut").innerHTML=`<div class="kpis" style="margin:0 0 12px">`+
+        kp("Ganancia si sale",sg(rnd(F*(O-1))),"pos","cobras solo la ganancia")+
+        kp("Prob. de ganar",pc(p),"",`${pc(1-p)} de quedarte en 0`)+
+        kp("Valor esperado",sg(rnd(ev)),cl(ev),pc(ev/F)+" de la freebet")+
+        kp(`Cuota para ≥${Math.round(minP*100)}%`,rec.toFixed(2),"",`valor esperado ${pc(fbConv(rec,m))} (${eur(rnd(recEv))})`)+
+        `</div><div class="tw"><table class="pt" style="min-width:480px"><thead><tr><th>Cuota</th><th class="r">Prob. de ganar</th><th class="r">Ganancia si sale</th><th class="r">Valor esperado</th><th class="r">% de la freebet</th></tr></thead><tbody>`+
+        list.map(o=>{const pp=pWin(o,m),e=F*pp*(o-1);return `<tr class="${Math.abs(o-O)<0.005?"hl":""}"><td><b>${o.toFixed(2)}</b>${Math.abs(o-O)<0.005?" ← tu cuota":Math.abs(o-rec)<0.005?" ← recomendada":""}</td><td class="r">${pc(pp)}</td><td class="r pos">${sg(rnd(F*(o-1)))}</td><td class="r ${cl(e)}">${sg(rnd(e))}</td><td class="r">${pc(e/F)}</td></tr>`}).join("")+
+        `</tbody></table></div><p class="tl-note">El valor esperado sube con la cuota porque no arriesgas tu dinero, pero la probabilidad de ganar baja. Las casas suelen cobrar más margen en cuotas altas, así que en la práctica el valor real de las cuotas muy altas es algo menor que el mostrado.</p>`;
+    }
+  }
+
+  /* --- Apuesta asegurada --- */
+  {
+    const S0=n("asStake"),O=n("asOdds"),r=Math.max(0,Math.min(100,n("asRefund")))/100,capRaw=$("asCap").value,cap=capRaw===""?Infinity:Math.max(0,num(capRaw)),Of=n("asFbOdds"),m=Math.max(0,n("asMargin"))/100;
+    if(S0<=0||O<=1||Of<=1){$("asOut").innerHTML='<div class="empty">Pon un importe y cuotas mayores a 1.</div>'}
+    else{
+      const conv=fbConv(Of,m),refund=Math.min(S0*r,cap);
+      const evOf=o=>{const p=pWin(o,m);return p*S0*(o-1)+(1-p)*(-S0+refund*conv)};
+      const p=pWin(O,m),ev=evOf(O),ev0=-S0*m,seg=(1-p)*refund*conv;
+      const list=[...new Set([1.2,1.5,2,3,5,8,12,+O.toFixed(2)])].sort((a,b)=>a-b);
+      const best=list.reduce((b,o)=>evOf(o)>evOf(b)?o:b,list[0]);
+      $("asOut").innerHTML=`<div class="kpis" style="margin:0 0 12px">`+
+        kp("Valor esperado con seguro",sg(rnd(ev)),cl(ev),pc(ev/S0)+" del importe")+
+        kp("Sin seguro",sg(rnd(ev0)),cl(ev0),"lo que pierdes de media por el margen")+
+        kp("Valor del seguro",sg(rnd(seg)),"pos",`devolución ${eur(rnd(refund))} en freebet`)+
+        kp("Prob. de ganar",pc(p),"",`${pc(1-p)} de perder y cobrar la freebet`)+
+        `</div><div class="tw"><table class="pt" style="min-width:420px"><thead><tr><th>Cuota</th><th class="r">Prob. de ganar</th><th class="r">Valor esperado</th><th class="r">% del importe</th></tr></thead><tbody>`+
+        list.map(o=>{const e=evOf(o);return `<tr class="${Math.abs(o-O)<0.005?"hl":""}"><td><b>${o.toFixed(2)}</b>${Math.abs(o-O)<0.005?" ← tu cuota":""}${o===best?" ⭐":""}</td><td class="r">${pc(pWin(o,m))}</td><td class="r ${cl(e)}">${sg(rnd(e))}</td><td class="r">${pc(e/S0)}</td></tr>`}).join("")+
+        `</tbody></table></div><p class="tl-note">A cuotas altas casi siempre pierdes y cobras la freebet, así que el seguro vale más (⭐ = mejor valor esperado de la tabla). A cuotas bajas ganas casi siempre y el seguro apenas aporta. El valor de la freebet devuelta se calcula con la cuota que indicas.</p>`;
+    }
+  }
+
+  /* --- Valor esperado y Kelly --- */
+  {
+    const O=n("evOdds"),p=n("evProb")/100,bank=Math.max(0,n("evBank")),fr=n("evFrac")||0.25,stRaw=$("evStake").value;
+    if(O<=1||p<=0||p>=1){$("evOut").innerHTML='<div class="empty">Pon una cuota mayor a 1 y una probabilidad entre 1 y 99.</div>'}
+    else{
+      const e0=evCalc(O,p,1,false),kf=e0.kellyRaw*fr,kStake=bank*Math.max(0,kf),stake=stRaw===""?kStake:Math.max(0,num(stRaw));
+      const e=evCalc(O,p,stake,false);
+      $("evOut").innerHTML=`<div class="kpis" style="margin:0 0 12px">`+
+        kp("Veredicto",e0.ev>0?"✅ Tiene valor":"❌ Sin valor",e0.ev>0?"pos":"neg",`prob. mínima para no perder: ${pc(1/O)}`)+
+        kp("Valor esperado por 1 €",sg(rnd(e0.ev)),cl(e0.ev),pc(e0.evPct))+
+        kp("Ventaja sobre la casa",(e0.edge>=0?"+":"")+(e0.edge*100).toFixed(1)+" pts",cl(e0.edge),`tú ${pc(p)} vs casa ${pc(1/O)}`)+
+        kp("Kelly completo",e0.kellyRaw>0?pc(e0.kellyRaw):"0%","",e0.kellyRaw>0?"del bank":"no apostar")+
+        kp(fr===1?"Stake Kelly":fr===0.5?"Stake ½ Kelly":"Stake ¼ Kelly",e0.kellyRaw>0?eur(rnd(kStake)):"—","",e0.kellyRaw>0?pc(kf)+" del bank":"")+
+        kp(`Valor esperado con ${eur(rnd(stake))}`,sg(rnd(e.ev)),cl(e.ev),bank>0?pc(stake/bank)+" del bank":"")+
+        `</div><p class="tl-note">Kelly te dice qué parte del bank apostar para crecer más rápido si tu probabilidad es correcta. Es muy sensible a ese dato, por eso se suele usar una fracción (¼ o ½).</p>`;
+    }
+  }
+}
+$("t-tools").addEventListener("input",rTools);
+$("t-tools").addEventListener("change",rTools);
 
 /* ---------- Bank Calendar ---------- */
 let calM=today().slice(0,7);
@@ -2097,7 +2264,7 @@ $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render(
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ["home","main","history","stats","roi","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  ["home","main","history","stats","roi","tools","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
 document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
@@ -2152,7 +2319,7 @@ $("themeBtn").onclick=()=>{
   S.theme=next;save();
 };
 
-["nOdds","nBoost","nCustomStake","nIsFb"].forEach(id=>$(id).addEventListener("input",()=>updateNext()));
+["nOdds","nBoost","nCustomStake","nIsFb","nProb"].forEach(id=>$(id).addEventListener("input",()=>updateNext()));
 
 function fillComps(){
   const k=SPK[$("nSport").value];
@@ -2182,8 +2349,10 @@ $("add").onclick=()=>{
   if(stake<=0||stake>avail)return;
 
   pushUndo();
-  S.bets.push({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake});
+  const prIn=num($("nProb").value);
+  S.bets.push(Object.assign({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},prIn>0&&prIn<100?{prob:prIn}:{}));
   $("nCustomStake").value="";
+  $("nProb").value="";
   $("nBoost").value="0";
   save();render();
 };
