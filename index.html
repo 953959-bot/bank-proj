@@ -422,6 +422,128 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 .tl-grid input,.tl-grid select{width:100%}
 .tl-note{font-size:12px;color:var(--mu);line-height:1.5;margin:10px 0 0}
 tr.hl td{background:var(--gb)}
+
+/* ===== Datos de apuesta, selecciones, resumen, tarjetas ===== */
+.only-m{display:none}
+.rowclk{cursor:pointer}
+textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx);font:inherit}
+.pickline{display:block;font-size:11.5px;color:var(--mu);font-weight:500;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legbadge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;background:var(--pill);color:var(--tx);border:1px solid var(--bd)}
+.legs-box{background:var(--pill);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:18px}
+.legs-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13.5px}
+.legs-head small{color:var(--mu);font-size:11.5px}
+.leg-row{display:grid;grid-template-columns:28px minmax(120px,1fr) minmax(0,1.4fr) 78px 34px;grid-template-areas:"n sp pk od dl";gap:6px;align-items:center;margin-bottom:8px}
+.leg-n{grid-area:n;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.leg-sp{grid-area:sp}.leg-pk{grid-area:pk}.leg-od{grid-area:od}.leg-dl{grid-area:dl}
+.leg-row select,.leg-row input{width:100%;min-width:0;padding:8px 9px;font-size:14px}
+.leg-row button{padding:7px 0;background:var(--card);color:var(--mu);border:1px solid var(--bd)}
+#betModal,#moneyModal{z-index:210}
+#betModal .mbox{width:min(560px,100%)}
+.bm-chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.bm-chip.w{background:var(--gb);color:var(--g)}.bm-chip.l{background:var(--rb);color:var(--r)}
+.bm-chip.o{background:var(--pill);color:var(--tx);border:1px solid var(--bd)}.bm-chip.g{background:var(--fbb);color:var(--fb)}
+.bm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px}
+.bm-hero small{display:block;color:var(--mu);font-size:11.5px}
+.bm-hero .big{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.bm-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.bm-dl div{background:var(--pill);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.bm-dl small{display:block;color:var(--mu);font-size:11px}
+.bm-dl b{font-size:14px;word-break:break-word}
+.bm-dl .full{grid-column:1/-1}
+.bm-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px;font-size:13.5px}
+.bm-sub small{color:var(--mu);font-size:11.5px}
+.bm-leg{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;background:var(--card);font-size:13px}
+.bm-leg .t{flex:1;min-width:0}
+.bm-leg .t small{display:block;color:var(--mu);font-size:11.5px}
+.bm-leg.w{background:var(--gb)}.bm-leg.l{background:var(--rb)}
+.bm-leg button{padding:6px 11px;font-size:12px;background:var(--pill);color:var(--tx);border:1px solid var(--bd)}
+.bm-leg.l button{background:var(--r);color:#fff;border-color:var(--r)}
+.bm-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.bm-acts button{flex:1 1 auto;min-width:84px;padding:11px 8px}
+.bm-edit{margin-top:14px}
+.bm-edit textarea{width:100%;min-height:64px;resize:vertical}
+.bcard{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--bd2);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer}
+.bcard.won{border-left-color:var(--g)}.bcard.lost{border-left-color:var(--r)}.bcard.grey{border-left-color:var(--fb)}.bcard.open{border-left-color:var(--amb,#f59e0b)}
+.bcard.mov,.bcard.ini{cursor:default}
+.bc-top{display:flex;align-items:center;gap:10px}
+.bc-main{flex:1;min-width:0}
+.bc-main b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-main small,.bc-right small{color:var(--mu);font-size:11.5px;display:block}
+.bc-right{text-align:right;flex-shrink:0}.bc-right b{font-size:15px;display:block}
+.bc-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--mu)}
+.bc-meta b{color:var(--tx)}
+.bc-acts{display:flex;gap:6px;margin-top:10px}
+.bc-acts button{flex:1;padding:10px 6px;font-size:13px;border-radius:10px}
+.acts-big{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:14px}
+.acts-big .cta{margin-bottom:0;padding:14px 16px;font-size:15px}
+.acts-big .cta.alt{background:var(--card);color:var(--tx);border:1.5px solid var(--bd2);box-shadow:none}
+.acts-big .cta.alt small{color:var(--mu)}
+.cd[data-day]{cursor:pointer}
+.cd.sel{outline:2px solid var(--brand);outline-offset:-2px}
+#comboStats .pt{min-width:0!important;width:100%}
+#comboStats .pt th,#comboStats .pt td{padding:8px 6px}
+.nav-more{display:none}
+.more-sheet{display:none!important}
+@media(max-width:820px){
+  html,body{overflow-x:clip}
+  .workspace,.container{min-width:0;max-width:100vw}
+  .only-d{display:none!important}
+  .only-m{display:block}
+  .shell{display:block}
+  .sidebar,.sidebar.collapsed{position:sticky;top:0;z-index:120;width:100%;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-right:0;border-bottom:1px solid var(--bd);overflow:visible;flex-wrap:nowrap}
+  .sidebar>div:first-child{display:contents}
+  .side-top,.sidebar.collapsed .side-top{border:0;padding:0;flex-direction:row;gap:8px}
+  .brand-txt,.sidebar.collapsed .brand-txt{display:block!important}
+  .brand-sub{display:none}
+  .col-btn{display:none}
+  .side-bottom{flex-direction:row;align-items:center;border:0;padding:0;gap:6px;margin-left:auto}
+  .social-box{display:none}
+  .util-row,.sidebar.collapsed .util-row{flex-direction:row;gap:5px}
+  .util-row button{flex:none;padding:7px 10px;font-size:15px}
+  .g-btn{width:auto;padding:7px 10px}
+  .g-btn .hide-col,.user-box #userName{display:none!important}
+  .nav-group{position:fixed;left:0;right:0;bottom:0;z-index:70;margin:0;width:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .nav-rect,.sidebar.collapsed .nav-rect{position:relative;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 2px;font-size:10.5px;background:transparent;border:0;border-radius:12px;color:var(--mu);min-width:0;box-shadow:none}
+  .nav-rect:hover{transform:none}
+  .nav-rect .nav-ico{font-size:21px;width:auto;line-height:1}
+  .nav-rect .hide-col,.sidebar.collapsed .nav-rect .hide-col{display:block!important;font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap}
+  .nav-rect.on{background:var(--pill);color:var(--tx);border:0}
+  .nav-rect.sec{display:none}
+  .nav-rect.nav-more{display:flex}
+  .nav-rect[data-t=home]{order:1}.nav-rect[data-t=history]{order:2}.nav-rect[data-t=main]{order:3}.nav-rect[data-t=stats]{order:4}.nav-rect.nav-more{order:5}
+  .nav-badge,.sidebar.collapsed .nav-badge{display:block;position:absolute;top:2px;right:14%;font-size:9.5px;padding:0 5px}
+  .nav-rect.hl,.nav-rect.hl.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;transform:translateY(-12px);box-shadow:0 6px 16px rgba(16,185,129,.45);border-radius:16px;margin:0 4px;outline:0}
+  .more-sheet:not([hidden]){display:flex!important;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110;align-items:flex-end}
+  .more-box{width:100%;background:var(--card);border-radius:18px 18px 0 0;padding:16px 14px calc(88px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .more-box button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;font-size:12px;font-weight:600;background:var(--pill);color:var(--tx);border:1px solid var(--bd);border-radius:12px}
+  .more-box button span{font-size:24px}
+  .workspace{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .ad-anchor{left:0!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
+  .undo-toast,#offPill{bottom:calc(138px + env(safe-area-inset-bottom,0px))!important}
+  .top-banner{padding:8px 12px;gap:8px}
+  .banner-prog{flex-basis:100%;max-width:none;min-width:0}
+  .container{padding:12px 12px 0}
+  input,select,textarea{font-size:16px}
+  .kpi-strip{grid-template-columns:repeat(3,1fr)!important;gap:6px}
+  .kpi-strip .kpi{padding:9px 8px}
+  .kpi-strip .kpi small{font-size:10.5px}
+  .kpi-strip .kpi strong{font-size:16px}
+  .kpi-strip .kpi span{font-size:10px;display:block;line-height:1.2}
+  .ticket-card{padding:14px;border-radius:14px}
+  .ticket-grid{grid-template-columns:1fr 1fr!important;gap:10px}
+  .ticket-grid .field:first-child{grid-column:1/-1}
+  .quote-box{grid-template-columns:1fr 1fr!important;gap:8px;padding:12px}
+  .quote-box .q-item:first-child{grid-column:1/-1}
+  .ticket-foot{flex-direction:column;align-items:stretch;gap:10px}
+  #add{width:100%;padding:14px;font-size:16px}
+  .acts-big{grid-template-columns:1fr 1fr}
+  .acts-big .cta{flex-direction:column;align-items:flex-start;gap:2px}
+  .acts-big .cta .arr{display:none}
+  .modal{align-items:flex-end;padding:0}
+  .mbox,#betModal .mbox{width:100%!important;max-height:92vh;border-radius:18px 18px 0 0}
+  .mbody{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .leg-row{grid-template-columns:28px 1fr 78px 34px;grid-template-areas:"n sp od dl" "pk pk pk pk"}
+}
 </style>
 </head>
 <body>
@@ -464,26 +586,27 @@ tr.hl td{background:var(--gb)}
           <span class="nav-ico">📈</span>
           <span class="hide-col">Números</span>
         </button>
-        <button class="nav-rect" data-t="roi" title="Gestión de ROI">
+        <button class="nav-rect sec" data-t="roi" title="Gestión de ROI">
           <span class="nav-ico">⚖️</span>
           <span class="hide-col">Gestión de ROI</span>
         </button>
-        <button class="nav-rect" data-t="tools" title="Herramientas">
+        <button class="nav-rect sec" data-t="tools" title="Herramientas">
           <span class="nav-ico">🧮</span>
           <span class="hide-col">Herramientas</span>
         </button>
-        <button class="nav-rect" data-t="cal" title="Bank calendar">
+        <button class="nav-rect sec" data-t="cal" title="Bank calendar">
           <span class="nav-ico">🗓️</span>
           <span class="hide-col">Bank calendar</span>
         </button>
-        <button class="nav-rect" data-t="ladder" title="Escalera progresiva">
+        <button class="nav-rect sec" data-t="ladder" title="Escalera progresiva">
           <span class="nav-ico">🪜</span>
           <span class="hide-col">Escalera</span>
         </button>
-        <button class="nav-rect" data-t="cfg" title="Ajustes y herramientas">
+        <button class="nav-rect sec" data-t="cfg" title="Ajustes y herramientas">
           <span class="nav-ico">⚙️</span>
           <span class="hide-col">Ajustes</span>
         </button>
+        <button class="nav-rect nav-more" id="navMore" type="button"><span class="nav-ico">☰</span><span class="hide-col">Más</span></button>
       </div>
     </div>
 
@@ -513,6 +636,7 @@ tr.hl td{background:var(--gb)}
       </div>
 
       <div class="util-row">
+          <button id="moneyBtn" title="Ingresar / retirar dinero">💰</button>
         <button id="privacyBtn" title="Ocultar / mostrar dinero">👁️</button>
         <button id="themeBtn" title="Modo claro / oscuro">🌓</button>
       </div>
@@ -674,6 +798,15 @@ tr.hl td{background:var(--gb)}
             </div>
           </div>
 
+          <div class="legs-box" id="legsBox" hidden>
+            <div class="legs-head"><b>🎯 Selecciones de la combinada</b><small id="legsCount">0 selecciones</small></div>
+            <div id="legsList"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="s ghost" id="addLeg">➕ Añadir selección</button>
+              <small id="legsHint" style="color:var(--mu);font-size:11.5px">Si pones la cuota de cada una, calculo la total.</small>
+            </div>
+          </div>
+
           <div class="quote-box">
             <div class="q-item">
               <small>Importe a meter</small>
@@ -693,6 +826,19 @@ tr.hl td{background:var(--gb)}
           </div>
 
           <div class="evbox" id="evBox" hidden></div>
+
+          <details class="acc" style="margin-top:16px;margin-bottom:0" id="dataAcc">
+            <summary>📝 Datos de la apuesta (evento, pick, casa, notas)</summary>
+            <div class="acc-body">
+              <div class="adv-row">
+                <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Evento / partido</label><input id="nEv" type="text" maxlength="80" placeholder="Ej. Athletic – Real Sociedad" style="width:100%"></div>
+                <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Pick / mercado</label><input id="nPick" type="text" maxlength="80" placeholder="Ej. Más de 2.5 goles" style="width:100%"></div>
+                <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Casa de apuestas</label><input id="nBook" list="bookList" type="text" maxlength="40" placeholder="Ej. Bet365" style="width:100%"><datalist id="bookList"></datalist></div>
+              </div>
+              <label style="font-size:11.5px;color:var(--mu);display:block;margin:10px 0 4px">Notas</label>
+              <textarea id="nMemo" maxlength="500" rows="2" placeholder="Lo que quieras recordar de esta apuesta" style="width:100%"></textarea>
+            </div>
+          </details>
 
           <!-- Opciones extra plegables -->
           <details class="acc" style="margin-top:16px;margin-bottom:0">
@@ -756,7 +902,7 @@ tr.hl td{background:var(--gb)}
             <h3 style="margin:0;font-size:14.5px">⏱️ Últimas apuestas</h3>
             <button class="s ghost" id="goHistBtn">Ver todas</button>
           </div>
-          <table>
+          <table class="only-d">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -770,6 +916,7 @@ tr.hl td{background:var(--gb)}
             </thead>
             <tbody id="tbRecent"></tbody>
           </table>
+          <div id="rList" class="only-m"></div>
         </div>
       </section>
 
@@ -785,7 +932,7 @@ tr.hl td{background:var(--gb)}
               <button data-f="l">Rojas ❌</button>
             </div>
           </div>
-          <table>
+          <table class="only-d">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -802,6 +949,7 @@ tr.hl td{background:var(--gb)}
             </thead>
             <tbody id="tb"></tbody>
           </table>
+          <div id="hList" class="only-m"></div>
           <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
             <button class="s ghost" id="reset">🗑️ Borrar apuestas</button>
             <button class="s ghost" id="showWelcomeBtn">🔄 Cambiar reto inicial</button>
@@ -820,6 +968,7 @@ tr.hl td{background:var(--gb)}
           <select id="perMonth" class="msel" title="Ver un mes concreto"></select>
         </div>
         <div class="kpis" id="stGrid"></div>
+        <div id="comboStats"></div>
         <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><p style="font-size:12.5px;color:var(--mu);margin:0 0 12px">👆 Pulsa una fila para ver sus apuestas. El ajuste del stake se configura en <b>Gestión de ROI</b>.</p><div id="sportStats"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
@@ -950,6 +1099,33 @@ tr.hl td{background:var(--gb)}
   </script>
 </div>
 
+<div class="modal" id="betModal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+    <div class="mhead"><h3 id="bmTitle"></h3><button class="mx" id="bmClose" aria-label="Cerrar">✕</button></div>
+    <div class="mbody" id="bmBody"></div>
+  </div>
+</div>
+<div class="modal" id="moneyModal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" style="width:min(420px,100%)">
+    <div class="mhead"><h3>💰 Mover dinero</h3><button class="mx" id="mnClose" aria-label="Cerrar">✕</button></div>
+    <div class="mbody">
+      <div class="field"><label for="mAmt">Importe (€)</label><input id="mAmt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00"></div>
+      <div class="field" style="margin-top:10px"><label for="mDate">Fecha (vacío = hoy)</label><input id="mDate" type="date"></div>
+      <div class="bm-acts"><button class="w" id="mDep">💰 Ingresar</button><button class="l" id="mWd">🏧 Retirar</button></div>
+      <div class="bm-acts" style="margin-top:6px"><button class="ghost" id="mGift">🎁 Freebet regalada</button></div>
+      <p class="tl-note" id="mInfo" style="margin-top:12px"></p>
+    </div>
+  </div>
+</div>
+<div class="more-sheet" id="moreSheet" hidden>
+  <div class="more-box">
+    <button data-t="roi"><span>⚖️</span>Gestión ROI</button>
+    <button data-t="tools"><span>🧰</span>Herramientas</button>
+    <button data-t="cal"><span>📅</span>Calendario</button>
+    <button data-t="ladder"><span>🪜</span>Escalera</button>
+    <button data-t="cfg"><span>⚙️</span>Ajustes</button>
+  </div>
+</div>
 <div class="modal" id="spModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="spTitle">
     <div class="mhead"><h3 id="spTitle"></h3><button class="mx" id="spClose" aria-label="Cerrar">✕</button></div>
@@ -1066,6 +1242,12 @@ const $=id=>document.getElementById(id);
 const rawEur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 const eur=n=>S.hideMoney?"•••• €":rawEur(n);
 const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
+const fdate=d=>{const p=(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d};
+const escH=v=>String(v==null?"":v).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const spName=k=>String(k).replace(/^[^\p{L}\p{N}]+/u,"");
+const COMBO="🎲 Combinada / Otro";
+const LEG_SPORTS=SPORTS.filter(x=>x!==COMBO);
+let newLegs=[],bmI=null,bmMode="",bmFailed=[],bmEditOpen=false,calDay=null;
 const monthName=m=>{const [y,mo]=m.split("-");const t=new Date(+y,+mo-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
 const num=v=>parseFloat(v)||0;
 const rnd=n=>Math.round(n*100)/100;
@@ -1206,6 +1388,15 @@ function pctAdj(o){
   if(o<=1||mid<=1||(o>=S.refMin&&o<=S.refMax))return base;
   return Math.min(base,base*(mid-1)/(o-1));
 }
+/* Freebets: importe por apuesta para que UNA verde devuelva el objetivo (tramo desde cuota 2).
+   Cuota <=2 -> todo; cuota 4 -> 1/3; cuota 5 -> 1/4... Si pierdes sigues con lo que queda. */
+function fbStake(o,fb,target){
+  if(fb<=0.005||o<=1)return 0;
+  const tg=target>0.005?target:fb;
+  let s=o<=2?rnd(fb):rnd(Math.min(fb,tg/(o-1)));
+  if(fb-s<Math.max(0.1,s*0.1))s=rnd(fb);
+  return s;
+}
 function pctFor(o){
   const base=S.refPct/100;
   if(S.mode==="igual")return pctAdj(o);
@@ -1261,12 +1452,14 @@ const streakLbl=si=>!si.n?"—":si.type==="w"?`🔥 ${si.n} ${si.n===1?"verde":"
 function calc(){
   const ordK=b=>(b.t==="d"||b.t==="g")?0:b.t==="w"?2:1;
   S.bets.sort((a,b)=>{const x=a.date||"",y=b.date||"";return x<y?-1:x>y?1:ordK(a)-ordK(b)});
-  let bank=S.bank0,fb=0,w=0,l=0,dep=0,wd=0,wdReq=0,nClamp=0,gift=0,lock=0,lockFb=0,potOpen=0;
+  let bank=S.bank0,fb=0,fbT=0,w=0,l=0,dep=0,wd=0,wdReq=0,nClamp=0,gift=0,lock=0,lockFb=0,potOpen=0;
   const rows=[];
 
   S.bets.forEach((b,i)=>{
     if(b.t==="g"){
       rows.push({i,b,type:"gift",date:b.date,before:bank,after:bank,fbAfter:rnd(fb+b.amount),net:null});
+      if(fb<=0.005)fbT=0;
+      fbT=rnd(fbT+b.amount);
       fb=rnd(fb+b.amount);gift=rnd(gift+b.amount);
       return;
     }
@@ -1282,25 +1475,25 @@ function calc(){
       return;
     }
 
-    const before=bank,fbBefore=fb;
+    const before=bank,fbBefore=fb,fbTBefore=fbT;
     const isFb=!!b.isFb;
     const fOdds=effOdds(b.odds,b.boost||0);
     const avail=isFb?fb:bank;
-    let stake=b.stake!=null?b.stake:rnd(avail*pctFor(fOdds));
+    let stake=b.stake!=null?b.stake:(isFb?fbStake(fOdds,avail,fbT):rnd(avail*pctFor(fOdds)));
     if(rnd(stake)>rnd(avail)){nClamp++;stake=isFb?rnd(Math.max(0,avail)):rnd(Math.max(0,avail)*pctFor(fOdds))}
     const pot=rnd(stake*(fOdds-1));
     let net=null;
 
     if(isFb){
       if(b.res==="w"){
-        net=pot;w++;fb=rnd(fb-stake);bank=rnd(bank+pot);
+        net=pot;w++;fb=rnd(fb-stake);bank=rnd(bank+pot);fbT=Math.max(0,rnd(fbT-pot));
       }else if(b.res==="l"){
         net=0;l++;fb=rnd(fb-stake);
       }else if(b.res==="v"){
         net=0;
       }else if(b.res==="co"){
         const coVal=num(b.cashout);
-        net=coVal;if(coVal>0)w++;fb=rnd(fb-stake);bank=rnd(bank+coVal);
+        net=coVal;if(coVal>0)w++;fb=rnd(fb-stake);bank=rnd(bank+coVal);fbT=Math.max(0,rnd(fbT-coVal));
       }else{
         lockFb=rnd(lockFb+stake);
         potOpen=rnd(potOpen+pot);
@@ -1313,7 +1506,7 @@ function calc(){
         l++;
         net=-stake;
         bank=rnd(bank-stake);
-        if(b.refundFb)fb=rnd(fb+stake);
+        if(b.refundFb){if(fb<=0.005)fbT=0;fb=rnd(fb+stake);fbT=rnd(fbT+stake)}
       }else if(b.res==="v"){
         net=0;
       }else if(b.res==="co"){
@@ -1328,10 +1521,11 @@ function calc(){
       }
     }
 
-    rows.push({i,b,type:"bet",date:b.date,before,fbBefore,stake,fOdds,pot,net,after:bank,fbAfter:fb,isFb});
+    if(fb<=0.005)fbT=0;
+    rows.push({i,b,type:"bet",date:b.date,before,fbBefore,fbTBefore,stake,fOdds,pot,net,after:bank,fbAfter:fb,isFb});
   });
 
-  return {rows,bank,fb,global:rnd(bank+fb),w,l,dep,wd,wdReq,nClamp,gift,lock,lockFb,potOpen};
+  return {rows,bank,fb,fbTarget:fbT,global:rnd(bank+fb),w,l,dep,wd,wdReq,nClamp,gift,lock,lockFb,potOpen};
 }
 
 const box=(t,v,cl)=>`<div class="stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
@@ -1500,6 +1694,9 @@ function renderRowHTML(r,compact){
   if(r.b.refundFb)badges.push(`<span class="badge ref">+${eur(r.stake)} FB</span>`);
 
   const sp=r.b.sport||r.b.note||"⚽ Fútbol";
+  if(r.b.legs&&r.b.legs.length)badges.push(`<span class="legbadge">🎲 ${r.b.legs.length} sel.</span>`);
+  const pk=r.b.pick||r.b.ev||"",pl=pk?`<span class="pickline">${escH(pk)}</span>`:"";
+  const lf=(r.b.legs||[]).filter(l=>l.r==="l").length,legInfo=(r.b.res==="l"&&lf)?`<span class="pickline">falló ${lf} de ${r.b.legs.length}</span>`:"";
   const resLabel=r.b.res==="w"?"✅ Verde":r.b.res==="v"?"⚪ Nula":r.b.res==="co"?"💵 Cashout":r.b.refundFb?"⚪ Reembolso FB":r.isFb&&r.b.res==="l"?"⚪ Roja (FB)":r.b.res==="l"?"❌ Roja":"⏳ En juego";
   const netHtml=r.net===null
     ?`<span style="color:var(--mu);font-size:12px">−${eur(r.stake)}</span>`
@@ -1517,12 +1714,12 @@ function renderRowHTML(r,compact){
   }
 
   if(compact){
-    return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
+    return `<tr class="rowclk ${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}" data-bet="${i}">
       <td>${dm(r.date)}</td>
-      <td><b>${sp}</b> ${r.b.comp?compIco(r.b.comp,20):""} ${badges.join(" ")}</td>
+      <td><b>${sp}</b> ${r.b.comp?compIco(r.b.comp,20):""} ${badges.join(" ")}${pl}</td>
       <td><b>${eur(r.stake)}</b></td>
       <td>${r.fOdds.toFixed(2)}</td>
-      <td>${resLabel}</td>
+      <td>${resLabel}${legInfo}</td>
       <td>${netHtml}</td>
       <td style="white-space:nowrap">${acts}<button class="s ghost" data-a="d" data-i="${i}">🗑</button></td>
     </tr>`;
@@ -1533,14 +1730,14 @@ function renderRowHTML(r,compact){
     ?`<b>${r.fOdds.toFixed(2)}</b> <small style="color:var(--mu)">(${r.b.odds})</small>`
     :`<input type="number" min="1.01" step="0.01" data-f="odds" data-i="${i}" value="${r.b.odds}" style="width:74px">`;
 
-  return `<tr class="${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}">
+  return `<tr class="rowclk ${isWin?"won":isGreyLoss?"lost-fb":isLoss?"lost":""}" data-bet="${i}">
     <td><input type="date" data-f="date" data-i="${i}" value="${r.b.date}"></td>
-    <td><select data-f="sport" data-i="${i}">${sportOpts}</select> ${badges.join(" ")}${SPK[sp]?`<div class="rowcomp">${compIco(r.b.comp,22)}<select data-f="comp" data-i="${i}"><option value="">Competición…</option>${compOpts(SPK[sp],r.b.comp)}</select></div>`:""}</td>
+    <td><select data-f="sport" data-i="${i}">${sportOpts}</select> ${badges.join(" ")}${pl}${SPK[sp]?`<div class="rowcomp">${compIco(r.b.comp,22)}<select data-f="comp" data-i="${i}"><option value="">Competición…</option>${compOpts(SPK[sp],r.b.comp)}</select></div>`:""}</td>
     <td>${eur(r.before)}</td>
     <td><b>${eur(r.stake)}</b></td>
     <td>${oddsDisplay}</td>
     <td class="pos">+${eur(r.pot)}</td>
-    <td>${resLabel}</td>
+    <td>${resLabel}${legInfo}</td>
     <td>${netHtml}</td>
     <td><b>${eur(r.after)}</b></td>
     <td style="white-space:nowrap">${acts}<button class="s ghost" data-a="d" data-i="${i}">🗑</button></td>
@@ -1566,12 +1763,13 @@ function rMain(c){
   if(c.fb<=0&&$("nIsFb").checked)$("nIsFb").checked=false;
   $("nIsFb").disabled=c.fb<=0;
 
-  updateNext(c);
+  updateNext(c);fillBooks();
 
   const recentBets=c.rows.filter(r=>r.type==="bet").slice(-4).reverse();
   $("tbRecent").innerHTML=recentBets.length
     ?recentBets.map(r=>renderRowHTML(r,true)).join("")
     :`<tr><td colspan="7" class="empty">Aún no has apuntado ninguna apuesta.</td></tr>`;
+  $("rList").innerHTML=recentBets.length?recentBets.map(r=>betCardHTML(r,true)).join(""):`<div class="empty">Aún no has apuntado ninguna apuesta.</div>`;
 }
 
 function rHistory(c){
@@ -1608,8 +1806,29 @@ function rHistory(c){
     html+=renderRowHTML(r,false);
   });
   $("tb").innerHTML=html;
+  let hl=`<div class="bcard ini"><div class="bc-top"><span style="font-size:22px">🏦</span><div class="bc-main"><b>Bank inicial</b><small>Edítalo aquí</small></div><input id="bank0m" type="${S.hideMoney?"password":"number"}" inputmode="decimal" min="0" step="0.01" value="${S.bank0||""}" style="width:100px;text-align:right"></div></div>`;
+  c.rows.slice().reverse().forEach(r=>{
+    if(r.type!=="bet"){
+      if(hFilter!=="all")return;
+      const lab=r.type==="dep"?"💰 Ingreso":r.type==="gift"?"🎁 Freebet regalada":"🏧 Retirada";
+      const amt=r.type==="wd"?`<b class="neg">−${eur(r.out)}</b>`:`<b class="pos">+${eur(r.b.amount)}</b>`;
+      hl+=`<div class="bcard mov"><div class="bc-top"><div class="bc-main"><b>${lab}</b><small>${fdate(r.b.date)}</small></div><div class="bc-right">${amt}</div><button class="s ghost" data-a="d" data-i="${r.i}">🗑</button></div></div>`;
+      return;
+    }
+    if(hFilter==="open"&&r.b.res)return;
+    if(hFilter==="w"&&r.b.res!=="w"&&!(r.b.res==="co"&&r.net>=0))return;
+    if(hFilter==="l"&&r.b.res!=="l"&&!(r.b.res==="co"&&r.net<0))return;
+    hl+=betCardHTML(r,true);
+  });
+  $("hList").innerHTML=hl;
 }
 
+function fbHint(stake,pot,avail,tg){
+  if(stake<=0)return "Freebet";
+  const k=Math.max(1,Math.floor(avail/stake+0.01));
+  if(pot>=tg-0.01)return `🎁 Si ganas recuperas los ${eur(tg)}`+(k>1?` · ${k} intentos de ${eur(stake)}`:"");
+  return `🎁 Cuota baja: si ganas solo recuperas el ${Math.round(pot/tg*100)}% (${eur(pot)} de ${eur(tg)})`;
+}
 function updateNext(c){
   if(!c)c=calc();
   const baseO=num($("nOdds").value);
@@ -1624,7 +1843,7 @@ function updateNext(c){
     const sp0=$("nSport").value,cp0=SPK[sp0]?$("nComp").value:"";
     const mm=stakeMult(sp0,cp0,c);
     const p=Math.min(1,pctFor(fO)*mm.m);
-    const autoStake=isFb?rnd(avail):rnd(avail*p);
+    const autoStake=isFb?fbStake(fO,avail,c.fbTarget):rnd(avail*p);
     const stake=custom>0?custom:autoStake;
     const pot=rnd(stake*(fO-1));
     const ret=isFb?pot:rnd(stake*fO);
@@ -1635,7 +1854,7 @@ function updateNext(c){
     $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" €":"Automático";
     $("nPct").textContent=custom>0
       ?`Manual (${avail>0?(stake/avail*100).toFixed(1):0}%)`
-      :isFb?`100% Freebet`:`${(p*100).toFixed(1)}% del bank`+(mm.roi.m!==1?` · ROI ${mm.roi.name} ×${mm.roi.m.toFixed(2)}`:"")+(mm.sk.m!==1?` · racha (${streakLbl(mm.si).replace(/^\S+ /,"")}) ×${mm.sk.m.toFixed(2)}`:"");
+      :isFb?fbHint(stake,pot,avail,c.fbTarget>0.005?c.fbTarget:c.fb):`${(p*100).toFixed(1)}% del bank`+(mm.roi.m!==1?` · ROI ${mm.roi.name} ×${mm.roi.m.toFixed(2)}`:"")+(mm.sk.m!==1?` · racha (${streakLbl(mm.si).replace(/^\S+ /,"")}) ×${mm.sk.m.toFixed(2)}`:"");
     $("nPot").textContent="+"+eur(pot);
     $("nRet").textContent=isFb?`Neto: ${eur(ret)}`:`Cobras: ${eur(ret)}`;
     $("nAfterWin").textContent=eur(afterWin);
@@ -1694,6 +1913,7 @@ function rStats(c){
     kp("Ingresado",eur(dep))+
     kp("Retirado",eur(wd));
 
+  rCombo(bets,isW);
   const mk=()=>({n:0,w:0,staked:0,net:0});
   const addTo=(d,r)=>{d.n++;if(isW(r))d.w++;if(!r.isFb&&r.b.res!=="v")d.staked+=r.stake;d.net+=r.net};
   const bySport={};
@@ -1927,7 +2147,7 @@ function rSp(){
   else{const n=st?st.n:0;note=`Faltan datos: ${n} de ${ROI_MIN} apuestas cerradas necesarias para ajustar el stake.`+(mm.name?` Mientras tanto se usa <b>×${mm.m.toFixed(2)}</b> por el ROI de ${mm.name}.`:` Mientras tanto el stake no se modifica (×1.00).`);}
   const rowsH=rs.slice().reverse().map(r=>{
     const lab=r.net===null?"En juego":LBL(r),cls=r.net===null?"":cl(r.net);
-    return `<tr><td>${dm(r.date)}</td><td class="r">${r.fOdds.toFixed(2)}</td><td class="r">${r.isFb?"🎁 ":""}${eur(r.stake)}</td><td>${lab}</td><td class="r ${cls}"><b>${r.net===null?"—":sg(r.net)}</b></td></tr>`;
+    return `<tr class="clk" data-bet="${r.i}"><td>${dm(r.date)}</td><td class="r">${r.fOdds.toFixed(2)}</td><td class="r">${r.isFb?"🎁 ":""}${eur(r.stake)}</td><td>${lab}</td><td class="r ${cls}"><b>${r.net===null?"—":sg(r.net)}</b></td></tr>`;
   }).join("");
   $("spBody").innerHTML=
     `<div class="mk">`+
@@ -1984,9 +2204,10 @@ function rHome(c){
   const cRow=(x,tag)=>`<div class="hrow"><div class="gr">${compIco(x.ci,22)}${CMAP[x.ci].name}</div><span class="mu">${x.st.n} ap.</span><b class="${cl(x.mu.roi)}">${x.mu.roi.toFixed(1)}%</b><span class="mu">${tag}</span></div>`;
   const last=c.rows.filter(r=>r.type==="bet").slice(-6).reverse();
   const bRow=r=>{const k=r.b.sport||r.b.note||"⚽ Fútbol",lab=r.net===null?"En juego":LBL(r);
-    return `<div class="hrow"><span class="mu">${dm(r.date)}</span><div class="gr">${r.b.comp&&CMAP[r.b.comp]?compIco(r.b.comp,22)+CMAP[r.b.comp].name:spChip(k)+k.replace(/^[^\p{L}\p{N}]+/u,"")}</div><span class="mu">@${r.fOdds.toFixed(2)}</span><span class="mu">${lab}</span><b class="${r.net===null?"":cl(r.net)}">${r.net===null?eur(r.stake):sg(r.net)}</b></div>`};
+    return `<div class="hrow rowclk" data-bet="${r.i}"><span class="mu">${dm(r.date)}</span><div class="gr">${r.b.comp&&CMAP[r.b.comp]?compIco(r.b.comp,22)+CMAP[r.b.comp].name:spChip(k)+k.replace(/^[^\p{L}\p{N}]+/u,"")}</div><span class="mu">@${r.fOdds.toFixed(2)}</span><span class="mu">${lab}</span><b class="${r.net===null?"":cl(r.net)}">${r.net===null?eur(r.stake):sg(r.net)}</b></div>`};
   $("homeBody").innerHTML=
-    `<button class="cta" data-go="main"><span>🎯 Apostar ahora<small>Stake sugerido según tu bank, ROI y racha</small></span><span>→</span></button>`+
+    `<div class="acts-big"><button class="cta" data-go="main"><span>➕ Apuntar apuesta<small>Te digo cuánto meter</small></span><span class="arr">→</span></button><button class="cta alt" data-money="1"><span>💰 Ingresar dinero<small>Depósito, retirada o freebet</small></span></button></div>`+
+    (open.length?`<div class="card"><h3 class="hh">⏳ Cómo van tus apuestas <span style="color:var(--mu);font-weight:500;font-size:12px">· toca una para ver el resumen</span></h3>${open.map(r=>betCardHTML(r,true)).join("")}</div>`:"")+
     `<div class="kpis" style="margin-top:0">`+
       kp("💰 Bank total",eur(cur),"",`Líquido ${eur(c.bank)} · Freebets ${eur(c.fb)}`)+
       kp("📊 Beneficio neto",sg(prof),cl(prof),(g>0?"+":"")+g.toFixed(1)+"% crecimiento")+
@@ -2001,10 +2222,13 @@ function rHome(c){
         (comps.length?cRow(comps[0],"mejor")+(comps.length>1?cRow(comps[comps.length-1],"peor"):"")+`<button class="s ghost" data-go="roi" style="margin-top:10px">Gestión de ROI →</button>`:`<div class="empty" style="padding:10px">Aparecerán con 5+ apuestas cerradas en una competición.</div>`)+
       `</div>`+
     `</div>`+
-    (open.length?`<div class="card"><h3 class="hh">⏳ Apuestas en juego</h3>${open.map(bRow).join("")}</div>`:"")+
     `<div class="card"><h3 class="hh">🕒 Últimas apuestas</h3>${last.length?last.map(bRow).join("")+`<button class="s ghost" data-go="history" style="margin-top:10px">Ver historial →</button>`:`<div class="empty" style="padding:10px">Aún no has apuntado ninguna apuesta.</div>`}</div>`;
 }
-$("homeBody").onclick=e=>{const b=e.target.closest("[data-go]");if(b)showTab(b.dataset.go)};
+$("homeBody").onclick=e=>{
+  const b=e.target.closest("[data-go]");if(b){showTab(b.dataset.go);return}
+  if(e.target.closest("[data-money]")){openMoney();return}
+  handleTableAction(e);
+};
 
 /* ---------- Gestión de ROI ---------- */
 let roiOpen={};
@@ -2163,6 +2387,11 @@ function rTools(){
     else{
       const p=pWin(O,m),ev=F*p*(O-1),rec=Math.max(1.05,(1-m)/minP),recEv=F*fbConv(rec,m);
       const list=[...new Set([1.5,2,3,4,5,8,10,15,20,+O.toFixed(2),+rec.toFixed(2)])].sort((a,b)=>a-b);
+      const plan=o=>{const st=o<=2?F:rnd(F/(o-1)),k=Math.max(1,Math.floor(F/st+0.01)),pp=pWin(o,m);return{st,k,pr:1-Math.pow(1-pp,k),got:rnd(st*(o-1))}};
+      const plist=[...new Set([2,2.5,3,4,5,6,8,10,+O.toFixed(2)])].sort((a,b)=>a-b);
+      const planHtml=`<h4 style="margin:16px 0 6px">🧮 Cómo gastarla para recuperarla (tramo desde cuota 2)</h4><div class="tw"><table class="pt" style="min-width:480px"><thead><tr><th>Cuota</th><th class="r">Apuesta por intento</th><th class="r">Intentos</th><th class="r">Cobras si sale</th><th class="r">Prob. de recuperarla</th></tr></thead><tbody>`+
+        plist.map(o=>{const q=plan(o);return `<tr class="${Math.abs(o-O)<0.005?"hl":""}"><td><b>${o.toFixed(2)}</b>${Math.abs(o-O)<0.005?" ← tu cuota":""}</td><td class="r">${eur(q.st)}</td><td class="r">${q.k}</td><td class="r ${q.got>=F-0.01?"pos":"neu"}">${eur(q.got)}</td><td class="r">${pc(q.pr)}</td></tr>`}).join("")+
+        `</tbody></table></div><p class="tl-note">Con cuota ≥ 2 apuestas solo lo necesario para que una verde te devuelva el importe completo de la freebet; si pierdes, sigues con lo que queda. Por debajo de 2 no se puede recuperar entera con una sola apuesta.</p>`;
       $("fbOut").innerHTML=`<div class="kpis" style="margin:0 0 12px">`+
         kp("Ganancia si sale",sg(rnd(F*(O-1))),"pos","cobras solo la ganancia")+
         kp("Prob. de ganar",pc(p),"",`${pc(1-p)} de quedarte en 0`)+
@@ -2170,7 +2399,7 @@ function rTools(){
         kp(`Cuota para ≥${Math.round(minP*100)}%`,rec.toFixed(2),"",`valor esperado ${pc(fbConv(rec,m))} (${eur(rnd(recEv))})`)+
         `</div><div class="tw"><table class="pt" style="min-width:480px"><thead><tr><th>Cuota</th><th class="r">Prob. de ganar</th><th class="r">Ganancia si sale</th><th class="r">Valor esperado</th><th class="r">% de la freebet</th></tr></thead><tbody>`+
         list.map(o=>{const pp=pWin(o,m),e=F*pp*(o-1);return `<tr class="${Math.abs(o-O)<0.005?"hl":""}"><td><b>${o.toFixed(2)}</b>${Math.abs(o-O)<0.005?" ← tu cuota":Math.abs(o-rec)<0.005?" ← recomendada":""}</td><td class="r">${pc(pp)}</td><td class="r pos">${sg(rnd(F*(o-1)))}</td><td class="r ${cl(e)}">${sg(rnd(e))}</td><td class="r">${pc(e/F)}</td></tr>`}).join("")+
-        `</tbody></table></div><p class="tl-note">El valor esperado sube con la cuota porque no arriesgas tu dinero, pero la probabilidad de ganar baja. Las casas suelen cobrar más margen en cuotas altas, así que en la práctica el valor real de las cuotas muy altas es algo menor que el mostrado.</p>`;
+        `</tbody></table></div><p class="tl-note">El valor esperado sube con la cuota porque no arriesgas tu dinero, pero la probabilidad de ganar baja. Las casas suelen cobrar más margen en cuotas altas, así que en la práctica el valor real de las cuotas muy altas es algo menor que el mostrado.</p>`+planHtml;
     }
   }
 
@@ -2241,7 +2470,8 @@ function rCal(c){
       body+=`<span>${x.n} ${x.n===1?"apuesta":"apuestas"}${pend&&x.closed?` · ${pend} en juego`:""}</span>`;
     }
     if(ds===today())cls+=" tod";
-    cells+=`<div class="${cls}"><i>${d}</i>${body}</div>`;
+    if(ds===calDay)cls+=" sel";
+    cells+=`<div class="${cls}"${x?` data-day="${ds}"`:""}><i>${d}</i>${body}</div>`;
   }
   $("calBody").innerHTML=
     `<div class="cal-nav"><button class="s ghost" data-cal="prev">◀</button>`+
@@ -2251,12 +2481,15 @@ function rCal(c){
     `<div><small>Apuestas</small><b>${nb}</b></div>`+
     `<div><small>Días en verde / rojo</small><b><span class="pos">${dw}</span> / <span class="neg">${dl}</span></b></div></div>`+
     `<div class="cal-wd">${["L","M","X","J","V","S","D"].map(t=>`<span>${t}</span>`).join("")}</div>`+
-    `<div class="cal-grid">${cells}</div>`;
+    `<div class="cal-grid">${cells}</div>`+dayDetail(c);
 }
 $("calBody").onclick=e=>{
+  const dd=e.target.closest("[data-day]");
+  if(dd&&!e.target.closest("button")){calDay=calDay===dd.dataset.day?null:dd.dataset.day;render();return}
+  if(e.target.closest("[data-bet],[data-a]")){handleTableAction(e);return}
   const b=e.target.closest("[data-cal]");if(!b)return;
   const [y,m]=calM.split("-").map(Number),d=new Date(y,m-1+(b.dataset.cal==="prev"?-1:1),1);
-  calM=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render();
+  calM=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");calDay=null;render();
 };
 $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render()}};
 
@@ -2264,6 +2497,7 @@ $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render(
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $("navMore").classList.toggle("on",["roi","tools","cal","ladder","cfg"].includes(t));$("moreSheet").hidden=true;window.scrollTo(0,0);
   ["home","main","history","stats","roi","tools","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
@@ -2333,6 +2567,189 @@ $("nSport").addEventListener("change",()=>{fillComps();updateNext()});
 $("nComp").addEventListener("change",()=>{$("nCompIco").innerHTML=compIco($("nComp").value,36);updateNext()});
 fillComps();
 
+/* ===== Selecciones de la combinada (formulario) ===== */
+function renderLegs(){
+  const on=$("nSport").value===COMBO;
+  $("legsBox").hidden=!on;
+  if(!on)return;
+  if(!newLegs.length)newLegs=[{sp:"⚽ Fútbol",d:"",o:""},{sp:"⚽ Fútbol",d:"",o:""}];
+  $("legsList").innerHTML=newLegs.map((l,k)=>`<div class="leg-row"><span class="leg-n">${k+1}</span><select class="leg-sp" data-lk="sp" data-k="${k}">${LEG_SPORTS.map(x=>`<option value="${escH(x)}" ${x===l.sp?"selected":""}>${x}</option>`).join("")}</select><input class="leg-pk" data-lk="d" data-k="${k}" type="text" maxlength="60" placeholder="Pick (opcional)" value="${escH(l.d)}"><input class="leg-od" data-lk="o" data-k="${k}" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="Cuota" value="${escH(l.o)}"><button type="button" class="leg-dl" data-ldel="${k}" title="Quitar">✕</button></div>`).join("");
+  $("legsCount").textContent=newLegs.length+(newLegs.length===1?" selección":" selecciones");
+}
+function legsAuto(){
+  const all=newLegs.length>0&&newLegs.every(l=>num(l.o)>1);
+  if(all){const pr=newLegs.reduce((a,l)=>a*num(l.o),1);$("nOdds").value=(Math.round(pr*100)/100).toFixed(2);$("legsHint").textContent="Cuota total: "+pr.toFixed(2);updateNext()}
+  else $("legsHint").textContent="Si pones la cuota de cada una, calculo la total.";
+}
+$("legsList").addEventListener("input",e=>{const t=e.target,k=+t.dataset.k;if(!t.dataset.lk||!newLegs[k])return;newLegs[k][t.dataset.lk]=t.value;if(t.dataset.lk==="o")legsAuto()});
+$("legsList").addEventListener("click",e=>{const b=e.target.closest("[data-ldel]");if(!b)return;newLegs.splice(+b.dataset.ldel,1);renderLegs();legsAuto()});
+$("addLeg").onclick=()=>{const last=newLegs[newLegs.length-1];newLegs.push({sp:last?last.sp:"⚽ Fútbol",d:"",o:""});renderLegs()};
+$("nSport").addEventListener("change",renderLegs);
+function fillBooks(){$("bookList").innerHTML=[...new Set(S.bets.map(b=>b.book).filter(Boolean))].map(b=>`<option value="${escH(b)}">`).join("")}
+
+/* ===== Tarjetas y resumen de apuesta ===== */
+function betStatus(r){
+  const b=r.b;
+  const grey=(b.res==="l"&&(r.isFb||b.refundFb))||b.res==="v";
+  const win=b.res==="w"||(b.res==="co"&&r.net>0);
+  const label=!b.res?"⏳ En juego":b.res==="w"?"✅ Verde":b.res==="v"?"⚪ Nula":b.res==="co"?"💵 Cashout":b.refundFb?"⚪ Reembolso FB":(r.isFb&&b.res==="l")?"⚪ Roja (FB)":"❌ Roja";
+  return {grey,win,label,cls:!b.res?"open":win?"won":grey?"grey":"lost"};
+}
+function betTitle(b,sp){return b.pick||b.ev||(b.legs&&b.legs.length?"Combinada de "+b.legs.length:spName(sp))}
+function betCardHTML(r,acts){
+  const b=r.b,i=r.i,sp=b.sport||b.note||"⚽ Fútbol",s=betStatus(r);
+  const sub=[dm(r.date),b.comp&&CMAP[b.comp]?CMAP[b.comp].name:((b.ev&&b.pick)?b.ev:"")].filter(Boolean).join(" · ");
+  const lf=(b.legs||[]).filter(l=>l.r==="l").length;
+  const right=r.net===null?`<b>${eur(r.stake)}</b><small>${s.label}</small>`:`<b class="${s.grey?"neu":cl(r.net)}">${r.net===0?"0,00 €":sg(r.net)}</b><small>${s.label}</small>`;
+  const meta=`<span><b>${eur(r.stake)}</b> @ <b>${r.fOdds.toFixed(2)}</b></span>`+
+    (r.net===null?`<span>→ ${r.isFb?"ganas":"cobras"} <b class="pos">${eur(r.isFb?r.pot:r.stake+r.pot)}</b></span>`:"")+
+    (r.isFb?`<span class="badge fb">FB</span>`:"")+(b.boost>0?`<span class="badge boost">+${b.boost}%</span>`:"")+
+    (b.refundFb?`<span class="badge ref">+${eur(r.stake)} FB</span>`:"")+
+    (b.legs&&b.legs.length?`<span class="legbadge">🎲 ${b.legs.length} sel.${b.res==="l"&&lf?` · ${lf} fallada${lf>1?"s":""}`:""}</span>`:"");
+  const a=(acts&&!b.res)?`<div class="bc-acts"><button class="w" data-a="w" data-i="${i}">✅ Ganada</button><button class="l" data-a="l" data-i="${i}">❌ Perdida</button><button class="ghost" data-bet="${i}">⋯ Más</button></div>`:"";
+  return `<div class="bcard ${s.cls}" data-bet="${i}"><div class="bc-top"><span>${spChip(sp)}</span><div class="bc-main"><b>${escH(betTitle(b,sp))}</b><small>${escH(sub)}</small></div><div class="bc-right">${right}</div></div><div class="bc-meta">${meta}</div>${a}</div>`;
+}
+function dayDetail(c){
+  if(!calDay)return "";
+  const rs=c.rows.filter(r=>r.type==="bet"&&r.date===calDay);
+  return `<h4 class="hh" style="margin:16px 0 8px">📅 ${fdate(calDay)}</h4>`+(rs.length?rs.map(r=>betCardHTML(r,true)).join(""):`<div class="empty">Sin apuestas ese día.</div>`);
+}
+function openBet(i,mode){if(!S.bets[i])return;bmI=i;bmMode=mode||"";bmFailed=[];$("betModal").hidden=false;renderBetModal()}
+function closeBet(){$("betModal").hidden=true;bmI=null;bmMode="";bmFailed=[]}
+function renderBetModal(){
+  if(bmI==null||$("betModal").hidden)return;
+  const c=calc(),r=c.rows.find(x=>x.type==="bet"&&x.i===bmI);
+  if(!r){closeBet();return}
+  const b=r.b,sp=b.sport||b.note||"⚽ Fútbol",s=betStatus(r),closed=r.net!==null;
+  const lostMode=bmMode==="lost"||bmMode==="lostfb";
+  $("bmTitle").innerHTML=`${spChip(sp)} <span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${escH(betTitle(b,sp))}</span>`;
+  const chip=`<span class="bm-chip ${!b.res?"o":s.win?"w":s.grey?"g":"l"}">${s.label}</span>`;
+  const big=closed?`<div class="big ${s.grey?"neu":cl(r.net)}">${r.net===0?"0,00 €":sg(r.net)}</div><small>Resultado</small>`:`<div class="big pos">+${eur(r.pot)}</div><small>Ganancia si sale verde</small>`;
+  const cell=(l,v,full)=>v?`<div class="${full?"full":""}"><small>${l}</small><b>${v}</b></div>`:"";
+  const cname=b.comp&&CMAP[b.comp]?" · "+CMAP[b.comp].name:"";
+  let dl="";
+  dl+=cell("Fecha",fdate(b.date));
+  dl+=cell("Deporte",escH(sp)+escH(cname));
+  dl+=cell("Importe",eur(r.stake)+(r.isFb?" 🎁 freebet":""));
+  dl+=cell("Cuota",r.fOdds.toFixed(2)+(b.boost>0?` <small style="display:inline">(base ${b.odds}, +${b.boost}%)</small>`:""));
+  dl+=cell(r.isFb?"Ganas (la freebet no se devuelve)":"Si sale cobras",eur(r.isFb?r.pot:r.stake+r.pot));
+  dl+=cell("Prob. de la casa",(100/r.fOdds).toFixed(1)+"%"+(b.prob?` · la tuya ${b.prob}%`:""));
+  if(b.res==="co")dl+=cell("Cashout cobrado",eur(b.cashout||0));
+  dl+=cell("Bank",closed?`${eur(r.before)} → ${eur(r.after)}`:`Antes: ${eur(r.before)}`,true);
+  dl+=cell("Evento",escH(b.ev),true);
+  dl+=cell("Pick / mercado",escH(b.pick),true);
+  dl+=cell("Casa de apuestas",escH(b.book));
+  dl+=cell("Notas",escH(b.memo).replace(/\n/g,"<br>"),true);
+  let legs="";
+  if(b.legs&&b.legs.length){
+    const n=b.legs.length,nf=lostMode?bmFailed.length:b.legs.filter(l=>l.r==="l").length;
+    const head=lostMode?`Marca las que fallaron (${nf})`:(b.res==="l"?`Fallaste ${nf} de ${n}`:b.res==="w"?"Todas acertadas":"Pendientes");
+    legs=`<div class="bm-sub"><b>🎯 Selecciones (${n})</b><small>${head}</small></div>`+b.legs.map((l,k)=>{
+      const st=lostMode?(bmFailed.includes(k)?"l":""):(l.r||"");
+      const right=lostMode?`<button data-lg="${k}">${bmFailed.includes(k)?"❌ Falló":"Marcar fallo"}</button>`:(st==="w"?"✅":st==="l"?"❌":"⏳");
+      return `<div class="bm-leg ${st}"><span>${spChip(l.sp)}</span><div class="t"><b>${spName(l.sp)}</b>${l.d?`<small>${escH(l.d)}</small>`:""}</div>${l.o?`<span style="color:var(--mu);font-size:12px">@${(+l.o).toFixed(2)}</span>`:""}${right}</div>`;
+    }).join("");
+    if(!lostMode&&b.res==="l")legs+=`<div class="bm-acts"><button class="ghost" data-ma="editlegs">✏️ Cambiar selecciones falladas</button></div>`;
+  }
+  let acts="";
+  if(lostMode)acts=`<div class="bm-acts"><button class="l" data-ma="confirm" ${bmFailed.length?"":"disabled"}>Confirmar perdida${bmFailed.length?` (${bmFailed.length} fallada${bmFailed.length>1?"s":""})`:""}</button><button class="ghost" data-ma="cancel">Cancelar</button></div>`;
+  else if(!b.res)acts=`<div class="bm-acts"><button class="w" data-ma="w">✅ Ganada</button><button class="l" data-ma="l">❌ Perdida</button><button class="co-btn" data-ma="co">💵 Cashout</button><button class="ghost" data-ma="v">⚪ Nula</button>${r.isFb?"":`<button class="fb-btn" data-ma="fb">🎁 Reembolso FB</button>`}</div>`;
+  else acts=`<div class="bm-acts"><button class="ghost" data-ma="p">↩️ Reabrir</button></div>`;
+  const inp=(l,f,v,ph,type)=>`<div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">${l}</label><input type="${type||"text"}" data-mf="${f}" value="${escH(v||"")}" ${ph?`placeholder="${ph}"`:""} style="width:100%"></div>`;
+  const edit=`<details class="acc bm-edit" ${bmEditOpen?"open":""}><summary>✏️ Editar datos</summary><div class="acc-body"><div class="adv-row">${inp("Evento / partido","ev",b.ev)}${inp("Pick / mercado","pick",b.pick)}${inp("Casa de apuestas","book",b.book)}${inp("Fecha","date",b.date,"","date")}${b.boost>0?"":inp("Cuota","odds",b.odds,"","number").replace("<input ","<input min=\"1.01\" step=\"0.01\" inputmode=\"decimal\" ")}${inp("Mi probabilidad (%)","prob",b.prob,"Opcional","number")}</div><label style="font-size:11.5px;color:var(--mu);display:block;margin:10px 0 4px">Notas</label><textarea data-mf="memo" maxlength="500" rows="2" style="width:100%">${escH(b.memo||"")}</textarea></div></details>`;
+  const hero=`<div class="bm-hero"><div>${big}</div>${chip}</div>`,dlH=`<div class="bm-dl">${dl}</div>`,delB=`<div class="bm-acts"><button class="ghost" data-ma="d">🗑 Eliminar apuesta</button></div>`;
+  $("bmBody").innerHTML=lostMode?hero+legs+acts+dlH+edit+delB:hero+dlH+legs+acts+edit+delB;
+}
+$("bmBody").addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("bm-edit"))bmEditOpen=e.target.open},true);
+$("bmBody").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||bmI==null)return;
+  const bt=S.bets[bmI];if(!bt)return;
+  if(b.dataset.lg!=null){const k=+b.dataset.lg,p=bmFailed.indexOf(k);if(p>=0)bmFailed.splice(p,1);else bmFailed.push(k);renderBetModal();return}
+  const a=b.dataset.ma;if(!a)return;
+  if(a==="cancel"){bmMode="";bmFailed=[];renderBetModal();return}
+  if(a==="editlegs"){bmMode=bt.refundFb?"lostfb":"lost";bmFailed=(bt.legs||[]).map((l,k)=>l.r==="l"?k:-1).filter(k=>k>=0);renderBetModal();return}
+  if(a==="confirm"){
+    if(!bmFailed.length)return;
+    pushUndo();bt.res="l";bt.refundFb=bmMode==="lostfb";delete bt.cashout;legsSet(bt,bmFailed);
+    bmMode="";bmFailed=[];save();render();renderBetModal();return;
+  }
+  if((a==="l"||a==="fb")&&bt.legs&&bt.legs.length){bmMode=a==="fb"?"lostfb":"lost";bmFailed=[];renderBetModal();return}
+  if(a==="d"){if(!confirm("¿Eliminar esta apuesta?"))return;pushUndo();doAct(bmI,"d");closeBet();save();render();return}
+  pushUndo();
+  if(!doAct(bmI,a)){undoSnapshot=null;$("undoToast").hidden=true;return}
+  save();render();renderBetModal();
+});
+function setBetOdds(i,newO){
+  const bt=S.bets[i];if(!bt)return;
+  newO=Math.max(1.01,newO);
+  if(!bt.res){
+    const cc=calc(),r=cc.rows.find(x=>x.i===i&&x.type==="bet");
+    if(r)bt.stake=r.isFb?fbStake(effOdds(newO,bt.boost||0),r.fbBefore,r.fbTBefore):rnd(r.before*Math.min(1,pctFor(effOdds(newO,bt.boost||0))*multFor(bt.sport||"⚽ Fútbol",bt.comp,roiAll(cc.rows)).m));
+  }
+  bt.odds=newO;
+}
+$("bmBody").addEventListener("change",e=>{
+  const t=e.target,f=t.dataset.mf;if(!f||bmI==null||!S.bets[bmI])return;
+  const bt=S.bets[bmI];
+  if(f==="odds"){pushUndo();setBetOdds(bmI,num(t.value));save();render();renderBetModal();return}
+  if(f==="date"){if(t.value){pushUndo();bt.date=t.value;save();render();renderBetModal()}return}
+  if(f==="prob"){const p=num(t.value);if(p>0&&p<100)bt.prob=p;else delete bt.prob;save();render();renderBetModal();return}
+  const v=t.value.trim().slice(0,f==="memo"?500:80);
+  if(v)bt[f]=v;else delete bt[f];
+  save();render();
+});
+$("bmClose").onclick=closeBet;
+$("betModal").onclick=e=>{if(e.target===$("betModal"))closeBet()};
+$("spBody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-bet]");if(tr)openBet(+tr.dataset.bet)});
+
+/* ===== Estadísticas de combinadas ===== */
+function rCombo(bets,isW){
+  const cb=bets.filter(r=>r.b.legs&&r.b.legs.length);
+  if(!cb.length){$("comboStats").innerHTML="";return}
+  const w=cb.filter(isW).length,l=cb.filter(r=>r.b.res==="l"||(r.b.res==="co"&&r.net<0)).length;
+  const per={};let hit=0,miss=0,near=0,lostN=0,tot=0;
+  cb.forEach(r=>{
+    tot+=r.b.legs.length;
+    r.b.legs.forEach(g=>{if(g.r!=="w"&&g.r!=="l")return;const d=per[g.sp]||(per[g.sp]={w:0,l:0});if(g.r==="w"){d.w++;hit++}else{d.l++;miss++}});
+    if(r.b.res==="l"){lostN++;if(r.b.legs.filter(g=>g.r==="l").length===1)near++}
+  });
+  const kp=(t,v,k)=>`<div><small>${t}</small><b class="${k||""}">${v}</b></div>`;
+  const keys=Object.keys(per).sort((a,b)=>(per[b].w+per[b].l)-(per[a].w+per[a].l));
+  const acc=(a,b)=>a+b?Math.round(a/(a+b)*100):0;
+  $("comboStats").innerHTML=`<div class="card"><h3 class="hh">🎲 Combinadas y selecciones</h3><div class="mk">`+
+    kp("Combinadas cerradas",cb.length)+kp("Verdes / Rojas",w+" / "+l)+kp("% acierto combinada",acc(w,l)+"%")+
+    kp("Selecciones jugadas",tot)+kp("Acertadas / Falladas",hit+" / "+miss)+kp("% acierto selección",acc(hit,miss)+"%")+
+    kp("Media por combinada",(tot/cb.length).toFixed(1))+kp("Perdidas por 1 sola",lostN?near+" de "+lostN:"—",near?"neg":"")+`</div>`+
+    (keys.length?`<div style="overflow-x:auto"><table class="pt"><thead><tr><th>Deporte</th><th class="r">Sel.</th><th class="r">✅</th><th class="r">❌</th><th class="r">Acierto</th></tr></thead><tbody>`+keys.map(k=>{const d=per[k],a=acc(d.w,d.l);return `<tr><td><div class="sp">${spChip(k)}${spName(k)}</div></td><td class="r">${d.w+d.l}</td><td class="r pos">${d.w}</td><td class="r neg">${d.l}</td><td class="r"><b>${a}%</b><div class="mini"><i style="width:${a}%;background:var(${a>=50?"--g":"--r"})"></i></div></td></tr>`}).join("")+`</tbody></table></div>`:"")+
+    `<p class="mnote" style="margin:12px 0 0">Cada selección cuenta para su deporte. Las apuestas anuladas o con cashout no puntúan sus selecciones.</p></div>`;
+}
+
+/* ===== Mover dinero ===== */
+function openMoney(){
+  const c=calc();
+  $("mInfo").textContent="Disponible: "+eur(c.bank)+(c.fb>0?" · Freebets: "+eur(c.fb):"");
+  $("moneyModal").hidden=false;
+  setTimeout(()=>$("mAmt").focus(),50);
+}
+function closeMoney(){$("moneyModal").hidden=true}
+function moneyDo(btn){
+  $("dAmt").value=$("mAmt").value;$("dDate").value=$("mDate").value;
+  btn.click();
+  if($("dAmt").value===""){$("mAmt").value="";$("mDate").value="";closeMoney()}
+}
+$("mDep").onclick=()=>moneyDo($("dep"));
+$("mWd").onclick=()=>moneyDo($("wdBtn"));
+$("mGift").onclick=()=>moneyDo($("giftBtn"));
+$("mnClose").onclick=closeMoney;
+$("moneyModal").onclick=e=>{if(e.target===$("moneyModal"))closeMoney()};
+$("moneyBtn").onclick=openMoney;
+
+/* ===== Menú "Más" (móvil) ===== */
+$("navMore").onclick=()=>{$("moreSheet").hidden=!$("moreSheet").hidden};
+$("moreSheet").onclick=e=>{const b=e.target.closest("[data-t]");if(b)showTab(b.dataset.t);else if(e.target===$("moreSheet"))$("moreSheet").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("betModal").hidden)closeBet();if(!$("moneyModal").hidden)closeMoney()}});
+renderLegs();
+
 $("add").onclick=()=>{
   const c=calc();
   const baseO=num($("nOdds").value);
@@ -2345,12 +2762,17 @@ $("add").onclick=()=>{
   const fO=effOdds(baseO,boost);
   const avail=isFb?c.fb:c.bank;
   const mm=stakeMult(sport,comp,c);
-  const stake=custom>0?rnd(custom):(isFb?rnd(avail):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
+  const stake=custom>0?rnd(custom):(isFb?fbStake(fO,avail,c.fbTarget):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
   if(stake<=0||stake>avail)return;
 
   pushUndo();
   const prIn=num($("nProb").value);
-  S.bets.push(Object.assign({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},prIn>0&&prIn<100?{prob:prIn}:{}));
+  const extra={};
+  const ev=$("nEv").value.trim(),pick=$("nPick").value.trim(),book=$("nBook").value.trim(),memo=$("nMemo").value.trim();
+  if(ev)extra.ev=ev.slice(0,80);if(pick)extra.pick=pick.slice(0,80);if(book)extra.book=book.slice(0,40);if(memo)extra.memo=memo.slice(0,500);
+  if(sport===COMBO){const lg=newLegs.map(l=>Object.assign({sp:l.sp,d:(l.d||"").trim().slice(0,60)},num(l.o)>1?{o:num(l.o)}:{}));if(lg.length)extra.legs=lg}
+  S.bets.push(Object.assign({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},prIn>0&&prIn<100?{prob:prIn}:{},extra));
+  $("nEv").value="";$("nPick").value="";$("nMemo").value="";newLegs=[];renderLegs();
   $("nCustomStake").value="";
   $("nProb").value="";
   $("nBoost").value="0";
@@ -2390,24 +2812,39 @@ $("reset").onclick=()=>{
   }
 };
 
-function handleTableAction(e){
-  const t=e.target.closest("button");if(!t)return;
-  const i=+t.dataset.i,a=t.dataset.a;
-  pushUndo();
-  if(a==="d")S.bets.splice(i,1);
-  else if(a==="fb"){
-    S.bets[i].res="l";S.bets[i].refundFb=true;
-  }else if(a==="co"){
-    const val=prompt("¿Cuánto cobraste en el Cashout? (€):",S.bets[i].stake);
-    if(val===null){undoSnapshot=null;$("undoToast").hidden=true;return}
-    const coNum=Math.max(0,rnd(num(val.replace(",","."))));
-    S.bets[i].res="co";S.bets[i].cashout=coNum;S.bets[i].refundFb=false;
-  }else{
-    S.bets[i].res=a==="p"?null:a;S.bets[i].refundFb=false;delete S.bets[i].cashout;
+function legsSet(bt,failed){if(!bt.legs)return;bt.legs.forEach((l,k)=>{if(failed)l.r=failed.includes(k)?"l":"w";else delete l.r})}
+function doAct(i,a){
+  const bt=S.bets[i];if(!bt)return false;
+  if(a==="d"){S.bets.splice(i,1);return true}
+  if(a==="fb"){bt.res="l";bt.refundFb=true;return true}
+  if(a==="co"){
+    const val=prompt("¿Cuánto cobraste en el Cashout? (€):",bt.stake);
+    if(val===null)return false;
+    bt.res="co";bt.cashout=Math.max(0,rnd(num(val.replace(",","."))));bt.refundFb=false;legsSet(bt,null);return true;
   }
+  bt.res=a==="p"?null:a;bt.refundFb=false;delete bt.cashout;
+  if(a==="w"&&bt.legs)bt.legs.forEach(l=>{l.r="w"});else if(a!=="l")legsSet(bt,null);
+  return true;
+}
+function handleTableAction(e){
+  const t=e.target.closest("button");
+  if(!t){
+    const el=e.target.closest("[data-bet]");
+    if(el&&!e.target.closest("input,select,label,a,textarea"))openBet(+el.dataset.bet);
+    return;
+  }
+  const a=t.dataset.a,i=+t.dataset.i;
+  if(!a){const el=t.closest("[data-bet]");if(el&&t.dataset.bet!=null)openBet(+el.dataset.bet);return}
+  if(!S.bets[i])return;
+  if((a==="l"||a==="fb")&&S.bets[i].legs&&S.bets[i].legs.length){openBet(i,a==="fb"?"lostfb":"lost");return}
+  pushUndo();
+  if(!doAct(i,a)){undoSnapshot=null;$("undoToast").hidden=true;return}
   save();render();
 }
 $("tb").onclick=handleTableAction;
+$("rList").onclick=handleTableAction;
+$("hList").onclick=handleTableAction;
+$("hList").onchange=e=>{if(e.target.id==="bank0m"){pushUndo();S.bank0=Math.max(0,rnd(num(e.target.value)));save();render()}};
 $("tbRecent").onclick=handleTableAction;
 
 $("tb").onchange=e=>{
@@ -2419,7 +2856,7 @@ $("tb").onchange=e=>{
   if(f==="odds"&&!bt.res){
     const cc=calc(),r=cc.rows.find(x=>x.i===+t.dataset.i&&x.type==="bet");
     const newO=Math.max(1.01,num(t.value));
-    if(r)bt.stake=rnd((r.isFb?r.fbBefore:r.before)*Math.min(1,pctFor(effOdds(newO,bt.boost||0))*multFor(bt.sport||"⚽ Fútbol",bt.comp,roiAll(cc.rows)).m));
+    if(r)bt.stake=r.isFb?fbStake(effOdds(newO,bt.boost||0),r.fbBefore,r.fbTBefore):rnd(r.before*Math.min(1,pctFor(effOdds(newO,bt.boost||0))*multFor(bt.sport||"⚽ Fútbol",bt.comp,roiAll(cc.rows)).m));
   }
   bt[f]=(f==="date"||f==="sport"||f==="comp")?t.value:f==="amount"?Math.max(0,rnd(num(t.value))):Math.max(1.01,num(t.value));
   if(f==="sport")bt.comp="";
