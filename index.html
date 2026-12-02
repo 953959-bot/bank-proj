@@ -2560,7 +2560,7 @@ function rCal(c){
 }
 $("calBody").onclick=e=>{
   const dd=e.target.closest("[data-day]");
-  if(dd&&!e.target.closest("button")){calDay=calDay===dd.dataset.day?null:dd.dataset.day;render();return}
+  if(dd&&!e.target.closest("button")){calDay=calDay===dd.dataset.day?null:dd.dataset.day;render();if(calDay)requestAnimationFrame(()=>{const el=$("dayDetail");if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"})});return}
   if(e.target.closest("[data-bet],[data-a]")){handleTableAction(e);return}
   const b=e.target.closest("[data-cal]");if(!b)return;
   const [y,m]=calM.split("-").map(Number),d=new Date(y,m-1+(b.dataset.cal==="prev"?-1:1),1);
@@ -2708,9 +2708,19 @@ function betCardHTML(r,acts){
   return `<div class="bcard ${s.cls}" data-bet="${i}"><div class="bc-top"><span>${spChip(sp)}</span><div class="bc-main"><b>${escH(betTitle(b,sp))}</b><small>${escH(sub)}</small></div><div class="bc-right">${right}</div></div><div class="bc-meta">${meta}</div>${a}</div>`;
 }
 function dayDetail(c){
-  if(!calDay)return "";
+  if(!calDay)return `<p class="tl-note" style="margin-top:14px">👆 Toca un día para ver qué apuestas ganaste, perdiste o siguen en juego.</p>`;
   const rs=c.rows.filter(r=>r.type==="bet"&&r.date===calDay);
-  return `<h4 class="hh" style="margin:16px 0 8px">📅 ${fdate(calDay)}</h4>`+(rs.length?rs.map(r=>betCardHTML(r,true)).join(""):`<div class="empty">Sin apuestas ese día.</div>`);
+  const dnames=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const dt=new Date(calDay+"T12:00:00"),title=dnames[dt.getDay()]+" "+fdate(calDay);
+  if(!rs.length)return `<div id="dayDetail"><h4 class="hh" style="margin:16px 0 8px">📅 ${title}</h4><div class="empty">Sin apuestas ese día.</div></div>`;
+  const grp={w:[],l:[],o:[],g:[]};
+  rs.forEach(r=>{const st=betStatus(r);(st.cls==="won"?grp.w:st.cls==="lost"?grp.l:st.cls==="open"?grp.o:grp.g).push(r)});
+  const sum=a=>rnd(a.reduce((t,r)=>t+(r.net||0),0));
+  const net=sum(rs.filter(r=>r.net!==null));
+  const sec=(ico,lab,a,showNet)=>a.length?`<div class="bm-sub" style="margin-top:14px"><b>${ico} ${lab} (${a.length})</b>${showNet?`<small class="${cl(sum(a))}" style="font-weight:700">${sg(sum(a))}</small>`:""}</div>`+a.map(r=>betCardHTML(r,true)).join(""):"";
+  return `<div id="dayDetail"><h4 class="hh" style="margin:16px 0 4px">📅 ${title}</h4>`+
+    `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px"><span class="bm-chip w">✅ ${grp.w.length} ganada${grp.w.length===1?"":"s"}</span><span class="bm-chip l">❌ ${grp.l.length} perdida${grp.l.length===1?"":"s"}</span>${grp.o.length?`<span class="bm-chip o">⏳ ${grp.o.length} en juego</span>`:""}${grp.g.length?`<span class="bm-chip g">⚪ ${grp.g.length} nula${grp.g.length===1?"":"s"}/FB</span>`:""}<span class="bm-chip o">Balance: <b class="${cl(net)}">${sg(net)}</b></span></div>`+
+    sec("✅","Ganadas",grp.w,true)+sec("⏳","En juego",grp.o,false)+sec("❌","Perdidas",grp.l,true)+sec("⚪","Nulas / freebet",grp.g,false)+`</div>`;
 }
 function openBet(i,mode){if(!S.bets[i])return;bmI=i;bmMode=mode||"";bmFailed=[];$("betModal").hidden=false;renderBetModal()}
 function closeBet(){$("betModal").hidden=true;bmI=null;bmMode="";bmFailed=[]}
