@@ -544,6 +544,20 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
   .mbody{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
   .leg-row{grid-template-columns:28px 1fr 78px 34px;grid-template-areas:"n sp od dl" "pk pk pk pk"}
 }
+
+.leg{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px}
+.leg-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.leg-top select,.leg-top input,.leg-bot input{min-width:0;padding:8px 9px;font-size:14px;width:100%}
+.leg-n{order:1}.leg-sp{order:2;flex:1 1 120px;width:auto!important}.leg-cp{order:3;flex:1.4 1 170px;width:auto!important}.leg-od{order:4;flex:none;width:78px!important}.leg-dl{order:5}
+.leg-top button{padding:7px 11px;background:var(--pill);color:var(--mu);border:1px solid var(--bd)}
+.leg-bot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.teams-hint{font-size:11px;color:var(--mu);margin:6px 0 0;display:block}
+@media(max-width:820px){
+  .leg-sp{flex:1 1 40%}
+  .leg-cp{order:6;flex:1 1 100%}
+  .leg-bot{grid-template-columns:1fr 1fr}
+  .leg-bot .leg-pk{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -828,10 +842,15 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           <div class="evbox" id="evBox" hidden></div>
 
           <details class="acc" style="margin-top:16px;margin-bottom:0" id="dataAcc">
-            <summary>📝 Datos de la apuesta (evento, pick, casa, notas)</summary>
+            <summary>📝 Datos de la apuesta (equipos, pick, casa, notas)</summary>
             <div class="acc-body">
+              <div class="adv-row" id="teamsRow" style="margin-bottom:10px">
+                <div><label id="lblTa" style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Equipo local</label><input id="nTa" list="mainTeams" type="text" maxlength="40" placeholder="Elige o escribe" style="width:100%" autocomplete="off"></div>
+                <div><label id="lblTb" style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Equipo visitante</label><input id="nTb" list="mainTeams" type="text" maxlength="40" placeholder="Elige o escribe" style="width:100%" autocomplete="off"></div>
+                <datalist id="mainTeams"></datalist>
+                <small class="teams-hint" id="teamsHint" style="grid-column:1/-1"></small>
+              </div>
               <div class="adv-row">
-                <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Evento / partido</label><input id="nEv" type="text" maxlength="80" placeholder="Ej. Athletic – Real Sociedad" style="width:100%"></div>
                 <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Pick / mercado</label><input id="nPick" type="text" maxlength="80" placeholder="Ej. Más de 2.5 goles" style="width:100%"></div>
                 <div><label style="font-size:11.5px;color:var(--mu);display:block;margin-bottom:4px">Casa de apuestas</label><input id="nBook" list="bookList" type="text" maxlength="40" placeholder="Ej. Bet365" style="width:100%"><datalist id="bookList"></datalist></div>
               </div>
@@ -1248,6 +1267,62 @@ const spName=k=>String(k).replace(/^[^\p{L}\p{N}]+/u,"");
 const COMBO="🎲 Combinada / Otro";
 const LEG_SPORTS=SPORTS.filter(x=>x!==COMBO);
 let newLegs=[],bmI=null,bmMode="",bmFailed=[],bmEditOpen=false,calDay=null;
+/* ===== Equipos y jugadores (temporada 2026-27, ranking de nov. 2026) ===== */
+const T_LALIGA=["Alavés","Athletic Club","Atlético de Madrid","Barcelona","Celta de Vigo","Deportivo La Coruña","Elche","Espanyol","Getafe","Levante","Málaga","Osasuna","Racing de Santander","Rayo Vallecano","Real Betis","Real Madrid","Real Sociedad","Sevilla","Valencia","Villarreal"];
+const T_PREMIER=["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Chelsea","Coventry City","Crystal Palace","Everton","Fulham","Hull City","Ipswich Town","Leeds United","Liverpool","Manchester City","Manchester United","Newcastle United","Nottingham Forest","Sunderland","Tottenham Hotspur"];
+const T_SERIEA=["Atalanta","Bologna","Cagliari","Como","Fiorentina","Frosinone","Genoa","Inter","Juventus","Lazio","Lecce","Milan","Monza","Napoli","Parma","Roma","Sassuolo","Torino","Udinese","Venezia"];
+const T_BUNDES=["Augsburg","Bayer Leverkusen","Bayern Múnich","Borussia Dortmund","Borussia Mönchengladbach","Eintracht Frankfurt","Friburgo","Hamburgo","Hoffenheim","Colonia","Mainz 05","Paderborn","RB Leipzig","Schalke 04","SV Elversberg","Union Berlín","Stuttgart","Werder Bremen"];
+const T_LIGUE1=["Angers","Auxerre","Brest","Le Havre","Le Mans","Lens","Lille","Lorient","Lyon","Marsella","Mónaco","Niza","Paris FC","Paris Saint-Germain","Rennes","Estrasburgo","Toulouse","Troyes"];
+const T_UCL=["Paris Saint-Germain","Bayern Múnich","Real Madrid","Liverpool","Inter","Manchester City","Arsenal","Barcelona","Atlético de Madrid","Borussia Dortmund","Roma","Sporting CP","Aston Villa","Oporto","Manchester United","Club Brujas","Real Betis","PSV Eindhoven","Feyenoord","Lille","Bodø/Glimt","Napoli","RB Leipzig","Villarreal","Fenerbahçe","Shakhtar Donetsk","Galatasaray","Slavia Praga","Slovan Bratislava","Stuttgart","AEK Atenas","LASK","Como","Lens","Viking","Sabah"];
+const T_UEL=["Crystal Palace","Bournemouth","Sunderland","Milan","Juventus","Real Sociedad","Celta de Vigo","Hoffenheim","Bayer Leverkusen","Marsella","Rennes","AZ Alkmaar","Torreense","Celje","Celtic","Dinamo Zagreb","Hapoel Beer Sheva","Levski Sofia","Lyon","NEC Nimega","Olympiacos","Sparta Praga","Sturm Graz","Union Saint-Gilloise","Anderlecht","Ararat-Armenia","Benfica","Beşiktaş","Ferencváros","Jagiellonia","Lech Poznań","Lillestrøm","OFI Creta","Omonia","Red Bull Salzburgo","Viktoria Plzeň"];
+const T_NAT=["España","Francia","Inglaterra","Alemania","Italia","Portugal","Países Bajos","Bélgica","Croacia","Suiza","Dinamarca","Austria","Polonia","Ucrania","Serbia","Suecia","Noruega","Turquía","Escocia","Gales","Irlanda","Chequia","Hungría","Grecia","Rumanía","Eslovaquia","Eslovenia","Albania","Georgia","Islandia","Finlandia","Irlanda del Norte","Bosnia y Herzegovina","Israel","Argentina","Brasil","Uruguay","Colombia","Ecuador","Paraguay","Chile","Perú","Venezuela","Bolivia","México","Estados Unidos","Canadá","Costa Rica","Panamá","Jamaica","Honduras","Haití","Curazao","Marruecos","Senegal","Egipto","Argelia","Túnez","Nigeria","Costa de Marfil","Ghana","Camerún","Sudáfrica","Cabo Verde","RD Congo","Japón","Corea del Sur","Irán","Australia","Arabia Saudí","Catar","Uzbekistán","Jordania","Irak","Nueva Zelanda"];
+const T_OTHER={
+ ere:["Ajax","PSV Eindhoven","Feyenoord","AZ Alkmaar","FC Twente","FC Utrecht","NEC Nimega","Sparta Rotterdam","Go Ahead Eagles","SC Heerenveen","Fortuna Sittard","PEC Zwolle","Excelsior","Groningen","NAC Breda","Heracles","Willem II","Telstar"],
+ por:["Benfica","Oporto","Sporting CP","Braga","Vitória de Guimarães","Famalicão","Estoril","Casa Pia","Moreirense","Gil Vicente","Arouca","Rio Ave","Santa Clara","Nacional","Estrela da Amadora","Alverca","Tondela","Torreense"],
+ tur:["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Samsunspor","Göztepe","Konyaspor","Kasımpaşa","Antalyaspor","Kayserispor","Rizespor","Alanyaspor","Eyüpspor","Gaziantep","Kocaelispor","Genclerbirligi","Fatih Karagümrük"],
+ bel:["Club Brujas","Anderlecht","Union Saint-Gilloise","Genk","Gante","Standard de Lieja","Antwerp","Cercle Brugge","Mechelen","Charleroi","Westerlo","Sint-Truiden","OH Leuven","Dender","Zulte Waregem","Kortrijk"],
+ sco:["Celtic","Rangers","Hearts","Hibernian","Aberdeen","Dundee United","Motherwell","Kilmarnock","St Mirren","Falkirk","Livingston","Dundee"],
+ mls:["Atlanta United","Austin FC","CF Montréal","Charlotte FC","Chicago Fire","FC Cincinnati","Colorado Rapids","Columbus Crew","FC Dallas","D.C. United","Houston Dynamo","Inter Miami","LA Galaxy","Los Angeles FC","Minnesota United","Nashville SC","New England Revolution","New York City FC","New York Red Bulls","Orlando City","Philadelphia Union","Portland Timbers","Real Salt Lake","San Diego FC","San Jose Earthquakes","Seattle Sounders","Sporting Kansas City","St. Louis City","Toronto FC","Vancouver Whitecaps"],
+ mex:["América","Guadalajara","Cruz Azul","Pumas UNAM","Tigres","Monterrey","Toluca","Santos Laguna","Pachuca","León","Atlas","Necaxa","Querétaro","Puebla","Mazatlán","Tijuana","FC Juárez","San Luis"],
+ bra:["Flamengo","Palmeiras","Botafogo","Fluminense","Corinthians","São Paulo","Santos","Grêmio","Internacional","Atlético Mineiro","Cruzeiro","Vasco da Gama","Bahia","Fortaleza","Athletico Paranaense","Bragantino","Vitória","Coritiba","Remo","Chapecoense"],
+ arg:["River Plate","Boca Juniors","Racing Club","Independiente","San Lorenzo","Estudiantes","Vélez Sarsfield","Talleres","Lanús","Rosario Central","Newell's Old Boys","Huracán","Argentinos Juniors","Defensa y Justicia","Banfield","Belgrano","Godoy Cruz","Gimnasia La Plata","Tigre","Platense"],
+ sau:["Al-Hilal","Al-Nassr","Al-Ittihad","Al-Ahli","Al-Shabab","Al-Taawoun","Al-Fateh","Al-Ettifaq","Al-Fayha","Al-Khaleej","Damac","Al-Raed","Al-Okhdood","Al-Riyadh","Al-Kholood","Neom"]
+};
+const T_ATP=["Jannik Sinner","Alexander Zverev","Carlos Alcaraz","Ben Shelton","Daniil Medvedev","Flavio Cobolli","Novak Djokovic","Alex de Minaur","Frances Tiafoe","Arthur Fils","Taylor Fritz","Rafael Jódar","Valentin Vacherot","Jakub Menšík","Jiří Lehečka","Learner Tien","Tommy Paul","Brandon Nakashima","Félix Auger-Aliassime","Francisco Cerúndolo","Luciano Darderi","Alexander Bublik","Andrey Rublev","Casper Ruud","Lorenzo Musetti","Alejandro Davidovich Fokina","Karen Khachanov","Alexander Blockx","João Fonseca","Tomás Martín Etcheverry","Hubert Hurkacz","Alejandro Tabilo","Ignacio Buse","Arthur Fery","Ugo Humbert","Matteo Arnaldi","Alex Michelsen","Botic van de Zandschulp","Stefanos Tsitsipas","Cameron Norrie","Zizou Bergs","Daniel Mérida","Matteo Berrettini","Arthur Géa","Mariano Navone","Quentin Halys","Denis Shapovalov","Luca Van Assche","Sebastián Báez","Thiago Agustín Tirante","Jaume Munar","Nuno Borges","Juan Manuel Cerúndolo","Adolfo Daniel Vallejo","Raphaël Collignon","Jaime Faria","Miomir Kecmanović","Jan-Lennard Struff","Yannick Hanfmann","Tallon Griekspoor","Arthur Rinderknech","Roman Andrés Burruchaga","Ethan Quinn","Fábián Marozsán","Daniel Altmaier","Vít Kopřiva","Martín Landaluce","Mattia Bellucci","Titouan Droguet","Roman Safiullin","Facundo Díaz Acosta","Tomáš Macháč","James Duckworth","Pablo Carreño Busta","Camilo Ugo Carabelli","Hamad Medjedovic","Zachary Svajda","Kamil Majchrzak","Adrian Mannarino","Alex Molčan","Sebastian Korda","Aleksandar Kovacevic","Damir Džumhur","Marin Čilić","Kyrian Jacquet","Rinky Hijikata","Jacob Fearnley","Marcos Giron","Jack Draper","Holger Rune","Grigor Dimitrov","Pedro Martínez","Alexei Popyrin","Corentin Moutet","Jordan Thompson","Gaël Monfils","Roberto Bautista Agut"];
+const T_WTA=["Elena Rybakina","Mirra Andreeva","Aryna Sabalenka","Coco Gauff","Jessica Pegula","Elina Svitolina","Linda Nosková","Karolína Muchová","Iga Swiatek","Marta Kostyuk","Amanda Anisimova","Jasmine Paolini","Madison Keys","Zheng Qinwen","Alexandra Eala","Victoria Mboko","Leylah Fernandez","Emma Raducanu","Jessica Bouzas Maneiro","Emma Navarro","Jeļena Ostapenko","Barbora Krejčíková","Belinda Bencic","Diana Shnaider","Liudmila Samsonova","Clara Tauson","Anna Kalinskaya","Ekaterina Alexandrova","Elise Mertens","Daria Kasatkina","Paula Badosa","Beatriz Haddad Maia","Naomi Osaka","Donna Vekić","Victoria Azarenka","Sofia Kenin","Maya Joint","Tereza Valentová","Veronika Kudermetova","Peyton Stearns","Qiang Wang","Yulia Putintseva","Anastasia Potapova","Magdalena Fręch","Magda Linette","Elisabetta Cocciaretto","Sorana Cîrstea","Xinyu Wang","Sloane Stephens","Marie Bouzková","Katie Boulter","Ashlyn Krueger","Iva Jovic","Hailey Baptiste","Emiliana Arango","Lois Boisson","Cristina Bucșa","Sara Bejlek","Lucia Bronzetti","Petra Kvitová","Caroline Garcia","Karolina Pliskova","Bianca Andreescu","Jaqueline Cristian","Ajla Tomljanović","Olga Danilović","Suzan Lamens","Ann Li","Ana Bogdan"];
+const T_NBA=["Atlanta Hawks","Boston Celtics","Brooklyn Nets","Charlotte Hornets","Chicago Bulls","Cleveland Cavaliers","Dallas Mavericks","Denver Nuggets","Detroit Pistons","Golden State Warriors","Houston Rockets","Indiana Pacers","Los Angeles Clippers","Los Angeles Lakers","Memphis Grizzlies","Miami Heat","Milwaukee Bucks","Minnesota Timberwolves","New Orleans Pelicans","New York Knicks","Oklahoma City Thunder","Orlando Magic","Philadelphia 76ers","Phoenix Suns","Portland Trail Blazers","Sacramento Kings","San Antonio Spurs","Toronto Raptors","Utah Jazz","Washington Wizards"];
+const T_WNBA=["Atlanta Dream","Chicago Sky","Connecticut Sun","Dallas Wings","Golden State Valkyries","Indiana Fever","Las Vegas Aces","Los Angeles Sparks","Minnesota Lynx","New York Liberty","Phoenix Mercury","Portland Fire","Seattle Storm","Toronto Tempo","Washington Mystics"];
+const T_EUROL=["Real Madrid","FC Barcelona","Valencia Basket","Baskonia","Olympiacos","Panathinaikos","Anadolu Efes","Fenerbahçe","Beşiktaş","Hapoel Tel Aviv","Maccabi Tel Aviv","Dubai Basketball","Žalgiris","Partizan","Estrella Roja","Bayern Múnich","Virtus Bolonia","Olimpia Milán","Paris Basketball","ASVEL","AS Monaco"];
+const T_ACB=["Real Madrid","FC Barcelona","Valencia Basket","Baskonia","Unicaja","Joventut Badalona","Surne Bilbao Basket","Casademont Zaragoza","Lenovo Tenerife","Gran Canaria","UCAM Murcia","MoraBanc Andorra","BAXI Manresa","Girona","Río Breogán","Obradoiro","Básquet Coruña","Covirán Granada"];
+const T_LEGA=["Olimpia Milán","Virtus Bolonia","Venezia","Trento","Brescia","Tortona","Nápoles","Trieste","Reggio Emilia","Cremona","Varese","Treviso","Sassari","Cantù","Pistoia","Scafati"];
+const T_LNB=["ASVEL","AS Monaco","Paris Basketball","JL Bourg","Le Mans","Estrasburgo","Nanterre","Cholet","Limoges","Dijon","Gravelines-Dunkerque","Nancy","Le Portel","Saint-Quentin","Chalon-sur-Saône","Boulazac"];
+const T_BBL=["Bayern Múnich","Alba Berlín","Ratiopharm Ulm","Hamburg Towers","Niners Chemnitz","Rostock Seawolves","Brose Bamberg","Würzburg Baskets","MHP Riesen Ludwigsburg","Oldenburg","Göttingen","Telekom Baskets Bonn","Heidelberg","Vechta","Weißenfels","Trier"];
+const uq=a=>[...new Set(a)];
+const T_CLUBS=uq([].concat(T_LALIGA,T_PREMIER,T_SERIEA,T_BUNDES,T_LIGUE1,T_UCL,T_UEL,Object.values(T_OTHER).flat()));
+const T_VERIFIED=new Set(["laliga","copadelrey","premier","fa","efl","seriea","coppa","bundes","dfb","ligue1","cdf","ucl","uel","atpf","m1000","a500","a250","wta","ao","rg","wim","uso","nba"]);
+function teamsFor(sp,c){
+  if(sp==="🎾 Tenis"){
+    if(c==="wta")return T_WTA;
+    if(["atpf","m1000","a500","a250"].includes(c))return T_ATP;
+    if(c==="davis")return T_NAT;
+    return T_ATP.concat(T_WTA);
+  }
+  if(sp==="⚽ Fútbol"){
+    const m={laliga:T_LALIGA,copadelrey:T_LALIGA,premier:T_PREMIER,fa:T_PREMIER,efl:T_PREMIER,seriea:T_SERIEA,coppa:T_SERIEA,bundes:T_BUNDES,dfb:T_BUNDES,ligue1:T_LIGUE1,cdf:T_LIGUE1,ucl:T_UCL,uel:T_UEL,uecl:uq(T_UCL.concat(T_UEL))};
+    if(m[c])return m[c];
+    if(T_OTHER[c])return T_OTHER[c];
+    if(CMAP[c]&&COMPS.f[2][1].some(x=>x[0]===c))return T_NAT;
+    return T_CLUBS;
+  }
+  if(sp==="🏀 Baloncesto"){
+    const m={nba:T_NBA,wnba:T_WNBA,eurol:T_EUROL,eurocup:uq(T_EUROL.concat(T_ACB)),acb:T_ACB,copaacb:T_ACB,lega:T_LEGA,lnb:T_LNB,bbl:T_BBL,fiba:T_NAT};
+    return m[c]||[];
+  }
+  return [];
+}
+const sideLbl=sp=>sp==="🎾 Tenis"?["Jugador/a 1","Jugador/a 2"]:(sp==="⚽ Fútbol"||sp==="🏀 Baloncesto")?["Equipo local","Equipo visitante"]:["Participante 1","Participante 2"];
+const defComp=sp=>SPK[sp]?COMPS[SPK[sp]][0][1][0][0]:"";
+
 const monthName=m=>{const [y,mo]=m.split("-");const t=new Date(+y,+mo-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
 const num=v=>parseFloat(v)||0;
 const rnd=n=>Math.round(n*100)/100;
@@ -2568,12 +2643,16 @@ $("nComp").addEventListener("change",()=>{$("nCompIco").innerHTML=compIco($("nCo
 fillComps();
 
 /* ===== Selecciones de la combinada (formulario) ===== */
+const newLeg=sp=>({sp:sp||"⚽ Fútbol",c:defComp(sp||"⚽ Fútbol"),a:"",b:"",d:"",o:""});
 function renderLegs(){
   const on=$("nSport").value===COMBO;
   $("legsBox").hidden=!on;
   if(!on)return;
-  if(!newLegs.length)newLegs=[{sp:"⚽ Fútbol",d:"",o:""},{sp:"⚽ Fútbol",d:"",o:""}];
-  $("legsList").innerHTML=newLegs.map((l,k)=>`<div class="leg-row"><span class="leg-n">${k+1}</span><select class="leg-sp" data-lk="sp" data-k="${k}">${LEG_SPORTS.map(x=>`<option value="${escH(x)}" ${x===l.sp?"selected":""}>${x}</option>`).join("")}</select><input class="leg-pk" data-lk="d" data-k="${k}" type="text" maxlength="60" placeholder="Pick (opcional)" value="${escH(l.d)}"><input class="leg-od" data-lk="o" data-k="${k}" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="Cuota" value="${escH(l.o)}"><button type="button" class="leg-dl" data-ldel="${k}" title="Quitar">✕</button></div>`).join("");
+  if(!newLegs.length)newLegs=[newLeg(),newLeg()];
+  $("legsList").innerHTML=newLegs.map((l,k)=>{
+    const [la,lb]=sideLbl(l.sp),tm=teamsFor(l.sp,l.c);
+    return `<div class="leg"><div class="leg-top"><span class="leg-n">${k+1}</span><select class="leg-sp" data-lk="sp" data-k="${k}">${LEG_SPORTS.map(x=>`<option value="${escH(x)}" ${x===l.sp?"selected":""}>${x}</option>`).join("")}</select>${SPK[l.sp]?`<select class="leg-cp" data-lk="c" data-k="${k}">${compOpts(SPK[l.sp],l.c)}</select>`:""}<input class="leg-od" data-lk="o" data-k="${k}" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="Cuota" value="${escH(l.o)}"><button type="button" class="leg-dl" data-ldel="${k}" title="Quitar">✕</button></div><div class="leg-bot"><input class="leg-a" data-lk="a" data-k="${k}" list="legdl${k}" type="text" maxlength="40" autocomplete="off" placeholder="${la}" value="${escH(l.a)}"><input class="leg-b" data-lk="b" data-k="${k}" list="legdl${k}" type="text" maxlength="40" autocomplete="off" placeholder="${lb}" value="${escH(l.b)}"><input class="leg-pk" data-lk="d" data-k="${k}" type="text" maxlength="60" placeholder="Pick (opcional)" value="${escH(l.d)}"><datalist id="legdl${k}">${tm.map(x=>`<option value="${escH(x)}">`).join("")}</datalist></div></div>`;
+  }).join("");
   $("legsCount").textContent=newLegs.length+(newLegs.length===1?" selección":" selecciones");
 }
 function legsAuto(){
@@ -2581,10 +2660,28 @@ function legsAuto(){
   if(all){const pr=newLegs.reduce((a,l)=>a*num(l.o),1);$("nOdds").value=(Math.round(pr*100)/100).toFixed(2);$("legsHint").textContent="Cuota total: "+pr.toFixed(2);updateNext()}
   else $("legsHint").textContent="Si pones la cuota de cada una, calculo la total.";
 }
-$("legsList").addEventListener("input",e=>{const t=e.target,k=+t.dataset.k;if(!t.dataset.lk||!newLegs[k])return;newLegs[k][t.dataset.lk]=t.value;if(t.dataset.lk==="o")legsAuto()});
+$("legsList").addEventListener("input",e=>{
+  const t=e.target,k=+t.dataset.k,f=t.dataset.lk;if(!f||!newLegs[k])return;
+  if(f==="sp"){newLegs[k].sp=t.value;newLegs[k].c=defComp(t.value);newLegs[k].a="";newLegs[k].b="";renderLegs();return}
+  newLegs[k][f]=t.value;
+  if(f==="c"){const dl=$("legdl"+k);if(dl)dl.innerHTML=teamsFor(newLegs[k].sp,t.value).map(x=>`<option value="${escH(x)}">`).join("")}
+  if(f==="o")legsAuto();
+});
 $("legsList").addEventListener("click",e=>{const b=e.target.closest("[data-ldel]");if(!b)return;newLegs.splice(+b.dataset.ldel,1);renderLegs();legsAuto()});
-$("addLeg").onclick=()=>{const last=newLegs[newLegs.length-1];newLegs.push({sp:last?last.sp:"⚽ Fútbol",d:"",o:""});renderLegs()};
+$("addLeg").onclick=()=>{const last=newLegs[newLegs.length-1];newLegs.push(newLeg(last?last.sp:null));renderLegs()};
 $("nSport").addEventListener("change",renderLegs);
+/* equipos del formulario principal */
+function refreshMainTeams(){
+  const sp=$("nSport").value,combo=sp===COMBO;
+  $("teamsRow").hidden=combo;
+  if(combo)return;
+  const c=SPK[sp]?$("nComp").value:"",tm=teamsFor(sp,c),[la,lb]=sideLbl(sp);
+  $("mainTeams").innerHTML=tm.map(x=>`<option value="${escH(x)}">`).join("");
+  $("lblTa").textContent=la;$("lblTb").textContent=lb;
+  $("teamsHint").textContent=!tm.length?"Escribe el nombre a mano.":(T_VERIFIED.has(c)?"Lista actualizada 2026-27: elige una o escribe otra.":"Lista orientativa: elige una o escribe otra.");
+}
+$("nSport").addEventListener("change",refreshMainTeams);
+$("nComp").addEventListener("change",refreshMainTeams);
 function fillBooks(){$("bookList").innerHTML=[...new Set(S.bets.map(b=>b.book).filter(Boolean))].map(b=>`<option value="${escH(b)}">`).join("")}
 
 /* ===== Tarjetas y resumen de apuesta ===== */
@@ -2595,6 +2692,7 @@ function betStatus(r){
   const label=!b.res?"⏳ En juego":b.res==="w"?"✅ Verde":b.res==="v"?"⚪ Nula":b.res==="co"?"💵 Cashout":b.refundFb?"⚪ Reembolso FB":(r.isFb&&b.res==="l")?"⚪ Roja (FB)":"❌ Roja";
   return {grey,win,label,cls:!b.res?"open":win?"won":grey?"grey":"lost"};
 }
+const legSub=l=>[CMAP[l.c]?CMAP[l.c].name:"",(l.a||l.b)?[l.a,l.b].filter(Boolean).join(" – "):"",l.d].filter(Boolean).join(" · ");
 function betTitle(b,sp){return b.pick||b.ev||(b.legs&&b.legs.length?"Combinada de "+b.legs.length:spName(sp))}
 function betCardHTML(r,acts){
   const b=r.b,i=r.i,sp=b.sport||b.note||"⚽ Fútbol",s=betStatus(r);
@@ -2647,7 +2745,7 @@ function renderBetModal(){
     legs=`<div class="bm-sub"><b>🎯 Selecciones (${n})</b><small>${head}</small></div>`+b.legs.map((l,k)=>{
       const st=lostMode?(bmFailed.includes(k)?"l":""):(l.r||"");
       const right=lostMode?`<button data-lg="${k}">${bmFailed.includes(k)?"❌ Falló":"Marcar fallo"}</button>`:(st==="w"?"✅":st==="l"?"❌":"⏳");
-      return `<div class="bm-leg ${st}"><span>${spChip(l.sp)}</span><div class="t"><b>${spName(l.sp)}</b>${l.d?`<small>${escH(l.d)}</small>`:""}</div>${l.o?`<span style="color:var(--mu);font-size:12px">@${(+l.o).toFixed(2)}</span>`:""}${right}</div>`;
+      return `<div class="bm-leg ${st}"><span>${spChip(l.sp)}</span><div class="t"><b>${spName(l.sp)}</b>${legSub(l)?`<small>${escH(legSub(l))}</small>`:""}</div>${l.o?`<span style="color:var(--mu);font-size:12px">@${(+l.o).toFixed(2)}</span>`:""}${right}</div>`;
     }).join("");
     if(!lostMode&&b.res==="l")legs+=`<div class="bm-acts"><button class="ghost" data-ma="editlegs">✏️ Cambiar selecciones falladas</button></div>`;
   }
@@ -2748,7 +2846,7 @@ $("moneyBtn").onclick=openMoney;
 $("navMore").onclick=()=>{$("moreSheet").hidden=!$("moreSheet").hidden};
 $("moreSheet").onclick=e=>{const b=e.target.closest("[data-t]");if(b)showTab(b.dataset.t);else if(e.target===$("moreSheet"))$("moreSheet").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("betModal").hidden)closeBet();if(!$("moneyModal").hidden)closeMoney()}});
-renderLegs();
+renderLegs();refreshMainTeams();
 
 $("add").onclick=()=>{
   const c=calc();
@@ -2768,11 +2866,11 @@ $("add").onclick=()=>{
   pushUndo();
   const prIn=num($("nProb").value);
   const extra={};
-  const ev=$("nEv").value.trim(),pick=$("nPick").value.trim(),book=$("nBook").value.trim(),memo=$("nMemo").value.trim();
-  if(ev)extra.ev=ev.slice(0,80);if(pick)extra.pick=pick.slice(0,80);if(book)extra.book=book.slice(0,40);if(memo)extra.memo=memo.slice(0,500);
-  if(sport===COMBO){const lg=newLegs.map(l=>Object.assign({sp:l.sp,d:(l.d||"").trim().slice(0,60)},num(l.o)>1?{o:num(l.o)}:{}));if(lg.length)extra.legs=lg}
+  const ta=$("nTa").value.trim(),tb=$("nTb").value.trim(),ev=sport===COMBO?"":(ta&&tb?ta+" – "+tb:(ta||tb)),pick=$("nPick").value.trim(),book=$("nBook").value.trim(),memo=$("nMemo").value.trim();
+  if(ev){extra.ev=ev.slice(0,80);if(ta)extra.ta=ta.slice(0,40);if(tb)extra.tb=tb.slice(0,40)}if(pick)extra.pick=pick.slice(0,80);if(book)extra.book=book.slice(0,40);if(memo)extra.memo=memo.slice(0,500);
+  if(sport===COMBO){const lg=newLegs.map(l=>Object.assign({sp:l.sp,d:(l.d||"").trim().slice(0,60)},l.c?{c:l.c}:{},(l.a||"").trim()?{a:l.a.trim().slice(0,40)}:{},(l.b||"").trim()?{b:l.b.trim().slice(0,40)}:{},num(l.o)>1?{o:num(l.o)}:{}));if(lg.length)extra.legs=lg}
   S.bets.push(Object.assign({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},prIn>0&&prIn<100?{prob:prIn}:{},extra));
-  $("nEv").value="";$("nPick").value="";$("nMemo").value="";newLegs=[];renderLegs();
+  $("nTa").value="";$("nTb").value="";$("nPick").value="";$("nMemo").value="";newLegs=[];renderLegs();
   $("nCustomStake").value="";
   $("nProb").value="";
   $("nBoost").value="0";
