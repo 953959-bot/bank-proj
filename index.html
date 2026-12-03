@@ -1,18 +1,31 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <!-- Google Analytics - Risk Tracker -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3DBN74LMZB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-3DBN74LMZB');
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="RiskTracker — Controla tu bankroll, calcula tu stake y sigue tus retos paso a paso.">
 <title>RiskTracker · Tu Bankroll y Retos</title>
+<script>
+/* PUBLICIDAD — elige el proveedor:
+   provider "adsterra" = banner fijo actual (por defecto).
+   provider "adsense"  = Google AdSense: rellena client (ca-pub-XXXXXXXXXXXXXXXX) y slot (ID del bloque de anuncios).
+   Solo funciona con la cuenta de AdSense aprobada y la web publicada en tu dominio. */
+window.ADS={provider:"adsterra",client:"",slot:""};
+/* GOOGLE ANALYTICS 4 — pega aquí tu ID de medición (empieza por G-). Vacío = desactivado.
+   Va con "consent mode": no guarda cookies hasta que el visitante acepte el mensaje de consentimiento de Google. */
+window.GA_ID="G-3DBN74MZB";
+(function(){
+  var id=window.GA_ID;if(!/^G-[A-Z0-9]{6,}$/.test(id))return;
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments)}
+  gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
+  gtag("js",new Date());gtag("config",id);
+  var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(g);
+})();
+</script>
+<!-- VERIFICAR LA WEB EN ADSENSE: quita los comentarios y pon tu ID de editor.
+<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+-->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
@@ -490,6 +503,10 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 .cd.sel{outline:2px solid var(--brand);outline-offset:-2px}
 #comboStats .pt{min-width:0!important;width:100%}
 #comboStats .pt th,#comboStats .pt td{padding:8px 6px}
+.ad-anchor[hidden]{display:none!important}
+.ad-slot{margin:28px auto 0;max-width:970px;text-align:center}
+.ad-slot:empty{display:none}
+.ad-slot:not(:empty)::before{content:"Publicidad";display:block;font-size:10px;color:var(--mu);margin-bottom:4px}
 .nav-more{display:none}
 .more-sheet{display:none!important}
 @media(max-width:820px){
@@ -658,7 +675,8 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
       </div>
 
       <div class="util-row">
-          <button id="moneyBtn" title="Ingresar / retirar dinero">💰</button>
+        <button id="moneyBtn" title="Ingresar / retirar dinero">💰</button>
+        <button id="unitBtn" title="Ver en euros (€) o unidades (ud.)">€</button>
         <button id="privacyBtn" title="Ocultar / mostrar dinero">👁️</button>
         <button id="themeBtn" title="Modo claro / oscuro">🌓</button>
       </div>
@@ -1043,6 +1061,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
             <div class="grid">
               <div><label style="font-size:12px;color:var(--mu)">Nombre del reto</label><input id="cfgGoalTitle" type="text" style="width:100%"></div>
               <div><label style="font-size:12px;color:var(--mu)">Objetivo (€, 0 = ocultar barra)</label><input id="cfgGoalAmt" type="number" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Valor de 1 unidad (€, 0 = bank inicial)</label><input id="cfgUnitVal" type="number" min="0" step="0.01" placeholder="Ej: 1.00" style="width:100%"></div>
             </div>
             <div class="grid">
               <div><label style="font-size:12px;color:var(--mu)">Usuario o URL TikTok</label><input id="cfgTiktok" type="text" placeholder="Ej: https://tiktok.com/@tuusuario" style="width:100%"></div>
@@ -1098,6 +1117,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           </div>
         </details>
       </section>
+      <div class="ad-slot" id="adSlot"></div>
     </div>
   </div>
 </div>
@@ -1112,6 +1132,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 <div class="ad-anchor" id="ad-bottom">
   <script>
     (function(){
+      if(window.ADS && window.ADS.provider !== 'adsterra'){ document.getElementById('ad-bottom').hidden = true; return; }
       var isDesk = window.innerWidth >= 820;
       window.atOptions = isDesk
         ? { 'key': 'fc19e5ee74e98f8760b5a1ea251497f0', 'format': 'iframe', 'height': 90, 'width': 728, 'params': {} }
@@ -1125,6 +1146,22 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     })();
   </script>
 </div>
+
+<script>
+(function(){
+  var A=window.ADS||{};
+  if(A.provider!=="adsense"||!/^ca-pub-\d{10,}$/.test(A.client||""))return;
+  var s=document.createElement("script");
+  s.async=true;s.crossOrigin="anonymous";
+  s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+A.client;
+  document.head.appendChild(s);
+  var box=document.getElementById("adSlot");
+  if(box&&/^\d{6,}$/.test(A.slot||"")){
+    box.innerHTML='<ins class="adsbygoogle" style="display:block" data-ad-client="'+A.client+'" data-ad-slot="'+A.slot+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+  }
+})();
+</script>
 
 <div class="modal" id="betModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
@@ -1229,6 +1266,8 @@ const compOpts=(k,sel)=>COMPS[k].map(([g,l])=>`<optgroup label="${g}">`+l.map(x=
 const DEF={
   started:false,
   hideMoney:false,
+  unitMode:false,
+  unitValue:0,
   sideCollapsed:false,
   goalTitle:"Reto 2 € → 100 €",
   goalAmount:100,
@@ -1266,8 +1305,16 @@ let undoSnapshot=null,undoTimer=null;
 let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
 const $=id=>document.getElementById(id);
-const rawEur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const eur=n=>S.hideMoney?"•••• €":rawEur(n);
+const unitSize=()=>num(S.unitValue)>0?num(S.unitValue):(num(S.bank0)>0?num(S.bank0):1);
+const fmtVal=n=>{
+  if(S.unitMode){
+    const u=n/unitSize();
+    return u.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" ud.";
+  }
+  return n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+};
+const rawEur=n=>fmtVal(n);
+const eur=n=>S.hideMoney?(S.unitMode?"•••• ud.":"•••• €"):fmtVal(n);
 const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
 const fdate=d=>{const p=(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d};
 const escH=v=>String(v==null?"":v).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
@@ -1612,13 +1659,14 @@ function calc(){
 }
 
 const box=(t,v,cl)=>`<div class="stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
-const sg=n=>S.hideMoney?"•••• €":(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
+const sg=n=>S.hideMoney?(S.unitMode?"•••• ud.":"•••• €"):(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
 const cl=n=>n>0?"pos":n<0?"neg":"neu";
 
 function render(){
   applySidebarState();
   renderSocials();
   $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
+  $("unitBtn").textContent=S.unitMode?"ud.":"€";
   $("welcomeView").hidden=!!S.started;
   $("topBanner").hidden=!S.started;
   $("appView").hidden=!S.started;
@@ -2039,7 +2087,12 @@ function rStats(c){
 
 /* ---------- Gráficas ---------- */
 const LBL=r=>r.type==="gift"?"Freebet recibida":r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":r.b.res==="w"?"Ganada":r.b.res==="co"?"Cash out":r.b.res==="v"?"Nula":(r.isFb||r.b.refundFb)?"Bono perdido":"Perdida";
-const axl=v=>S.hideMoney?"":(Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(+v.toFixed(2)))+"€";
+const axl=v=>{
+  if(S.hideMoney)return "";
+  const val=S.unitMode?v/unitSize():v;
+  const suf=S.unitMode?" ud.":"€";
+  return (Math.abs(val)>=1000?(val/1000).toFixed(1).replace(".0","")+"k":String(+val.toFixed(2)))+suf;
+};
 function ticks(lo,hi,n){
   const r=(hi-lo)||1,s0=r/n,m=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;
   const o=[];for(let v=Math.floor(lo/st)*st;v<=Math.ceil(hi/st)*st+st/2;v+=st)o.push(+v.toFixed(8));return o;
@@ -2183,6 +2236,7 @@ function renderLadder(){
 function rCfg(){
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
+  $("cfgUnitVal").value=S.unitValue||0;
   $("cfgTiktok").value=(S.socials&&S.socials.tiktok)||"";
   $("cfgInsta").value=(S.socials&&S.socials.insta)||"";
   $("cMode").value=S.mode;$("cBase").value=S.refPct;$("cMin").value=S.refMin;$("cMax").value=S.refMax;
@@ -2621,6 +2675,7 @@ $("editGoalBtn").onclick=()=>showTab("cfg");
 $("saveGoalBtn").onclick=()=>{
   S.goalTitle=$("cfgGoalTitle").value.trim()||"Mi Reto";
   S.goalAmount=Math.max(0,rnd(num($("cfgGoalAmt").value)));
+  S.unitValue=Math.max(0,rnd(num($("cfgUnitVal").value)));
   S.socials={
     tiktok:$("cfgTiktok").value.trim(),
     insta:$("cfgInsta").value.trim()
@@ -2629,6 +2684,7 @@ $("saveGoalBtn").onclick=()=>{
 };
 
 $("privacyBtn").onclick=()=>{S.hideMoney=!S.hideMoney;save();render()};
+$("unitBtn").onclick=()=>{S.unitMode=!S.unitMode;save();render()};
 $("themeBtn").onclick=()=>{
   const cur=document.documentElement.dataset.theme;
   const next=cur==="dark"?"light":"dark";
