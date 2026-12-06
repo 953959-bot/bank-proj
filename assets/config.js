@@ -19,7 +19,7 @@ window.RT_CONFIG = {
   newsletterUrl: "",
 
   /* Email de contacto (aparece en el aviso legal y en el pie). */
-  contactEmail: "",
+  contactEmail: "dinosauriosyt888@gmail.com",
 
   /* PUBLICIDAD. Solo se carga si el visitante acepta las cookies.
      provider: "adsterra" | "adsense" | "" (sin anuncios) */
@@ -31,5 +31,5 @@ window.RT_CONFIG = {
   },
 
   /* Google Analytics 4 (empieza por G-). Vacío = sin analítica. */
-  gaId: ""
+  gaId: "G-K8J8BX27M2"
 };
