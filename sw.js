@@ -1,11 +1,18 @@
-/* RiskTracker · Service Worker
-   - La app (index.html) se pide primero a internet para recibir siempre la última versión,
-     y si no hay conexión se sirve la copia guardada.
-   - Iconos y manifiesto: copia guardada + actualización en segundo plano.
+/* RiskTracker · Service Worker (v2)
+   - Páginas HTML: primero internet (siempre la última versión); sin conexión, la copia guardada.
+   - CSS, JS, fuentes e iconos propios: copia guardada + actualización en segundo plano.
    - Librerías de Firebase (gstatic): se guardan para que la app arranque sin conexión.
-   - Firestore, login de Google, anuncios, etc. pasan directos (no se tocan). */
-const VERSION = 'risktracker-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+   - Firestore, login de Google, anuncios y analítica pasan directos (no se tocan).
+   Cuando cambies archivos importantes, sube el número de VERSION para forzar la actualización. */
+const VERSION = 'risktracker-v2';
+const SHELL = [
+  './', './index.html', './app.html', './calculadoras.html', './guia.html', './legal.html',
+  './manifest.json', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
+  './assets/site.css', './assets/site.js', './assets/config.js', './assets/logo.svg',
+  './assets/fonts/inter-latin-400-normal.woff2', './assets/fonts/inter-latin-500-normal.woff2',
+  './assets/fonts/inter-latin-600-normal.woff2', './assets/fonts/space-grotesk-latin-600-normal.woff2',
+  './assets/fonts/space-grotesk-latin-700-normal.woff2'
+];
 const FB_LIBS = [
   'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js',
   'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js',
@@ -54,18 +61,25 @@ function withTimeout(promise, ms) {
   });
 }
 
+/* Clave de caché sin ?query ni #hash, para que app.html?tab=stats use la copia de app.html */
+function pageKey(req) {
+  const u = new URL(req.url);
+  u.search = ''; u.hash = '';
+  if (u.pathname.endsWith('/')) u.pathname += 'index.html';
+  return u.href;
+}
+
 async function networkFirst(req) {
   const cache = await caches.open(VERSION);
+  const key = pageKey(req);
   try {
     const res = await withTimeout(fetch(req), 5000);
-    if (res && res.ok) {
-      cache.put('./index.html', res.clone());
-    }
+    if (res && res.ok) cache.put(key, res.clone());
     return res;
   } catch (_) {
-    const hit = await cache.match('./index.html', { ignoreSearch: true });
-    if (hit) return hit;
-    throw _;
+    return (await cache.match(key)) ||
+      (await cache.match(new URL('./app.html', self.location).href)) ||
+      new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 }
 
@@ -73,7 +87,7 @@ async function staleWhileRevalidate(req) {
   const cache = await caches.open(VERSION);
   const hit = await cache.match(req);
   const net = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
-  return hit || (await net) || Response.error();
+  return hit || (await net) || new Response('', { status: 504 });
 }
 
 async function cacheFirst(req) {
@@ -90,7 +104,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
-  if (req.mode === 'navigate' || (same && url.pathname.endsWith('/index.html'))) {
+  if (req.mode === 'navigate' || (same && url.pathname.endsWith('.html'))) {
     e.respondWith(networkFirst(req));
   } else if (same) {
     e.respondWith(staleWhileRevalidate(req));

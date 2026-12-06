@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RiskTracker">
+  <defs>
+    <linearGradient id="rtg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0a1220"/>
+  <path d="M32 9 L51 16.5 V31 C51 43.5 43 51.5 32 56 C21 51.5 13 43.5 13 31 V16.5 Z" fill="url(#rtg)"/>
+  <path d="M21 38 L28 31 L33.5 36 L43.5 25" fill="none" stroke="#0a1220" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="43.5" cy="25" r="3.6" fill="#0a1220"/>
+</svg>

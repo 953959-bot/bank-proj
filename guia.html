@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de bankroll en apuestas: la guía honesta · RiskTracker</title>
+<meta name="description" content="Cuánto apostar en cada apuesta, qué es el stake, por qué las combinadas salen caras y cómo usar el criterio de Kelly. Una guía clara, con números y sin promesas.">
+<link rel="canonical" href="https://953959-bot.github.io/bank-proj/guia.html">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="article"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Gestión de bankroll en apuestas: la guía honesta">
+<meta property="og:description" content="Cuánto apostar, rachas, Kelly, combinadas y freebets. Con números y sin promesas.">
+<meta property="og:url" content="https://953959-bot.github.io/bank-proj/guia.html">
+<meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Gestión de bankroll en apuestas: la guía honesta","inLanguage":"es","dateModified":"2026-12-06","author":{"@type":"Organization","name":"RiskTracker"},"publisher":{"@type":"Organization","name":"RiskTracker","logo":{"@type":"ImageObject","url":"https://953959-bot.github.io/bank-proj/icon-512.png"}},"image":"https://953959-bot.github.io/bank-proj/og-image.png","mainEntityOfPage":"https://953959-bot.github.io/bank-proj/guia.html"}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#simulador">Simulador</a>
+      <a href="calculadoras.html">Calculadoras</a>
+      <a href="guia.html" aria-current="page">Guía</a>
+      <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-h">
+  <div class="wrap">
+    <div class="crumbs"><a href="./">Inicio</a> › Guía</div>
+    <h1>Gestión de bankroll en apuestas: la guía honesta</h1>
+    <p class="lead">Cuánto apostar, por qué las rachas destrozan bancos y qué números mirar. Sin sistemas milagro: lo que la mayoría no te cuenta.</p>
+    <p class="small" style="color:#9aa7bb;margin:18px 0 0">Lectura de 10 minutos · Actualizada en diciembre de 2026</p>
+  </div>
+</section>
+
+<div class="wrap band">
+  <div class="doc">
+    <aside class="toc" aria-label="Índice">
+      <b>En esta guía</b>
+      <ol>
+        <li><a href="#bank">Qué es el bank</a></li>
+        <li><a href="#margen">Por qué la mayoría pierde</a></li>
+        <li><a href="#stake">Cuánto apostar</a></li>
+        <li><a href="#perdidas">La matemática de las pérdidas</a></li>
+        <li><a href="#rachas">Las rachas son normales</a></li>
+        <li><a href="#kelly">El criterio de Kelly</a></li>
+        <li><a href="#combinadas">Combinadas</a></li>
+        <li><a href="#freebets">Freebets y bonos</a></li>
+        <li><a href="#registro">Apúntalo todo</a></li>
+        <li><a href="#errores">7 errores que vacían bancos</a></li>
+        <li><a href="#ayuda">Cuándo parar</a></li>
+      </ol>
+    </aside>
+
+    <article class="prose">
+      <h2 id="bank">1. Qué es el bank (y qué no)</h2>
+      <p>Tu <strong>bank</strong> o <em>bankroll</em> es el dinero que dedicas solo a apostar. Está separado de tu sueldo, tu alquiler y tus ahorros, y su tamaño responde a una sola pregunta: <strong>¿cuánto puedo perder entero sin que me cambie la vida?</strong></p>
+      <p>Si la respuesta es "nada", no tienes bank: no deberías apostar. Si son 100 €, tu bank son 100 €, aunque tengas más en la cuenta. Y cuando se acaba, no se "rellena" con dinero de otra cosa.</p>
+      <div class="callout"><p><strong>Regla de oro:</strong> el bank se decide antes de apostar, con la cabeza fría, y no se toca después de una mala racha.</p></div>
+
+      <h2 id="margen">2. Por qué la mayoría pierde a largo plazo</h2>
+      <p>Las cuotas no reflejan la probabilidad real de un resultado: incluyen el <strong>margen de la casa</strong>. En un partido con cuotas 1,90 y 1,90, cada resultado tendría un 50 % de probabilidad, pero la cuota justa sería 2,00. Esa diferencia, entre el 3 y el 10 % según la casa y el mercado, es lo que la casa espera quedarse de todo lo que se apuesta.</p>
+      <p>Esto tiene una consecuencia que conviene asumir pronto: <strong>ninguna gestión de bank convierte una apuesta sin valor en una apuesta ganadora</strong>. Lo que hace una buena gestión es otra cosa, igual de importante:</p>
+      <ul>
+        <li>que una mala racha no te deje a cero antes de saber si eres bueno o no;</li>
+        <li>que tus pérdidas sean pequeñas y predecibles;</li>
+        <li>que tengas datos reales para decidir si sigues, cambias o paras.</li>
+      </ul>
+      <p>Puedes medir el margen de cualquier mercado con nuestra <a href="calculadoras.html#margen">calculadora de margen</a>.</p>
+
+      <h2 id="stake">3. Cuánto apostar en cada apuesta</h2>
+      <p>El <strong>stake</strong> es lo que pones en cada apuesta. Hay dos formas de fijarlo:</p>
+      <ul>
+        <li><strong>Stake fijo:</strong> siempre la misma cantidad (por ejemplo, 2 €). Fácil, pero si el bank baja mucho estarás arriesgando una parte cada vez mayor.</li>
+        <li><strong>Stake porcentual:</strong> siempre el mismo porcentaje del bank actual (por ejemplo, el 2 %). Si pierdes, apuestas menos; si ganas, algo más. Es matemáticamente imposible llegar a cero de golpe.</li>
+      </ul>
+      <p>Entre quienes se toman esto en serio, lo habitual es arriesgar <strong>entre el 1 y el 3 % del bank por apuesta</strong>. Parece poco. Esa es precisamente la idea:</p>
+      <table>
+        <thead><tr><th>% por apuesta</th><th class="n">Con 200 € metes</th><th class="n">Rojas seguidas para perder la mitad</th></tr></thead>
+        <tbody>
+          <tr><td>1 %</td><td class="n">2 €</td><td class="n">69</td></tr>
+          <tr><td>2 %</td><td class="n">4 €</td><td class="n">35</td></tr>
+          <tr><td>3 %</td><td class="n">6 €</td><td class="n">23</td></tr>
+          <tr><td>5 %</td><td class="n">10 €</td><td class="n">14</td></tr>
+          <tr><td>10 %</td><td class="n">20 €</td><td class="n">7</td></tr>
+          <tr><td>25 %</td><td class="n">50 €</td><td class="n">3</td></tr>
+          <tr><td>50 %</td><td class="n">100 €</td><td class="n">1</td></tr>
+        </tbody>
+      </table>
+      <p>Los "retos" de convertir 2 € en 100 € apostando la mitad del bank cada vez funcionan en vídeo porque solo se enseñan los que salen. Con un 50 % por apuesta, una sola roja te deja con la mitad. Prueba a ver qué pasa en el <a href="./#simulador">simulador</a>.</p>
+
+      <h2 id="perdidas">4. La matemática de las pérdidas</h2>
+      <p>Perder y ganar no son simétricos. Si pierdes un porcentaje, necesitas ganar un porcentaje <strong>mayor</strong> para volver al punto de partida:</p>
+      <table>
+        <thead><tr><th>Si pierdes</th><th class="n">Necesitas ganar para recuperarte</th></tr></thead>
+        <tbody>
+          <tr><td>10 %</td><td class="n">+11 %</td></tr>
+          <tr><td>25 %</td><td class="n">+33 %</td></tr>
+          <tr><td>50 %</td><td class="n">+100 %</td></tr>
+          <tr><td>75 %</td><td class="n">+300 %</td></tr>
+          <tr><td>90 %</td><td class="n">+900 %</td></tr>
+        </tbody>
+      </table>
+      <p>Por eso los stakes grandes son tan peligrosos: cada pérdida grande cuesta muchísimo más deshacerla. Con stakes pequeños, las caídas se quedan en la parte de arriba de la tabla, donde todavía se puede remontar.</p>
+
+      <h2 id="rachas">5. Las rachas son normales (y más largas de lo que crees)</h2>
+      <p>Imagina que aciertas casi la mitad de tus apuestas a cuota 2,00. Parece razonable pensar que 8 rojas seguidas sería mala suerte extrema. No lo es. Simulando 500 apuestas con esas probabilidades:</p>
+      <ul>
+        <li>prácticamente siempre aparece al menos una racha de <strong>6 rojas seguidas</strong>;</li>
+        <li>en 3 de cada 4 casos aparece una racha de <strong>8 o más</strong>;</li>
+        <li>casi en 1 de cada 3, una de <strong>10 o más</strong>.</li>
+      </ul>
+      <p>Con un 2 % por apuesta, 10 rojas seguidas cuestan un 18 % del bank: duele, pero sigues en el juego. Con un 20 %, te dejan con algo más del 10 % de lo que tenías.</p>
+      <div class="callout warn"><p><strong>Nunca subas el stake para recuperar una racha.</strong> Las apuestas son independientes: perder cinco seguidas no hace más probable que ganes la sexta. Lo prudente es lo contrario, y por eso la app de RiskTracker baja el stake solo cuando encadenas rojas.</p></div>
+
+      <h2 id="kelly">6. El criterio de Kelly, sin fórmulas raras</h2>
+      <p>El criterio de Kelly responde a: "si de verdad tengo ventaja, ¿qué parte del bank hace crecer mi dinero más rápido?". La fórmula es:</p>
+      <p style="font-family:var(--h);font-size:19px;text-align:center;margin:1.2em 0">% del bank = (probabilidad × cuota − 1) ÷ (cuota − 1)</p>
+      <p>Ejemplo: si crees que un resultado tiene un 55 % de probabilidad y la cuota es 2,00, Kelly dice (0,55 × 2 − 1) ÷ 1 = <strong>10 %</strong> del bank. Si el resultado da negativo o cero, no hay apuesta: la cuota no compensa.</p>
+      <p>El problema es que Kelly asume que tu probabilidad es exacta, y nunca lo es. Si te equivocas por unos pocos puntos, Kelly completo te hace apostar demasiado. Por eso casi todo el mundo usa <strong>¼ o ½ de Kelly</strong>, que en la práctica suele quedarse en ese 1–3 % del bank.</p>
+      <p>Prueba tus números en la <a href="calculadoras.html#kelly">calculadora de Kelly</a>.</p>
+
+      <h2 id="combinadas">7. Por qué las combinadas salen tan caras</h2>
+      <p>Las combinadas son lo más popular y lo que más dinero deja a las casas. El motivo es sencillo: <strong>el margen de cada selección se multiplica</strong>.</p>
+      <table>
+        <thead><tr><th>Selecciones (margen 5 % cada una)</th><th class="n">Lo que se queda la casa de media</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="n">≈ 5 %</td></tr>
+          <tr><td>2</td><td class="n">≈ 9 %</td></tr>
+          <tr><td>4</td><td class="n">≈ 18 %</td></tr>
+          <tr><td>6</td><td class="n">≈ 25 %</td></tr>
+          <tr><td>8</td><td class="n">≈ 32 %</td></tr>
+        </tbody>
+      </table>
+      <p>Una combinada de 6 patas puede pagar mucho, pero de cada 100 € que se juegan a ese tipo de apuesta, la casa espera quedarse unos 25. Si te gustan, trátalas como un capricho con un stake mínimo, no como el centro de tu estrategia. Calcula la tuya en la <a href="calculadoras.html#combinada">calculadora de combinadas</a>.</p>
+
+      <h2 id="freebets">8. Freebets y bonos: cuánto valen de verdad</h2>
+      <p>En la mayoría de freebets, si ganas cobras solo la ganancia: el importe de la freebet no se devuelve. Por eso una freebet de 10 € no vale 10 €. A cuota 4,00 y con un margen del 5 %, vale de media unos 7 €; a cuota 1,50, poco más de 3 €.</p>
+      <p>Las freebets suelen rendir más a cuotas altas, pero la mayoría de veces te quedas en cero. Ten en cuenta también las condiciones (rollover, plazos, cuota mínima): a veces convierten un "regalo" en una obligación de apostar más. La <a href="calculadoras.html#freebet">calculadora de freebets</a> te da el valor esperado de la tuya.</p>
+
+      <h2 id="registro">9. Apúntalo todo</h2>
+      <p>La memoria engaña: recordamos los aciertos espectaculares y olvidamos las rojas tontas. Sin registro no sabes si ganas, en qué deporte pierdes o qué cuotas te van mal. Lo mínimo que deberías apuntar de cada apuesta:</p>
+      <ul>
+        <li>fecha, deporte y competición;</li>
+        <li>cuota, importe y resultado;</li>
+        <li>casa de apuestas y, si quieres, por qué la hiciste.</li>
+      </ul>
+      <p>Con 100 o 200 apuestas apuntadas empiezas a ver patrones de verdad. Antes de eso, el azar pesa demasiado para sacar conclusiones. <a href="app.html">La app de RiskTracker</a> hace esto por ti y calcula yield, ROI por deporte, rachas y tu calendario de días en verde y en rojo.</p>
+
+      <h2 id="errores">10. 7 errores que vacían bancos</h2>
+      <ol>
+        <li><strong>Apostar un porcentaje grande "porque esta es segura".</strong> Las cuotas de 1,10 también fallan, y cuando fallan con mucho stake hacen mucho daño.</li>
+        <li><strong>Perseguir pérdidas.</strong> Subir el stake para recuperar es la forma más rápida de convertir una mala tarde en un mal mes.</li>
+        <li><strong>Subir el stake por una racha buena.</strong> Una racha no cambia la probabilidad de la siguiente apuesta.</li>
+        <li><strong>Rellenar el bank</strong> con dinero que no era para apostar.</li>
+        <li><strong>Abusar de las combinadas largas.</strong> El margen se multiplica en cada selección.</li>
+        <li><strong>No apuntar nada.</strong> Sin datos, cualquier decisión es una corazonada.</li>
+        <li><strong>Apostar con prisa o en caliente</strong>: de madrugada, tras discutir o después de beber.</li>
+      </ol>
+
+      <h2 id="ayuda">11. Cuándo parar y dónde pedir ayuda</h2>
+      <p>Si apuestas más de lo que habías decidido, persigues pérdidas, ocultas lo que juegas, pides dinero para apostar o te sientes mal cuando no apuestas, para. Son señales de alerta, no de mala racha.</p>
+      <p>Puedes pedir ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>, hablar con tu médico de cabecera o con alguien de confianza. En España también puedes bloquear tu acceso a todas las casas con licencia inscribiéndote en el Registro General de Interdicciones de Acceso al Juego (RGIAJ) de la <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Dirección General de Ordenación del Juego</a>. Las propias casas te permiten fijar límites de depósito: úsalos.</p>
+      <div class="callout"><p>Esta guía es información general, no asesoramiento financiero. Apostar implica riesgo de perder todo el dinero apostado. Solo para mayores de 18 años.</p></div>
+
+      <div class="btns" style="margin-top:2em"><a class="btn" href="app.html" data-app-cta="Continuar en mi app →">Probar RiskTracker gratis →</a><button class="btn x" type="button" data-share-x="La guía de gestión de bankroll más honesta que he leído: cuánto apostar, rachas, Kelly y por qué las combinadas salen caras.">Compartir en X</button></div>
+    </article>
+  </div>
+</div>
+
+<div class="ad-wrap"><div class="ad" data-ad="native" hidden></div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
+    </div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Juega con responsabilidad: jugar sin control puede tener consecuencias perjudiciales. RiskTracker no es una casa de apuestas, no acepta apuestas ni da pronósticos. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

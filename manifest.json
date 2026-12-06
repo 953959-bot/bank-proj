@@ -1,17 +1,23 @@
 {
   "id": "./",
-  "name": "RiskTracker · Tu Bankroll y Retos",
+  "name": "RiskTracker · Gestión de bank",
   "short_name": "RiskTracker",
-  "description": "Controla tu bankroll, calcula tu stake y sigue tus retos paso a paso.",
+  "description": "Calcula cuánto apostar, apunta tus apuestas y mira tus números reales. Solo +18.",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0e14",
-  "theme_color": "#0b0e14",
+  "background_color": "#0a1220",
+  "theme_color": "#0a1220",
+  "categories": ["finance", "sports", "utilities"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Apuntar apuesta", "url": "./app.html?tab=main", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Estadísticas", "url": "./app.html?tab=stats", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Calculadoras", "url": "./calculadoras.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

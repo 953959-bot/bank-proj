@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadoras de apuestas: stake, Kelly, margen, combinadas y freebets · RiskTracker</title>
+<meta name="description" content="Calculadoras gratis para apostar con cabeza: cuánto apostar (stake), criterio de Kelly, margen de la casa, coste real de una combinada y valor de una freebet.">
+<link rel="canonical" href="https://953959-bot.github.io/bank-proj/calculadoras.html">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="5 calculadoras para apostar con cabeza · RiskTracker">
+<meta property="og:description" content="Stake, Kelly, margen de la casa, combinadas y freebets. Gratis y sin registro.">
+<meta property="og:url" content="https://953959-bot.github.io/bank-proj/calculadoras.html">
+<meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#simulador">Simulador</a>
+      <a href="calculadoras.html" aria-current="page">Calculadoras</a>
+      <a href="guia.html">Guía</a>
+      <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-h">
+  <div class="wrap">
+    <div class="crumbs"><a href="./">Inicio</a> › Calculadoras</div>
+    <h1>Calculadoras para apostar con cabeza</h1>
+    <p class="lead">Cinco herramientas gratis que responden a las preguntas que te haces antes de apostar. Sin registro.</p>
+    <nav class="calc-nav" aria-label="Calculadoras" style="margin-top:24px">
+      <a href="#stake">Stake</a><a href="#margen">Margen de la casa</a><a href="#kelly">Kelly</a><a href="#combinada">Combinadas</a><a href="#freebet">Freebets</a>
+    </nav>
+  </div>
+</section>
+
+<div class="wrap">
+
+<section class="calc" id="stake">
+  <div class="intro">
+    <span class="kicker">Calculadora de stake</span>
+    <h2>¿Cuánto apuesto?</h2>
+    <p style="margin-top:14px">El stake es la parte de tu bank que pones en cada apuesta. Arriesgar un porcentaje fijo hace que apuestes menos cuando pierdes y más cuando ganas, así nunca llegas a cero de golpe.</p>
+    <p>Mira la tabla: es lo que te queda tras una racha de rojas seguidas. Con un 2 % una racha de 10 cuesta menos de una quinta parte. Con un 20 %, casi todo.</p>
+  </div>
+  <div class="box">
+    <div class="fields">
+      <div class="f"><label for="kBank">Bank (€)</label><input id="kBank" type="number" inputmode="decimal" min="1" value="200"></div>
+      <div class="f"><label for="kPct">% por apuesta</label><input id="kPct" type="number" inputmode="decimal" min="0.1" max="100" step="0.5" value="2"></div>
+      <div class="f"><label for="kOdds">Cuota</label><input id="kOdds" type="number" inputmode="decimal" min="1.01" step="0.01" value="1.90"></div>
+    </div>
+    <div class="res"><div><small>Mete</small><b id="kStake">—</b></div><div><small>Si sale, ganas</small><b class="pos" id="kWin">—</b></div></div>
+    <div class="verdict" id="kVerdict"></div>
+    <div class="scroll"><table class="tbl" id="kTable"></table></div>
+  </div>
+</section>
+
+<section class="calc" id="margen">
+  <div class="intro">
+    <span class="kicker">Margen de la casa</span>
+    <h2>¿Cuánto se queda la casa en esta cuota?</h2>
+    <p style="margin-top:14px">Escribe las cuotas de todos los resultados posibles de un mercado (por ejemplo 1, X y 2). Si las probabilidades que implican suman más del 100 %, ese exceso es el margen de la casa.</p>
+    <p>Cuanto menor sea el margen, mejor te pagan. Compara casas con esta calculadora antes de apostar.</p>
+  </div>
+  <div class="box">
+    <div class="fields">
+      <div class="f"><label for="mA">Cuota 1</label><input id="mA" type="number" inputmode="decimal" min="1.01" step="0.01" value="2.10"></div>
+      <div class="f"><label for="mB">Cuota X / 2</label><input id="mB" type="number" inputmode="decimal" min="1.01" step="0.01" value="3.40"></div>
+      <div class="f"><label for="mC">Cuota 2 (opcional)</label><input id="mC" type="number" inputmode="decimal" min="1.01" step="0.01" value="3.50"></div>
+    </div>
+    <div class="res"><div><small>Margen de la casa</small><b id="mMargin">—</b></div><div><small>Te devuelve de cada 100 €</small><b id="mPay">—</b></div></div>
+    <div class="scroll"><table class="tbl" id="mTable"></table></div>
+  </div>
+</section>
+
+<section class="calc" id="kelly">
+  <div class="intro">
+    <span class="kicker">Criterio de Kelly</span>
+    <h2>¿Cuánto apostar si creo que tengo ventaja?</h2>
+    <p style="margin-top:14px">Kelly calcula la parte del bank que hace crecer tu dinero más rápido, si tu probabilidad es correcta. Ese es el problema: casi nunca lo es del todo. Por eso se usa una fracción (¼ o ½ de Kelly).</p>
+    <p>Si Kelly da 0 %, la cuota no compensa con la probabilidad que le das: no hay apuesta.</p>
+  </div>
+  <div class="box">
+    <div class="fields">
+      <div class="f"><label for="yOdds">Cuota</label><input id="yOdds" type="number" inputmode="decimal" min="1.01" step="0.01" value="2.10"></div>
+      <div class="f"><label for="yProb">Tu probabilidad (%)</label><input id="yProb" type="number" inputmode="decimal" min="1" max="99" step="0.5" value="52"></div>
+      <div class="f"><label for="yBank">Bank (€)</label><input id="yBank" type="number" inputmode="decimal" min="1" value="200"></div>
+    </div>
+    <div class="f" style="margin-bottom:16px"><label for="yFrac">Fracción</label><select id="yFrac"><option value="1">Kelly completo (arriesgado)</option><option value="0.5">½ Kelly</option><option value="0.25" selected>¼ Kelly (recomendado)</option></select></div>
+    <div class="res"><div><small>Apuesta recomendada</small><b id="yStake">—</b></div><div><small>Valor esperado por cada 10 €</small><b id="yEv">—</b></div></div>
+    <div class="verdict" id="yVerdict"></div>
+  </div>
+</section>
+
+<section class="calc" id="combinada">
+  <div class="intro">
+    <span class="kicker">Combinadas</span>
+    <h2>¿Cuánto te cuesta de verdad una combinada?</h2>
+    <p style="margin-top:14px">Cada selección lleva su propio margen, y en una combinada se multiplican. Con 4 patas a un 5 % de margen cada una, la casa se queda de media cerca de un 18 % de lo que apuestas.</p>
+    <p>Añade las cuotas de tu combinada y el margen que estimas por selección.</p>
+  </div>
+  <div class="box">
+    <div class="legs" id="cLegs"></div>
+    <div class="btns" style="margin-bottom:16px"><button class="btn ghost sm" type="button" id="cAdd">+ Añadir selección</button></div>
+    <div class="f" style="margin-bottom:16px"><label for="cM">Margen estimado por selección (%)</label><input id="cM" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="5"></div>
+    <div class="res"><div><small>Cuota total</small><b id="cOdds">—</b></div><div><small>Probabilidad real aproximada</small><b id="cProb">—</b></div></div>
+    <div class="verdict bad" id="cVerdict"></div>
+  </div>
+</section>
+
+<section class="calc" id="freebet">
+  <div class="intro">
+    <span class="kicker">Freebets</span>
+    <h2>¿Cuánto vale de verdad una freebet?</h2>
+    <p style="margin-top:14px">En la mayoría de freebets, si ganas cobras solo la ganancia: el importe no se devuelve. Por eso 10 € en freebet no valen 10 €. Esta calculadora te dice cuánto esperas sacar según la cuota.</p>
+    <p>A cuotas altas sacas más de media, pero la mayoría de veces te quedas en cero.</p>
+  </div>
+  <div class="box">
+    <div class="fields">
+      <div class="f"><label for="fAmt">Freebet (€)</label><input id="fAmt" type="number" inputmode="decimal" min="1" value="10"></div>
+      <div class="f"><label for="fOdds">Cuota</label><input id="fOdds" type="number" inputmode="decimal" min="1.01" step="0.01" value="4"></div>
+      <div class="f"><label for="fM">Margen (%)</label><input id="fM" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="5"></div>
+    </div>
+    <div class="res"><div><small>Si sale, ganas</small><b class="pos" id="fWin">—</b></div><div><small>Valor esperado</small><b id="fEv">—</b></div></div>
+    <div class="verdict" id="fVerdict"></div>
+  </div>
+</section>
+
+</div>
+
+<section class="band night cta-band">
+  <div class="wrap">
+    <h2>Todo esto, dentro de tu registro de apuestas</h2>
+    <p class="lead">La app calcula el stake de cada apuesta, guarda tu historial y te enseña tu ROI real.</p>
+    <div class="btns"><a class="btn" href="app.html" data-app-cta="Continuar en mi app →">Abrir RiskTracker gratis →</a></div>
+  </div>
+</section>
+
+<div class="ad-wrap"><div class="ad" data-ad="banner" hidden></div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
+    </div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Juega con responsabilidad: jugar sin control puede tener consecuencias perjudiciales. RiskTracker no es una casa de apuestas, no acepta apuestas ni da pronósticos. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>parseFloat(String(v).replace(",","."))||0;
+const eur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const pc=(n,d=1)=>(n*100).toLocaleString("es-ES",{maximumFractionDigits:d,minimumFractionDigits:d})+" %";
+const od=n=>n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg=n=>(n>=0?"+":"−")+eur(Math.abs(n));
+const on=(ids,fn)=>{ids.forEach(id=>$(id).addEventListener("input",fn));fn()};
+const verdict=(el,cls,txt)=>{el.className="verdict"+(cls?" "+cls:"");el.textContent=txt};
+
+/* Stake */
+on(["kBank","kPct","kOdds"],()=>{
+  const b=Math.max(0,num($("kBank").value)),p=Math.min(1,Math.max(0,num($("kPct").value)/100)),o=num($("kOdds").value);
+  const s=b*p;$("kStake").textContent=eur(s);$("kWin").textContent=o>1?"+"+eur(s*(o-1)):"—";
+  const half=p>0&&p<1?Math.ceil(Math.log(.5)/Math.log(1-p)):1;
+  verdict($("kVerdict"),p>.05?"bad":p>.03?"mid":"",p<=.03?`Prudente: hacen falta ${half} rojas seguidas para perder la mitad del bank.`:p<=.05?`Al límite: ${half} rojas seguidas y pierdes la mitad.`:`Demasiado: con ${half} ${half===1?"roja":"rojas seguidas"} pierdes la mitad del bank.`);
+  $("kTable").innerHTML="<thead><tr><th>Rojas seguidas</th><th class='n'>Te queda</th><th class='n'>Has perdido</th></tr></thead><tbody>"+
+    [3,5,10,20].map(k=>{const left=b*Math.pow(1-p,k);return `<tr><td>${k}</td><td class="n">${eur(left)}</td><td class="n" style="color:var(--r)">${pc(1-Math.pow(1-p,k),0)}</td></tr>`}).join("")+"</tbody>";
+});
+
+/* Margen */
+on(["mA","mB","mC"],()=>{
+  const os=["mA","mB","mC"].map(id=>num($(id).value)).filter(o=>o>1);
+  if(os.length<2){$("mMargin").textContent="—";$("mPay").textContent="—";$("mTable").innerHTML="";return}
+  const sum=os.reduce((a,o)=>a+1/o,0),margin=1-1/sum;
+  $("mMargin").textContent=pc(sum-1);$("mPay").textContent=eur(100/sum);
+  $("mTable").innerHTML="<thead><tr><th>Cuota</th><th class='n'>Prob. de la casa</th><th class='n'>Prob. sin margen</th><th class='n'>Cuota justa</th></tr></thead><tbody>"+
+    os.map(o=>`<tr><td>${od(o)}</td><td class="n">${pc(1/o)}</td><td class="n">${pc(1/o/sum)}</td><td class="n">${od(o*sum)}</td></tr>`).join("")+"</tbody>";
+});
+
+/* Kelly */
+on(["yOdds","yProb","yBank","yFrac"],()=>{
+  const o=num($("yOdds").value),p=num($("yProb").value)/100,b=Math.max(0,num($("yBank").value)),fr=num($("yFrac").value);
+  if(o<=1||p<=0||p>=1){$("yStake").textContent="—";$("yEv").textContent="—";return}
+  const k=(p*o-1)/(o-1),f=Math.max(0,k)*fr,ev=10*(p*o-1);
+  $("yStake").textContent=k>0?eur(b*f):"No apostar";
+  $("yEv").textContent=sg(ev);$("yEv").style.color=ev>=0?"var(--g2)":"var(--r)";
+  verdict($("yVerdict"),k<=0?"bad":f>.05?"mid":"",k<=0?`Sin valor: la casa le da un ${pc(1/o)} y tú un ${pc(p)}. Con estos números, la apuesta pierde dinero a la larga.`:`Kelly completo diría ${pc(k)} del bank; con tu fracción, ${pc(f)}. Si dudas de tu probabilidad, baja la fracción.`);
+});
+
+/* Combinada */
+let legs=[1.80,1.65,2.00,1.50];
+function drawLegs(){
+  $("cLegs").innerHTML=legs.map((o,i)=>`<div class="row"><input type="number" inputmode="decimal" min="1.01" step="0.01" value="${o}" data-i="${i}" aria-label="Cuota de la selección ${i+1}"><button type="button" data-del="${i}" aria-label="Quitar selección ${i+1}">×</button></div>`).join("");
+  comb();
+}
+function comb(){
+  const m=Math.max(0,num($("cM").value))/100,os=legs.filter(o=>o>1);
+  if(!os.length){$("cOdds").textContent="—";$("cProb").textContent="—";return}
+  const tot=os.reduce((a,o)=>a*o,1),pr=os.reduce((a,o)=>a/(o*(1+m)),1),ret=Math.pow(1/(1+m),os.length);
+  $("cOdds").textContent=od(tot);$("cProb").textContent=pc(pr,pr<.1?2:1);
+  verdict($("cVerdict"),ret<.9?"bad":"mid",`Con ${os.length} ${os.length===1?"selección":"selecciones"}, de cada 100 € que juegas a este tipo de combinada la casa se queda de media ${eur(100*(1-ret))}. Ganarías una de cada ${Math.max(1,Math.round(1/pr))} veces.`);
+}
+$("cLegs").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){legs[+i]=num(e.target.value);comb()}});
+$("cLegs").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b&&legs.length>1){legs.splice(+b.dataset.del,1);drawLegs()}});
+$("cAdd").addEventListener("click",()=>{if(legs.length<15){legs.push(1.8);drawLegs()}});
+$("cM").addEventListener("input",comb);
+drawLegs();
+
+/* Freebet */
+on(["fAmt","fOdds","fM"],()=>{
+  const F=Math.max(0,num($("fAmt").value)),o=num($("fOdds").value),m=Math.max(0,num($("fM").value))/100;
+  if(o<=1){$("fWin").textContent="—";$("fEv").textContent="—";return}
+  const p=Math.min(.999,(1-m)/o),win=F*(o-1),ev=p*win;
+  $("fWin").textContent="+"+eur(win);$("fEv").textContent=eur(ev);
+  verdict($("fVerdict"),"",`Tu freebet de ${eur(F)} vale de media ${eur(ev)} (${pc(F?ev/F:0,0)}). Ganas ${pc(p,0)} de las veces; el resto te quedas en cero.`);
+});
+}
+</script>
+</body>
+</html>

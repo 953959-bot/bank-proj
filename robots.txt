@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://953959-bot.github.io/bank-proj/sitemap.xml
