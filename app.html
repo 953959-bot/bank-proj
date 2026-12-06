@@ -193,6 +193,11 @@ body{
 .q-item .subval{font-size:11.5px;color:var(--mu);margin-top:3px;display:block}
 .riskwarn{margin-top:12px;background:var(--rb);color:var(--r);border:1px solid var(--r);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45}
 .riskwarn b{color:inherit}
+.limrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:12.5px;margin-top:10px}
+.limrow .pbar{grid-column:1/-1;height:8px;margin:2px 0 0}
+.limrow.over .pbar i{background:var(--r)}
+.limrow.over b{color:var(--r)}
+.wd{font-size:11px;color:var(--mu);display:block}
 
 /* Desplegables limpios */
 details.acc{background:var(--card);border:1px solid var(--bd);border-radius:11px;margin-bottom:14px}
@@ -860,6 +865,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
             </div>
           </div>
           <div class="riskwarn" id="riskWarn" hidden></div>
+          <div class="riskwarn" id="limitWarn" hidden></div>
 
           <div class="evbox" id="evBox" hidden></div>
 
@@ -989,6 +995,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           </table>
           <div id="hList" class="only-m"></div>
           <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="s ghost" type="button" onclick="document.getElementById('csvBtn').click()">📊 Exportar a Excel</button>
             <button class="s ghost" id="reset">🗑️ Borrar apuestas</button>
             <button class="s ghost" id="showWelcomeBtn">🔄 Cambiar bank inicial</button>
           </div>
@@ -1008,6 +1015,8 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
         <div class="kpis" id="stGrid"></div>
         <div id="comboStats"></div>
         <div class="card tw"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Por deporte</h3><p style="font-size:12.5px;color:var(--mu);margin:0 0 12px">👆 Pulsa una fila para ver sus apuestas. El ajuste del stake se configura en <b>Gestión de ROI</b>.</p><div id="sportStats"></div></div>
+        <div class="card tw" id="dayStats"></div>
+        <div class="card tw" id="bookStats"></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg></span>Ganancia / pérdida por apuesta<span class="lg"><span><i style="background:var(--g)"></i>Ganada</span><span><i style="background:var(--r)"></i>Perdida</span><span><i style="background:var(--fb)"></i>Bono / nula</span></span></h3><div id="chBars"></div></div>
         <div class="card"><h3 class="ch-h"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>Evolución del bank</h3><div id="chLine"></div></div>
       </section>
@@ -1051,6 +1060,17 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
             <p><b>Reglas básicas:</b> apuesta solo dinero que puedas permitirte perder · arriesga entre el 1 y el 3 % del bank por apuesta · no subas el importe para recuperar pérdidas · fija un límite de depósito en tu casa de apuestas · usa solo operadores con licencia en España.</p>
             <p><b>Señales de alerta:</b> apostar más de lo previsto, perseguir pérdidas, ocultar lo que juegas, pedir dinero prestado para apostar o sentir ansiedad cuando no apuestas.</p>
             <p>Si te reconoces en algo de esto, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>. También puedes inscribirte en el Registro General de Interdicciones de Acceso al Juego (RGIAJ) de la <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Dirección General de Ordenación del Juego</a> para bloquear tu acceso a todas las casas con licencia en España.</p>
+          </div>
+        </details>
+        <details class="acc" id="limCard" open>
+          <summary>🛑 Límites diarios</summary>
+          <div class="acc-body">
+            <p class="tl-note" style="margin:0 0 10px">Decide tus topes antes de empezar el día, con la cabeza fría. Si los alcanzas, la app te avisa antes de apuntar otra apuesta. 0 = sin límite.</p>
+            <div class="grid">
+              <div><label style="font-size:12px;color:var(--mu)">Pérdida máxima al día (€)</label><input id="limLoss" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Apuestas máximas al día</label><input id="limBets" type="number" inputmode="numeric" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Dinero jugado máximo al día (€)</label><input id="limStake" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+            </div>
           </div>
         </details>
         <details class="acc" id="instCard">
@@ -1111,6 +1131,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
             </div>
             <div class="grid" id="cOut"></div>
             <div class="movs" style="padding-top:10px;border-top:1px solid var(--bd)">
+              <button class="s ghost" id="csvBtn">📊 Exportar a Excel (CSV)</button>
               <button class="s ghost" id="expBtn">⬇️ Exportar JSON</button>
               <button class="s ghost" id="impBtn">⬆️ Importar JSON</button>
               <input type="file" id="impFile" accept=".json" hidden>
@@ -1245,7 +1266,8 @@ const DEF={
   socials:{tiktok:"",insta:""},
   bank0:100,bets:[],roiOn:true,roiMax:15,streakOn:true,streakMax:25,mode:"fijo",refMin:1.2,refMax:1.3,refPct:2,theme:"",updatedAt:0,
   tiers:[{from:1.01,to:1.3,pct:3},{from:1.31,to:2,pct:2},{from:2.01,to:5,pct:1},{from:5.01,to:20,pct:0.5},{from:20.01,to:1000,pct:0.25}],
-  ladder:[{label:"+0.5 Tiros",odds:1.45},{label:"+1.5 Tiros",odds:2.85},{label:"+2.5 Tiros",odds:6.50}]
+  ladder:[{label:"+0.5 Tiros",odds:1.45},{label:"+1.5 Tiros",odds:2.85},{label:"+2.5 Tiros",odds:6.50}],
+  limits:{dayLoss:0,dayBets:0,dayStake:0}
 };
 /* % por apuesta a partir del cual avisamos */
 const RISK_PCT=5;
@@ -1991,6 +2013,8 @@ function updateNext(c){
       rw.innerHTML=`⚠️ Vas a arriesgar el <b>${(ratio*100).toFixed(1)} %</b> de tu bank en una sola apuesta. Con ese porcentaje unas pocas rojas seguidas te lo vacían: lo prudente es entre el 1 y el 3 %. Puedes cambiarlo en <b>Ajustes → % Stake</b>.`;
       rw.hidden=false;
     }else rw.hidden=true;
+    const lm=limitMsgs(c,isFb?0:stake),lw=$("limitWarn");
+    if(lm.length){lw.innerHTML="🛑 <b>Límite diario:</b> "+lm.map(escH).join(" ")+" Mejor parar por hoy.";lw.hidden=false}else lw.hidden=true;
     const pr=num($("nProb").value)/100,eb=$("evBox");
     if(pr>0&&pr<1&&stake>0){
       const e=evCalc(fO,pr,stake,isFb);
@@ -2002,7 +2026,7 @@ function updateNext(c){
     }else eb.hidden=true;
   }else{
     $("evBox").hidden=true;
-    rw.hidden=true;
+    rw.hidden=true;$("limitWarn").hidden=true;
     $("nStakeBig").textContent="—";
     $("nFinalTag").textContent="Pon una cuota mayor a 1.00";
     $("nPct").textContent="";
@@ -2012,6 +2036,87 @@ function updateNext(c){
     $("nGoalDist").textContent="";
     $("add").disabled=true;
   }
+}
+
+/* ---------- Día a día y límites ---------- */
+const WD=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const wdOf=d=>new Date(d+"T12:00:00").getDay();
+function dayAgg(rows){
+  const by={};
+  rows.forEach(r=>{
+    const d=r.date;if(!d)return;
+    const o=by[d]||(by[d]={d,n:0,closed:0,w:0,l:0,staked:0,net:0,open:0,bank:0});
+    if(r.type==="bet"){
+      o.n++;if(!r.isFb)o.staked=rnd(o.staked+r.stake);
+      if(r.net===null)o.open++;else{o.closed++;o.net=rnd(o.net+r.net);if(r.net>0)o.w++;else if(r.net<0)o.l++}
+    }
+    o.bank=rnd(r.after+(r.fbAfter||0));
+  });
+  return by;
+}
+const LIM=()=>Object.assign({dayLoss:0,dayBets:0,dayStake:0},S.limits||{});
+function limitMsgs(c,extraStake){
+  const L=LIM(),t=dayAgg(c.rows)[today()]||{n:0,staked:0,net:0},m=[];
+  if(L.dayLoss>0&&-t.net>=L.dayLoss)m.push(`Hoy ya has perdido ${eur(-t.net)} y tu límite es ${eur(L.dayLoss)}.`);
+  if(L.dayBets>0&&t.n>=L.dayBets)m.push(`Hoy ya llevas ${t.n} apuestas y tu límite es ${L.dayBets}.`);
+  if(L.dayStake>0&&t.staked+extraStake>L.dayStake+0.005)m.push(`Con esta apuesta jugarías ${eur(rnd(t.staked+extraStake))} hoy y tu límite es ${eur(L.dayStake)}.`);
+  return m;
+}
+function todayCard(c){
+  const by=dayAgg(c.rows),td=today(),t=by[td]||{n:0,closed:0,w:0,l:0,staked:0,net:0,open:0};
+  const days=Object.values(by),wk=days.filter(d=>d.d>=ago(6)&&d.d<=td).reduce((a,d)=>rnd(a+d.net),0);
+  const last30=days.filter(d=>d.d>=ago(29)&&d.d<=td&&d.closed>0),avg=last30.length?last30.reduce((a,d)=>a+d.net,0)/last30.length:0;
+  const L=LIM(),kp=(a,v,x,sub)=>`<div class="kpi"><small>${a}</small><b class="${x||""}">${v}</b>${sub?`<span class="sub2">${sub}</span>`:""}</div>`;
+  const bar=(lab,cur,max,fmt)=>{const p=Math.min(100,max>0?cur/max*100:0);return `<div class="limrow ${cur>=max?"over":""}"><span>${lab}</span><b>${fmt(cur)} / ${fmt(max)}</b><div class="pbar"><i style="width:${p}%"></i></div></div>`};
+  let lims="";
+  if(L.dayLoss>0)lims+=bar("Pérdida de hoy",Math.max(0,-t.net),L.dayLoss,eur);
+  if(L.dayBets>0)lims+=bar("Apuestas de hoy",t.n,L.dayBets,v=>String(v));
+  if(L.dayStake>0)lims+=bar("Jugado hoy",t.staked,L.dayStake,eur);
+  const fecha=new Date(td+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  return `<div class="card"><h3 class="hh">📆 Hoy <span style="color:var(--mu);font-weight:500;font-size:12.5px">· ${fecha}</span></h3>`+
+    `<div class="kpis" style="margin:0">`+
+      kp("Balance de hoy",t.closed?sg(t.net):"—",t.closed?cl(t.net):"",t.closed?`${t.w} verdes · ${t.l} rojas`:"Sin apuestas cerradas")+
+      kp("Apuestas hoy",t.n,"",t.open?`${t.open} en juego`:"Ninguna en juego")+
+      kp("Jugado hoy",eur(t.staked))+
+      kp("Últimos 7 días",sg(wk),cl(wk))+
+      kp("Media por día",last30.length?sg(rnd(avg)):"—",last30.length?cl(avg):"",last30.length?`${last30.length} días con apuestas (30 días)`:"Aún sin datos")+
+    `</div>`+
+    (lims||`<p class="tl-note">¿Quieres controlar cuánto juegas cada día? <button class="s ghost" data-go="cfg">Pon tus límites diarios →</button></p>`)+
+  `</div>`;
+}
+function rDays(c,ok){
+  const all=Object.values(dayAgg(c.rows.filter(r=>ok(r.date)))).filter(d=>d.n>0).sort((a,b)=>a.d<b.d?1:-1);
+  const cd=all.filter(d=>d.closed>0);
+  const el=$("dayStats");
+  if(!cd.length){el.innerHTML=`<h3 class="hh">📅 Resultados por día</h3><div class="empty">Aún no hay días con apuestas cerradas en este periodo.</div>`;return}
+  const tot=cd.reduce((a,d)=>a+d.net,0),gw=cd.filter(d=>d.net>0).length,best=cd.reduce((a,d)=>d.net>a.net?d:a),worst=cd.reduce((a,d)=>d.net<a.net?d:a);
+  const kp=(a,v,x,sub)=>`<div class="kpi"><small>${a}</small><b class="${x||""}">${v}</b>${sub?`<span class="sub2">${sub}</span>`:""}</div>`;
+  const wd=[0,1,2,3,4,5,6].map(()=>({n:0,staked:0,net:0}));
+  c.rows.filter(r=>r.type==="bet"&&r.net!==null&&ok(r.date)).forEach(r=>{const o=wd[wdOf(r.date)];o.n++;if(!r.isFb&&r.b.res!=="v")o.staked+=r.stake;o.net+=r.net});
+  const MAX=60,rows=all.slice(0,MAX).map(d=>{const y=d.staked?d.net/d.staked*100:0;
+    return `<tr class="clk" data-day="${d.d}"><td><b>${fdate(d.d)}</b><span class="wd">${WD[wdOf(d.d)]}</span></td><td class="r">${d.n}<span class="sub2">${d.w}V · ${d.l}R${d.open?` · ${d.open} en juego`:""}</span></td><td class="r">${eur(d.staked)}</td><td class="r ${d.closed?cl(d.net):""}"><b>${d.closed?sg(d.net):"—"}</b></td><td class="r ${d.closed?cl(d.net):""}">${d.closed&&d.staked?y.toFixed(1)+"%":"—"}</td><td class="r">${eur(d.bank)}</td></tr>`}).join("");
+  el.innerHTML=`<h3 class="hh">📅 Resultados por día</h3>`+
+    `<div class="kpis" style="margin:0 0 14px">`+
+      kp("Media por día",sg(rnd(tot/cd.length)),cl(tot),`${cd.length} días con apuestas cerradas`)+
+      kp("Días en verde",`${gw} de ${cd.length}`,gw*2>=cd.length?"pos":"neg",Math.round(gw/cd.length*100)+"%")+
+      kp("Mejor día",sg(best.net),"pos",fdate(best.d))+
+      kp("Peor día",sg(worst.net),worst.net<0?"neg":"",fdate(worst.d))+
+    `</div>`+
+    `<div class="tw"><table class="pt" style="min-width:560px"><thead><tr><th>Día</th><th class="r">Apuestas</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th><th class="r">Bank al cierre</th></tr></thead><tbody>${rows}</tbody></table></div>`+
+    (all.length>MAX?`<p class="tl-note">Se muestran los ${MAX} días más recientes. Exporta a Excel para verlos todos.</p>`:`<p class="tl-note">👆 Pulsa un día para verlo en el calendario. "Bank al cierre" incluye freebets y descuenta lo que sigue en juego.</p>`)+
+    `<h4 style="margin:18px 0 6px;font-size:13.5px">Por día de la semana</h4><div class="tw"><table class="pt" style="min-width:420px"><thead><tr><th>Día</th><th class="r">Apuestas</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
+    [1,2,3,4,5,6,0].map(i=>{const o=wd[i];return o.n?`<tr><td>${WD[i]}</td><td class="r">${o.n}</td><td class="r ${cl(o.net)}"><b>${sg(rnd(o.net))}</b></td><td class="r ${cl(o.net)}">${o.staked?(o.net/o.staked*100).toFixed(1)+"%":"—"}</td></tr>`:""}).join("")+
+    `</tbody></table></div>`;
+}
+function rBooks(bets){
+  const by={};
+  bets.forEach(r=>{const k=(r.b.book||"").trim()||"Sin indicar",o=by[k]||(by[k]={n:0,w:0,staked:0,net:0});o.n++;if(r.net>0)o.w++;if(!r.isFb&&r.b.res!=="v")o.staked+=r.stake;o.net+=r.net});
+  const ks=Object.keys(by).sort((a,b)=>by[b].n-by[a].n),el=$("bookStats");
+  if(!ks.length){el.innerHTML="";el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<h3 class="hh">🏦 Por casa de apuestas</h3><div class="tw"><table class="pt" style="min-width:480px"><thead><tr><th>Casa</th><th class="r">Apuestas</th><th class="r">Acierto</th><th class="r">Jugado</th><th class="r">Balance</th><th class="r">Yield</th></tr></thead><tbody>`+
+    ks.map(k=>{const o=by[k];return `<tr><td><b>${escH(k)}</b></td><td class="r">${o.n}</td><td class="r">${Math.round(o.w/o.n*100)}%</td><td class="r">${eur(o.staked)}</td><td class="r ${cl(o.net)}"><b>${sg(rnd(o.net))}</b></td><td class="r ${cl(o.net)}">${o.staked?(o.net/o.staked*100).toFixed(1)+"%":"—"}</td></tr>`}).join("")+
+    `</tbody></table></div>`+(ks.length===1&&ks[0]==="Sin indicar"?`<p class="tl-note">Apunta la casa en <b>Datos de la apuesta</b> y verás en cuál te va mejor.</p>`:"");
 }
 
 /* ---------- Estadísticas ---------- */
@@ -2082,6 +2187,7 @@ function rStats(c){
       }).join("")+`</tbody></table>`;
   }
 
+  rDays(c,ok);rBooks(bets);
   chart(bets,$("chBars"));
   line(c.rows.filter(r=>(r.type==="dep"||r.type==="wd"||r.net!==null)&&ok(r.date)),$("chLine"));
 }
@@ -2230,6 +2336,7 @@ function renderLadder(){
 }
 
 function rCfg(){
+  const L=LIM();$("limLoss").value=L.dayLoss||0;$("limBets").value=L.dayBets||0;$("limStake").value=L.dayStake||0;
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
   $("cfgTiktok").value=(S.socials&&S.socials.tiktok)||"";
@@ -2341,6 +2448,7 @@ function rHome(c){
   const riskyNow=S.mode==="tramos"?S.tiers.some(t=>t.pct>RISK_PCT):S.refPct>RISK_PCT;
   $("homeBody").innerHTML=
     `<div class="acts-big"><button class="cta" data-go="main"><span>➕ Apuntar apuesta<small>Te digo cuánto meter</small></span><span class="arr">→</span></button><button class="cta alt" data-money="1"><span>💰 Ingresar dinero<small>Depósito, retirada o freebet</small></span></button></div>`+
+    todayCard(c)+
     (riskyNow?`<div class="riskwarn" style="margin:0 0 14px">⚠️ Tu configuración arriesga más del ${RISK_PCT} % del bank por apuesta. Con eso, una mala racha normal puede dejarte el bank a cero. <button class="s ghost" data-go="cfg" style="margin-left:6px">Ajustar a 1–3 %</button></div>`:"")+
     (open.length?`<div class="card"><h3 class="hh">⏳ Cómo van tus apuestas <span style="color:var(--mu);font-weight:500;font-size:12px">· toca una para ver el resumen</span></h3>${open.map(r=>betCardHTML(r,true)).join("")}</div>`:"")+
     `<div class="kpis" style="margin-top:0">`+
@@ -2942,6 +3050,8 @@ $("add").onclick=()=>{
   const mm=stakeMult(sport,comp,c);
   const stake=custom>0?rnd(custom):(isFb?fbStake(fO,avail,c.fbTarget):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
   if(stake<=0||stake>avail)return;
+  const lm=limitMsgs(c,isFb?0:stake);
+  if(lm.length&&!confirm("🛑 Has llegado a tu límite diario.\n\n"+lm.join("\n")+"\n\n¿Seguro que quieres apuntar esta apuesta igualmente?"))return;
 
   pushUndo();
   const prIn=num($("nProb").value);
@@ -3061,6 +3171,8 @@ $("addLadRow").onclick=()=>{
 };
 
 $("cMode").onchange=e=>{S.mode=e.target.value;save();render()};
+[["limLoss","dayLoss"],["limBets","dayBets"],["limStake","dayStake"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S.limits=Object.assign(LIM(),{[k]:Math.max(0,rnd(num(e.target.value)))});save();render()}));
+$("dayStats").onclick=e=>{const tr=e.target.closest("tr[data-day]");if(!tr)return;calDay=tr.dataset.day;calM=calDay.slice(0,7);showTab("cal")};
 [["cBase","refPct"],["cMin","refMin"],["cMax","refMax"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=Math.max(0.01,num(e.target.value));save();render()}));
 $("tiers").onchange=e=>{const t=e.target;if(!t.dataset.k)return;S.tiers[+t.dataset.i][t.dataset.k]=Math.max(0,num(t.value));save();render()};
 $("tiers").onclick=e=>{const t=e.target.closest("button");if(!t)return;S.tiers.splice(+t.dataset.del,1);save();render()};
@@ -3073,6 +3185,18 @@ $("expBtn").onclick=()=>{
   a.href=URL.createObjectURL(blob);
   a.download=`risktracker-${today()}.json`;
   a.click();
+};
+$("csvBtn").onclick=()=>{
+  const c=calc(),n=v=>v==null||v===""?"":String(rnd(v)).replace(".",","),q=v=>{v=v==null?"":String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=["Fecha","Tipo","Deporte","Competición","Evento","Pick","Casa","Cuota","Importe","Freebet","Resultado","Balance","Bank después","Notas"];
+  const res=r=>r.type!=="bet"?"":!r.b.res?"En juego":r.b.res==="w"?"Ganada":r.b.res==="l"?(r.b.refundFb?"Perdida (reembolso FB)":"Perdida"):r.b.res==="v"?"Nula":"Cashout";
+  const lines=c.rows.map(r=>{
+    const t={bet:"Apuesta",dep:"Ingreso",wd:"Retirada",gift:"Freebet regalada"}[r.type];
+    if(r.type!=="bet")return [r.date,t,"","","","","","",n(r.type==="wd"?r.out:r.b.amount),"","",n(r.type==="wd"?-r.out:r.b.amount),n(r.after),""];
+    const b=r.b;return [r.date,t,spName(b.sport||"⚽ Fútbol"),CMAP[b.comp]?CMAP[b.comp].name:"",b.ev||"",b.pick||"",b.book||"",n(r.fOdds),n(r.stake),r.isFb?"Sí":"No",res(r),r.net===null?"":n(r.net),n(r.after),b.memo||""];
+  });
+  const csv="\ufeff"+[head].concat(lines).map(l=>l.map(q).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`risktracker-${today()}.csv`;a.click();
 };
 $("impBtn").onclick=()=>$("impFile").click();
 $("impFile").onchange=e=>{
