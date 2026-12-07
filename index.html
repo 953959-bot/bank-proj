@@ -34,6 +34,7 @@
   {"@type":"Question","name":"¿Cuánto debería apostar en cada apuesta?","acceptedAnswer":{"@type":"Answer","text":"Lo habitual entre quienes gestionan bien su bank es arriesgar entre el 1 y el 3 % del bank en cada apuesta. Con un 2 % necesitas unas 35 rojas seguidas para perder la mitad; con un 25 %, solo 3."}},
   {"@type":"Question","name":"¿RiskTracker me hace ganar dinero apostando?","acceptedAnswer":{"@type":"Answer","text":"No. Ninguna gestión de bank convierte una apuesta sin ventaja en una ganadora: las casas cobran un margen en cada cuota. Lo que sí hace un stake pequeño es que una mala racha no te vacíe la cuenta y que veas con datos reales si estás ganando o perdiendo."}},
   {"@type":"Question","name":"¿Es gratis? ¿Tengo que registrarme?","acceptedAnswer":{"@type":"Answer","text":"Es gratis y no necesitas cuenta: tus datos se guardan en tu navegador. Si quieres usarla en varios dispositivos, puedes entrar con Google para sincronizarlos."}},
+  {"@type":"Question","name":"¿Qué es el perfil verificado?","acceptedAnswer":{"@type":"Answer","text":"Una página pública con tus picks: cada uno se guarda con la hora del servidor y, una vez publicado, no se puede borrar ni editar. Muestra tu rendimiento en unidades, sin enseñar tu dinero."}},
   {"@type":"Question","name":"¿Qué pasa con mis datos?","acceptedAnswer":{"@type":"Answer","text":"Sin cuenta, todo se queda en tu dispositivo. Con cuenta de Google, tus apuestas se guardan en una base de datos a la que solo accedes tú. No vendemos datos."}}
  ]}
 ]}
@@ -47,6 +48,7 @@
     <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="nav" aria-label="Principal">
       <a href="#simulador">Simulador</a>
+      <a href="#verificado">Perfil verificado</a>
       <a href="calculadoras.html">Calculadoras</a>
       <a href="guia.html">Guía</a>
       <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
@@ -60,7 +62,7 @@
     <div>
       <span class="badge18"><b>+18</b> Gratis · sin registro · en español</span>
       <h1>El stake no te hace ganar. <em>Te hace durar.</em></h1>
-      <p class="lead">RiskTracker te dice cuánto meter en cada apuesta, apunta tus resultados y te enseña la verdad de tus números. Para que una mala racha no te vacíe la cuenta.</p>
+      <p class="lead">RiskTracker te dice cuánto meter en cada apuesta, apunta tus resultados y te enseña la verdad de tus números. Y si compartes tus picks, te da un perfil verificado que nadie puede maquillar.</p>
       <div class="btns">
         <a class="btn" href="app.html" data-app-cta="Continuar en mi app →">Empezar gratis →</a>
         <a class="btn ghost" href="#simulador" style="color:#eef2f7;box-shadow:inset 0 0 0 1.5px #2b3a57">Ver el simulador</a>
@@ -134,6 +136,31 @@
   </div>
 </section>
 
+<section class="band night" id="verificado">
+  <div class="wrap vf">
+    <div>
+      <span class="kicker">Lo que no tiene ninguna otra app</span>
+      <h2>Tu historial de picks, verificado y sin trampas</h2>
+      <p class="lead" style="margin:16px 0 22px">¿Compartes tus apuestas en X o Telegram? Activa tu perfil público y cada pick se registra con la hora del servidor. Una vez publicado no se puede borrar ni editar, y su resultado solo se cierra una vez.</p>
+      <ul class="vf-l">
+        <li><b>Hora del servidor.</b> Demuestra que publicaste antes del partido.</li>
+        <li><b>Las rojas se quedan.</b> Nadie puede borrar sus fallos para inflar el yield.</li>
+        <li><b>En unidades, no en euros.</b> Enseñas tu rendimiento sin enseñar tu dinero.</li>
+        <li><b>Tarjeta del día.</b> Una imagen lista para publicar en X cada noche con tus picks y tu balance.</li>
+      </ul>
+      <div class="btns" style="margin-top:26px"><a class="btn" href="app.html?tab=cfg">Crear mi perfil verificado gratis →</a></div>
+    </div>
+    <div class="vf-card" aria-label="Ejemplo de perfil verificado">
+      <div class="vf-top"><span class="vf-av">D</span><div><b>Tu nombre</b><span>🔒 Historial verificado</span></div></div>
+      <div class="vf-k"><div><small>Unidades</small><b class="g">+14,6u</b></div><div><small>Yield</small><b class="g">+6,1 %</b></div><div><small>Picks</small><b>240</b></div></div>
+      <div class="vf-p"><time>18:42</time><div><b>Más de 2,5 goles</b><span>LaLiga · @1,85 · 2u</span></div><em class="w">+1,70u</em></div>
+      <div class="vf-p"><time>19:05</time><div><b>Gana local</b><span>Premier League · @2,10 · 1u</span></div><em class="l">−1u</em></div>
+      <div class="vf-p"><time>20:31</time><div><b>Ambos marcan</b><span>Serie A · @1,72 · 2u</span></div><em class="o">En juego</em></div>
+      <p class="vf-n">Ejemplo ilustrativo. Cada pick muestra cuándo se registró.</p>
+    </div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <div class="sec-head">
@@ -191,6 +218,7 @@
       <details><summary>¿Cuánto debería apostar en cada apuesta?</summary><p>Lo habitual entre quienes gestionan bien su bank es arriesgar entre el 1 y el 3 % en cada apuesta. Con un 2 % necesitas unas 35 rojas seguidas para perder la mitad; con un 25 %, solo 3. Lo tienes explicado paso a paso en la <a href="guia.html">guía de gestión de bankroll</a>.</p></details>
       <details><summary>¿RiskTracker me hace ganar dinero apostando?</summary><p>No, y desconfía de quien te lo prometa. Ninguna gestión de bank convierte una apuesta sin ventaja en una ganadora: las casas cobran un margen en cada cuota. Lo que sí hace un stake pequeño es que una mala racha no te vacíe la cuenta y que veas con datos reales si estás ganando o perdiendo.</p></details>
       <details><summary>¿Es gratis? ¿Tengo que registrarme?</summary><p>Es gratis y no necesitas cuenta: tus datos se guardan en tu navegador. Si quieres usarla en el móvil y en el ordenador a la vez, puedes entrar con Google para sincronizarlos.</p></details>
+      <details><summary>¿Qué es el perfil verificado?</summary><p>Es una página pública con tus picks, pensada para quien comparte apuestas en redes. Cada pick se guarda con la hora del servidor de Google y, una vez publicado, no se puede borrar ni editar. Así quien te sigue puede comprobar tu rendimiento real, en unidades y sin ver tu dinero. Necesitas entrar con Google para activarlo.</p></details>
       <details><summary>¿Puedo instalarla como una app?</summary><p>Sí. En el móvil, abre la app y elige "Añadir a pantalla de inicio". Se abre a pantalla completa y funciona sin conexión.</p></details>
       <details><summary>¿Qué pasa con mis datos?</summary><p>Sin cuenta, todo se queda en tu dispositivo. Con cuenta de Google, tus apuestas se guardan en una base de datos a la que solo accedes tú. No vendemos datos. Lo tienes en la <a href="legal.html#privacidad">política de privacidad</a>.</p></details>
       <details><summary>Creo que estoy apostando demasiado. ¿Qué hago?</summary><p>Habla con alguien de confianza y pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>. En España puedes bloquear tu acceso a todas las casas con licencia inscribiéndote en el RGIAJ de la <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Dirección General de Ordenación del Juego</a>.</p></details>
@@ -213,7 +241,7 @@
   <div class="wrap">
     <div class="foot-g">
       <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
-      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li><li><a href="./#verificado">Perfil verificado</a></li></ul></div>
       <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
     </div>

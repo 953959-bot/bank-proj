@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil verificado · RiskTracker</title>
+<meta name="description" content="Historial de picks verificado: cada apuesta registrada con la hora del servidor, sin poder borrarla ni editarla. Yield, unidades y resultados día a día.">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="profile"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Perfil verificado en RiskTracker">
+<meta property="og:description" content="Todos los picks, con hora de registro y sin borrar ninguno. Yield y unidades, día a día.">
+<meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.pf-h{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.pf-av{width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,#34d399,#059669);color:#04130d;display:grid;place-items:center;font:700 34px var(--h);flex:none}
+.pf-h h1{font-size:clamp(30px,4.4vw,46px)}
+.pf-meta{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:#b4c0d2}
+.pf-meta a{color:#eef2f7}
+.seal{display:inline-flex;align-items:center;gap:7px;background:#0d3b2e;color:#6ee7b7;border:1px solid #14532d;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:600}
+.kp6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--bd);border:1px solid var(--bd);border-radius:var(--rad);overflow:hidden}
+.kp6 div{background:var(--card);padding:18px}
+.kp6 small{display:block;font-size:13px;color:var(--mu)}
+.kp6 b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 var(--h);letter-spacing:-.02em;margin-top:6px}
+.pos{color:var(--g2)}.neg{color:var(--r)}
+@media (max-width:900px){.kp6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.kp6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.day{border:1px solid var(--bd);border-radius:var(--rad);background:var(--card);margin-bottom:12px;overflow:hidden}
+.day-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:var(--bg2);font-weight:600}
+.day-h b{font:700 20px var(--h)}
+.pk{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 18px;border-top:1px solid var(--bd)}
+.pk time{font:600 14px var(--b);color:var(--mu)}
+.pk .t b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pk .t span{display:block;font-size:14px;color:var(--mu)}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.w{background:var(--gl);color:var(--g2)}.chip.l{background:var(--rl);color:var(--r)}.chip.o{background:light-dark(#fffbeb,#3a2f12);color:var(--amb)}.chip.v{background:var(--bg2);color:var(--mu)}
+.lock{font-size:12.5px;color:var(--mu);grid-column:2/-1}
+@media (max-width:520px){.pk{grid-template-columns:minmax(0,1fr) auto}.pk time{grid-column:1/-1}.lock{grid-column:1/-1}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.how div{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);padding:18px}
+.how b{display:block;margin-bottom:6px}
+.how p{margin:0;color:var(--mu);font-size:15px}
+@media (max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.search{display:flex;gap:10px;max-width:480px;margin-top:22px}
+.search input{flex:1;height:48px;border-radius:12px;border:1.5px solid #2b3a57;background:#111c30;color:#eef2f7;font:500 16px var(--b);padding:0 14px}
+.state{padding:60px 0;text-align:center;color:var(--mu)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#verificado">Perfil verificado</a>
+      <a href="calculadoras.html">Calculadoras</a>
+      <a href="guia.html">Guía</a>
+      <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-h">
+  <div class="wrap" id="head">
+    <div class="crumbs"><a href="./">Inicio</a> › Perfil verificado</div>
+    <h1>Perfil verificado</h1>
+    <p class="lead">Busca a un tipster por su nombre de perfil en RiskTracker.</p>
+    <form class="search" id="find"><input id="findIn" placeholder="nombre del perfil" autocomplete="off" aria-label="Nombre del perfil"><button class="btn" type="submit">Ver</button></form>
+  </div>
+</section>
+
+<div class="wrap">
+  <div id="body" class="band" style="padding-top:36px"></div>
+</div>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Por qué te puedes fiar</span><h2>Un historial que no se puede maquillar</h2></div>
+    <div class="how">
+      <div><b>Hora del servidor</b><p>Cada pick se guarda con la hora de los servidores de Google en el momento de publicarlo, no con la del móvil del tipster.</p></div>
+      <div><b>Sin borrar ni editar</b><p>Una vez publicado, el pick no se puede eliminar ni cambiar la cuota o el stake. Las rojas se quedan.</p></div>
+      <div><b>Resultado cerrado una vez</b><p>El resultado solo se puede marcar una vez. Compara la hora de registro con la del partido para comprobar que se publicó antes.</p></div>
+    </div>
+    <div class="btns" style="margin-top:28px"><a class="btn" href="app.html?tab=cfg">Crear mi perfil verificado gratis →</a></div>
+  </div>
+</section>
+
+<div class="ad-wrap"><div class="ad" data-ad="banner" hidden></div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
+    </div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Los resultados pasados no garantizan resultados futuros. Los perfiles muestran el historial que publica cada usuario; RiskTracker no da pronósticos ni recomienda apostar. Juega con responsabilidad. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+const C=window.RT_CONFIG||{};
+const API=`https://firestore.googleapis.com/v1/projects/${C.firebaseProject||"bank-proj-c4170"}/databases/(default)/documents/profiles/`;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fu=u=>(u>0?"+":u<0?"−":"")+Math.abs(Math.round(u*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2})+"u";
+const od=n=>Number(n).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fv=f=>{if(!f)return null;if("stringValue"in f)return f.stringValue;if("doubleValue"in f)return +f.doubleValue;if("integerValue"in f)return +f.integerValue;if("timestampValue"in f)return f.timestampValue;if("booleanValue"in f)return f.booleanValue;return null};
+const obj=d=>{const o={};for(const k in (d.fields||{}))o[k]=fv(d.fields[k]);return o};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const hm=t=>new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+const dlong=t=>new Date(t).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+const h=(new URLSearchParams(location.search).get("u")||"").toLowerCase().replace(/[^a-z0-9_]/g,"");
+$("find").addEventListener("submit",e=>{e.preventDefault();const v=$("findIn").value.trim().toLowerCase().replace(/^@/,"");if(v)location.search="?u="+encodeURIComponent(v)});
+
+async function load(){
+  if(!h){$("body").innerHTML=`<div class="state">Escribe arriba el nombre del perfil que quieres ver.</div>`;return}
+  $("findIn").value=h;
+  $("body").innerHTML=`<div class="state">Cargando el perfil…</div>`;
+  try{
+    const pr=await fetch(API+encodeURIComponent(h));
+    if(pr.status===404){$("body").innerHTML=`<div class="state">No existe ningún perfil llamado <b>${esc(h)}</b>.</div>`;return}
+    if(!pr.ok)throw new Error("perfil "+pr.status);
+    const P=obj(await pr.json());
+    let picks=[],tok="";
+    for(let i=0;i<10;i++){
+      const r=await fetch(API+encodeURIComponent(h)+"/picks?pageSize=300&orderBy=createdAt%20desc"+(tok?"&pageToken="+encodeURIComponent(tok):""));
+      if(!r.ok)throw new Error("picks "+r.status);
+      const j=await r.json();(j.documents||[]).forEach(d=>picks.push(obj(d)));
+      if(!j.nextPageToken)break;tok=j.nextPageToken;
+    }
+    render(P,picks);
+  }catch(err){console.error(err);$("body").innerHTML=`<div class="state">No se ha podido cargar el perfil. Revisa tu conexión y vuelve a intentarlo.</div>`}
+}
+
+function render(P,picks){
+  const name=P.name||P.handle;
+  document.title=`${name} · Perfil verificado · RiskTracker`;
+  const closed=picks.filter(p=>p.res),settled=closed.slice().sort((a,b)=>(a.settledAt||a.createdAt)<(b.settledAt||b.createdAt)?-1:1);
+  const w=closed.filter(p=>p.resUnits>0).length,l=closed.filter(p=>p.resUnits<0).length;
+  const net=closed.reduce((a,p)=>a+(p.resUnits||0),0),staked=closed.filter(p=>p.res!=="v").reduce((a,p)=>a+(p.units||0),0);
+  const avgOdds=closed.length?closed.reduce((a,p)=>a+(p.odds||0),0)/closed.length:0;
+  let run=0,rt="";for(let i=settled.length-1;i>=0;i--){const t=settled[i].resUnits>0?"w":settled[i].resUnits<0?"l":"";if(!t)continue;if(!rt)rt=t;if(t!==rt)break;run++}
+  const since=picks.length?picks[picks.length-1].createdAt:P.createdAt;
+  $("head").innerHTML=`<div class="crumbs"><a href="./">Inicio</a> › Perfil verificado</div>
+    <div class="pf-h"><div class="pf-av" aria-hidden="true">${esc((name||"?").charAt(0).toUpperCase())}</div>
+    <div><h1>${esc(name)}</h1><div class="pf-meta"><span class="seal">🔒 Historial verificado</span><span>@${esc(P.handle)} en RiskTracker</span>${P.x?`<a href="https://x.com/${encodeURIComponent(P.x)}" target="_blank" rel="noopener">𝕏 @${esc(P.x)}</a>`:""}${since?`<span>Desde ${new Date(since).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</span>`:""}</div></div></div>`;
+  const k=(t,v,c)=>`<div><small>${t}</small><b class="${c||""}">${v}</b></div>`;
+  let html=`<div class="kp6">`+
+    k("Unidades",fu(net),net>0?"pos":net<0?"neg":"")+
+    k("Yield",staked?((net/staked*100>=0?"+":"")+(net/staked*100).toFixed(1).replace(".",",")+" %"):"—",net>0?"pos":net<0?"neg":"")+
+    k("Picks cerrados",closed.length)+
+    k("Acierto",w+l?Math.round(w/(w+l)*100)+" %":"—")+
+    k("Cuota media",avgOdds?od(avgOdds):"—")+
+    k("Racha actual",run?(rt==="w"?"🔥 "+run+" V":"🧊 "+run+" R"):"—",rt==="w"?"pos":rt==="l"?"neg":"")+
+  `</div>`;
+  html+=`<h2 style="font-size:24px;margin:36px 0 14px">Evolución en unidades</h2><div class="fig" id="fig" role="img" aria-label="Unidades acumuladas"></div>`;
+  const byDay={};picks.forEach(p=>{const d=p.date||ymd(p.createdAt);(byDay[d]=byDay[d]||[]).push(p)});
+  const days=Object.keys(byDay).sort().reverse();
+  html+=`<h2 style="font-size:24px;margin:36px 0 14px">Picks día a día</h2>`;
+  if(!days.length)html+=`<div class="state" style="padding:30px 0">Todavía no hay picks publicados.</div>`;
+  days.slice(0,60).forEach(d=>{
+    const ps=byDay[d],dn=ps.filter(p=>p.res).reduce((a,p)=>a+(p.resUnits||0),0),open=ps.filter(p=>!p.res).length;
+    html+=`<div class="day"><div class="day-h"><span>${esc(dlong(d+"T12:00:00"))}</span><b class="${dn>0?"pos":dn<0?"neg":""}">${ps.some(p=>p.res)?fu(dn):""}${open?` <span class="chip o" style="font-size:12.5px">${open} en juego</span>`:""}</b></div>`+
+      ps.slice().sort((a,b)=>a.createdAt<b.createdAt?-1:1).map(p=>{
+        const title=p.pick||p.ev||(p.legs?`Combinada de ${p.legs}`:p.sport),sub=[p.pick&&p.ev?p.ev:"",p.comp||p.sport,"@"+od(p.odds),p.units+"u",p.book].filter(Boolean).join(" · ");
+        const chip=!p.res?`<span class="chip o">En juego</span>`:p.res==="v"?`<span class="chip v">Nula</span>`:`<span class="chip ${p.resUnits>0?"w":p.resUnits<0?"l":"v"}">${fu(p.resUnits||0)}</span>`;
+        return `<div class="pk"><time datetime="${esc(p.createdAt)}">${hm(p.createdAt)}</time><div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${chip}<div class="lock">🔒 Registrado el ${new Date(p.createdAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${p.settledAt?` · cerrado el ${new Date(p.settledAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</div></div>`;
+      }).join("")+`</div>`;
+  });
+  if(days.length>60)html+=`<p class="note">Se muestran los 60 días más recientes.</p>`;
+  html+=`<div class="btns" style="margin-top:24px"><button class="btn x sm" type="button" id="shareP">Compartir este perfil en X</button></div>`;
+  $("body").innerHTML=html;
+  $("shareP").addEventListener("click",()=>window.rtShareX(`Historial verificado de ${name}: ${fu(net)} en ${closed.length} picks${staked?`, yield ${(net/staked*100).toFixed(1).replace(".",",")} %`:""}. Todos con hora de registro y sin borrar ninguno 👇`,location.href));
+  const pts=[0];let acc=0;settled.forEach(p=>{acc+=p.resUnits||0;pts.push(Math.round(acc*100)/100)});
+  const fig=$("fig");
+  const draw=()=>{
+    const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+    if(pts.length<2){fig.innerHTML=`<div class="state" style="padding:120px 0">La gráfica aparece con el primer pick cerrado.</div>`;return}
+    const pl=W<520?36:48,pr=14,pt=16,pb=28,lo=Math.min(0,...pts),hi=Math.max(1,...pts),rg=(hi-lo)||1;
+    const X=i=>pl+i/(pts.length-1)*(W-pl-pr),Y=v=>pt+(hi-v)/rg*(H-pt-pb);
+    const step=rg>40?10:rg>16?5:rg>6?2:1;let g="";
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?"var(--mu)":"var(--bd)"}" ${v===0?'stroke-dasharray="4 4"':""}/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mu)">${v}u</text>`;
+    const d=pts.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+    const col=pts[pts.length-1]>=0?"var(--g)":"var(--r)";
+    g+=`<path d="${d}L${X(pts.length-1)} ${Y(Math.max(lo,0))}L${X(0)} ${Y(Math.max(lo,0))}Z" fill="${col}" opacity=".1"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g+=`<text x="${pl}" y="${H-8}" font-size="11" fill="var(--mu)">primer pick</text><text x="${W-pr}" y="${H-8}" font-size="11" fill="var(--mu)" text-anchor="end">pick ${pts.length-1}</text>`;
+    fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  };
+  const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+load();
+}
+</script>
+</body>
+</html>

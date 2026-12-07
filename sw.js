@@ -4,9 +4,9 @@
    - Librerías de Firebase (gstatic): se guardan para que la app arranque sin conexión.
    - Firestore, login de Google, anuncios y analítica pasan directos (no se tocan).
    Cuando cambies archivos importantes, sube el número de VERSION para forzar la actualización. */
-const VERSION = 'risktracker-v3';
+const VERSION = 'risktracker-v4';
 const SHELL = [
-  './', './index.html', './app.html', './calculadoras.html', './guia.html', './legal.html',
+  './', './index.html', './app.html', './calculadoras.html', './guia.html', './legal.html', './perfil.html',
   './manifest.json', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './assets/site.css', './assets/site.js', './assets/config.js', './assets/logo.svg',
   './assets/fonts/inter-latin-400-normal.woff2', './assets/fonts/inter-latin-500-normal.woff2',

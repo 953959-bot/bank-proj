@@ -1062,6 +1062,13 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
             <p>Si te reconoces en algo de esto, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>. También puedes inscribirte en el Registro General de Interdicciones de Acceso al Juego (RGIAJ) de la <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Dirección General de Ordenación del Juego</a> para bloquear tu acceso a todas las casas con licencia en España.</p>
           </div>
         </details>
+        <details class="acc" id="pubCard" open>
+          <summary>🔒 Perfil público verificado</summary>
+          <div class="acc-body">
+            <p class="tl-note" style="margin:0 0 12px">Comparte tus picks con un enlace público que nadie puede maquillar. Cada apuesta se registra con la <b>hora del servidor</b> y, una vez publicada, <b>no se puede borrar ni editar</b>, y su resultado solo se cierra una vez. Se muestra en unidades (1u = 1 % de tu bank), nunca tu dinero. Las freebets no se publican.</p>
+            <div id="pubBody"></div>
+          </div>
+        </details>
         <details class="acc" id="limCard" open>
           <summary>🛑 Límites diarios</summary>
           <div class="acc-body">
@@ -1226,7 +1233,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 /* Firebase se carga bajo demanda: si no hay conexión o un bloqueador lo impide,
    la app sigue funcionando en local y solo se desactiva el login con Google. */
 const FB_V="https://www.gstatic.com/firebasejs/11.6.0/";
-let initializeApp,getApps,deleteApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,setDoc,getDoc,onSnapshot;
+let initializeApp,getApps,deleteApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,setDoc,getDoc,onSnapshot,updateDoc,serverTimestamp;
 
 const K="risktracker-v1";
 const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
@@ -1426,7 +1433,7 @@ $("undoBtn").onclick=()=>{
 async function initFirebase(){
   try{
     const [A,U,F]=await Promise.all([import(FB_V+"firebase-app.js"),import(FB_V+"firebase-auth.js"),import(FB_V+"firebase-firestore.js")]);
-    ({initializeApp,getApps,deleteApp}=A);({getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=U);({getFirestore,doc,setDoc,getDoc,onSnapshot}=F);
+    ({initializeApp,getApps,deleteApp}=A);({getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=U);({getFirestore,doc,setDoc,getDoc,onSnapshot,updateDoc,serverTimestamp}=F);
     for(const app of getApps())await deleteApp(app);
     const app=initializeApp(DEFAULT_FB);
     fbAuth=getAuth(app);
@@ -1463,10 +1470,12 @@ async function initFirebase(){
             isRemoteUpdate=false;
           }
         },err=>console.error(err));
+        syncPicks();
       }else{
         $("googleLoginBtn").hidden=false;
         $("userChip").hidden=true;
       }
+      if(tab==="cfg")render();
     });
   }catch(err){console.error(err)}
 }
@@ -1477,6 +1486,7 @@ async function save(){
   try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
   if(currentUser&&fbDb){
     try{await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S)}catch(err){console.error(err)}
+    syncPicks();
   }
 }
 
@@ -2038,6 +2048,167 @@ function updateNext(c){
   }
 }
 
+/* ---------- Perfil público verificado ----------
+   Cada pick se guarda en Firestore (profiles/{handle}/picks/{id}) con la hora del servidor.
+   Las reglas de Firestore impiden borrarlo, cambiarlo o cerrar su resultado más de una vez. */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const HANDLE_RE=/^[a-z0-9_]{3,20}$/;
+const PUB=()=>Object.assign({on:false,handle:"",name:"",x:"",ok:false},S.pub||{});
+const siteBase=()=>((window.RT_CONFIG||{}).siteUrl||"https://953959-bot.github.io/bank-proj/");
+const profileUrl=h=>siteBase()+"perfil.html?u="+encodeURIComponent(h);
+const pickUnits=r=>rnd(r.before>0?r.stake/r.before*100:0); /* 1u = 1 % del bank en el momento de apostar */
+function pickRes(r){
+  const u=pickUnits(r),b=r.b;
+  if(b.res==="w")return rnd(u*(r.fOdds-1));
+  if(b.res==="l")return -u;
+  if(b.res==="v")return 0;
+  if(b.res==="co")return rnd(r.before>0?r.net/r.before*100:0);
+  return null;
+}
+const fu=u=>(u>0?"+":u<0?"−":"")+Math.abs(rnd(u)).toLocaleString("es-ES",{maximumFractionDigits:2})+"u";
+let syncing=false,syncAgain=false;
+async function syncPicks(){
+  const P=PUB();
+  if(!P.on||!P.ok||!currentUser||!fbDb||!serverTimestamp)return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;
+  let changed=false;
+  try{
+    const c=calc();
+    for(const r of c.rows){
+      if(r.type!=="bet"||r.isFb||!r.b.id||!r.b.pub)continue;
+      const b=r.b,ref=doc(fbDb,"profiles",P.handle,"picks",b.id);
+      try{
+        if(b.pub==="q"){
+          const u=pickUnits(r);
+          if(!(u>0&&u<=100)){b.pub="x";changed=true;continue}
+          await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp(),date:b.date,sport:spName(b.sport||"⚽ Fútbol"),comp:CMAP[b.comp]?CMAP[b.comp].name:"",ev:String(b.ev||"").slice(0,80),pick:String(b.pick||"").slice(0,80),book:String(b.book||"").slice(0,40),odds:rnd(r.fOdds),units:u,legs:(b.legs||[]).length,res:null});
+          b.pub="c";changed=true;
+        }
+        if(b.pub==="c"&&b.res){
+          await updateDoc(ref,{res:b.res,resUnits:pickRes(r),settledAt:serverTimestamp()});
+          b.pub="s";changed=true;
+        }
+      }catch(err){
+        if(err&&err.code==="permission-denied"){
+          if(b.pub==="q"){const ex=await getDoc(ref).catch(()=>null);b.pub=ex&&ex.exists()?"c":"x"}else b.pub="s";
+          changed=true;
+        }else{console.error("syncPicks",err);break}
+      }
+    }
+  }catch(err){console.error("syncPicks",err)}
+  if(changed){
+    S.updatedAt=Date.now();
+    try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+    try{await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S)}catch(e){}
+    render();
+  }
+  syncing=false;
+  if(syncAgain){syncAgain=false;syncPicks()}
+}
+async function saveProfile(){
+  const msg=t=>{const el=$("pubMsg");if(el)el.textContent=t};
+  if(!currentUser||!fbDb){msg("Primero entra con tu cuenta de Google.");return}
+  const h=$("pubHandle").value.trim().toLowerCase().replace(/^@/,"");
+  const name=$("pubName").value.trim().slice(0,40),x=$("pubX").value.trim().replace(/^@/,"").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,"").slice(0,30);
+  if(!HANDLE_RE.test(h)){msg("El nombre de perfil debe tener de 3 a 20 letras minúsculas, números o _ (sin espacios ni tildes).");return}
+  msg("Guardando…");
+  try{
+    const ref=doc(fbDb,"profiles",h),snap=await getDoc(ref);
+    if(snap.exists()&&snap.data().uid!==currentUser.uid){msg("Ese nombre ya lo usa otra persona. Prueba con otro.");return}
+    await setDoc(ref,{uid:currentUser.uid,handle:h,name:name||h,x,createdAt:snap.exists()?snap.data().createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    const first=!PUB().ok||PUB().handle!==h;
+    S.pub={on:true,handle:h,name:name||h,x,ok:true};
+    if(first)S.bets.forEach(b=>{if(!b.t&&!b.res&&!b.isFb){if(!b.id)b.id=newId();b.pub="q"}});
+    await save();render();msg("✅ Perfil guardado.");
+  }catch(err){console.error(err);msg(err&&err.code==="permission-denied"?"Firebase no deja guardar el perfil: revisa que has copiado las reglas nuevas de firestore.rules.":"No se ha podido guardar. Revisa tu conexión e inténtalo otra vez.")}
+}
+function rPub(){
+  const el=$("pubBody");if(!el)return;
+  const P=PUB();
+  if(!currentUser){
+    el.innerHTML=`<p style="margin:0 0 10px;font-size:13px">Para tener un perfil público necesitas entrar con tu cuenta de Google: así solo tú puedes publicar en él.</p><button class="s" data-pub="login">Entrar con Google</button>`;
+    return;
+  }
+  const c=calc(),bets=c.rows.filter(r=>r.type==="bet"&&!r.isFb);
+  const st=k=>bets.filter(r=>r.b.pub===k).length;
+  const inp=(id,lab,val,ph)=>`<div><label style="font-size:12px;color:var(--mu)">${lab}</label><input id="${id}" type="text" value="${escH(val)}" placeholder="${ph}" style="width:100%" autocomplete="off"></div>`;
+  el.innerHTML=`<div class="grid">${inp("pubHandle","Nombre del perfil (en la dirección)",P.handle,"drosebets")}${inp("pubName","Nombre que se muestra",P.name,"DRose Bets")}${inp("pubX","Tu usuario de X (opcional)",P.x,"DRoseBets")}</div>`+
+    (P.ok?`<label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="pubOn" ${P.on?"checked":""}> Publicar automáticamente mis apuestas nuevas</label>`:"")+
+    `<div class="movs"><button class="s" data-pub="save">${P.ok?"Guardar cambios":"Crear mi perfil público"}</button>${P.ok?`<button class="s ghost" data-pub="copy">🔗 Copiar enlace</button><button class="s ghost" data-pub="x">𝕏 Compartir perfil</button><a class="s ghost" style="text-decoration:none;padding:5px 9px;border-radius:7px;border:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx);background:var(--pill)" href="${escH(profileUrl(P.handle))}" target="_blank" rel="noopener">Ver perfil ↗</a>`:""}</div>`+
+    `<p class="tl-note" id="pubMsg"></p>`+
+    (P.ok?`<p class="tl-note">Tu perfil: <b>${escH(profileUrl(P.handle))}</b><br>Publicados: ${st("c")+st("s")} · Pendientes de subir: ${st("q")}${st("x")?` · No publicados: ${st("x")}`:""}. Si cambias el nombre del perfil se crea uno nuevo y el anterior se queda como está.</p>`:"");
+}
+/* ---------- Tarjeta del día (imagen para X) ---------- */
+function daySummary(d){
+  const c=calc(),rs=c.rows.filter(r=>r.type==="bet"&&!r.isFb&&r.date===d);
+  let u=0,eu=0,w=0,l=0,open=0;
+  rs.forEach(r=>{const x=pickRes(r);if(x===null)open++;else{u+=x;eu+=r.net;if(r.net>0)w++;else if(r.net<0)l++}});
+  const m=d.slice(0,7),ms=c.rows.filter(r=>r.type==="bet"&&!r.isFb&&r.net!==null&&(r.date||"").slice(0,7)===m&&r.date<=d);
+  let mu=0,ms_=0;ms.forEach(r=>{mu+=pickRes(r);if(r.b.res!=="v")ms_+=pickUnits(r)});
+  return{c,rs,u:rnd(u),eu:rnd(eu),w,l,open,mu:rnd(mu),my:ms_?mu/ms_*100:0,mn:ms.length};
+}
+function fitText(ctx,t,max){t=String(t||"");if(ctx.measureText(t).width<=max)return t;while(t.length>1&&ctx.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
+function drawLogo(ctx,x,y,sz){
+  ctx.save();ctx.translate(x,y);ctx.scale(sz/64,sz/64);
+  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.roundRect(0,0,64,64,16);ctx.fill();
+  const lg=ctx.createLinearGradient(0,0,64,64);lg.addColorStop(0,"#34d399");lg.addColorStop(1,"#059669");
+  ctx.fillStyle=lg;ctx.fill(new Path2D("M32 9 L51 16.5 V31 C51 43.5 43 51.5 32 56 C21 51.5 13 43.5 13 31 V16.5 Z"));
+  ctx.strokeStyle="#0a1220";ctx.lineWidth=4.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke(new Path2D("M21 38 L28 31 L33.5 36 L43.5 25"));
+  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.arc(43.5,25,3.6,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function dayCard(d){
+  const D=daySummary(d),P=PUB(),W=1080,H=1350,F="system-ui,-apple-system,Segoe UI,sans-serif";
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle="#0a1220";x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(W,H,0,W,H,900);gl.addColorStop(0,"rgba(16,185,129,.22)");gl.addColorStop(1,"rgba(16,185,129,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+  drawLogo(x,72,64,64);
+  x.fillStyle="#eef2f7";x.font=`700 34px ${F}`;x.fillText("RiskTracker",152,108);
+  x.fillStyle="#9aa7bb";x.font=`500 28px ${F}`;x.textAlign="right";
+  x.fillText(new Date(d+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}),W-72,106);x.textAlign="left";
+  x.fillStyle="#34d399";x.font=`700 26px ${F}`;x.fillText("RESULTADO DEL DÍA"+(P.x?"  ·  @"+P.x:""),72,210);
+  const col=D.u>0?"#34d399":D.u<0?"#f87171":"#eef2f7";
+  x.fillStyle=col;x.font=`800 150px ${F}`;x.fillText(D.rs.length&&(D.w+D.l||D.u)?fu(D.u):(D.open?"En juego":"0u"),66,370);
+  x.fillStyle="#b4c0d2";x.font=`500 32px ${F}`;
+  x.fillText(`${D.w} ${D.w===1?"verde":"verdes"} · ${D.l} ${D.l===1?"roja":"rojas"}${D.open?` · ${D.open} en juego`:""}${S.hideMoney?"":`   (${sg(D.eu)})`}`,72,428);
+  let y=490;const rows=D.rs.slice(0,7);
+  rows.forEach(r=>{
+    x.fillStyle="#111c30";x.beginPath();x.roundRect(72,y,W-144,98,18);x.fill();
+    const b=r.b,res=pickRes(r),u=pickUnits(r);
+    const title=b.pick||b.ev||(b.legs&&b.legs.length?`Combinada de ${b.legs.length}`:spName(b.sport||"⚽ Fútbol"));
+    const sub=[b.ev&&b.pick?b.ev:"",CMAP[b.comp]?CMAP[b.comp].name:spName(b.sport||""),"@"+r.fOdds.toFixed(2).replace(".",","),fu(u).replace("+","")].filter(Boolean).join("  ·  ");
+    x.fillStyle="#eef2f7";x.font=`600 30px ${F}`;x.fillText(fitText(x,title,640),102,y+42);
+    x.fillStyle="#9aa7bb";x.font=`500 23px ${F}`;x.fillText(fitText(x,sub,640),102,y+76);
+    const lab=res===null?"En juego":b.res==="v"?"Nula":fu(res),bg=res===null?"#3a2f12":res>0?"#0d3b2e":res<0?"#3b1418":"#1f2c44",fg=res===null?"#fbbf24":res>0?"#34d399":res<0?"#f87171":"#cbd5e1";
+    x.font=`700 28px ${F}`;const tw=x.measureText(lab).width+40;
+    x.fillStyle=bg;x.beginPath();x.roundRect(W-102-tw,y+27,tw,46,23);x.fill();
+    x.fillStyle=fg;x.textAlign="center";x.fillText(lab,W-102-tw/2,y+60);x.textAlign="left";
+    y+=112;
+  });
+  if(!D.rs.length){x.fillStyle="#9aa7bb";x.font=`500 30px ${F}`;x.fillText("Hoy no hay apuestas apuntadas.",72,y+40);y+=80}
+  if(D.rs.length>rows.length){x.fillStyle="#9aa7bb";x.font=`500 26px ${F}`;x.fillText(`+ ${D.rs.length-rows.length} apuestas más`,72,y+30);y+=60}
+  const by=Math.max(y+20,1080);
+  x.strokeStyle="#1f2c44";x.lineWidth=2;x.beginPath();x.moveTo(72,by);x.lineTo(W-72,by);x.stroke();
+  x.fillStyle="#9aa7bb";x.font=`500 26px ${F}`;x.fillText("ESTE MES",72,by+52);
+  x.fillStyle=D.mu>=0?"#34d399":"#f87171";x.font=`700 44px ${F}`;x.fillText(fu(D.mu),72,by+108);
+  x.fillStyle="#eef2f7";x.fillText((D.my>=0?"+":"")+D.my.toFixed(1).replace(".",",")+" %",390,by+108);
+  x.fillText(String(D.mn),700,by+108);
+  x.fillStyle="#9aa7bb";x.font=`500 22px ${F}`;x.fillText("unidades",72,by+140);x.fillText("yield",390,by+140);x.fillText("picks cerrados",700,by+140);
+  x.fillStyle="#b4c0d2";x.font=`600 24px ${F}`;
+  x.fillText(fitText(x,P.ok?"🔒 Registro verificado: "+profileUrl(P.handle).replace(/^https?:\/\//,""):"Registrado con RiskTracker · "+siteBase().replace(/^https?:\/\//,"").replace(/\/$/,""),W-144),72,H-62);
+  x.fillStyle="#64748b";x.font=`500 20px ${F}`;x.fillText("1u = 1 % del bank · +18 · Juega con responsabilidad · jugarbien.es",72,H-28);
+  cv.toBlob(async blob=>{
+    const file=new File([blob],`risktracker-${d}.png`,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Resultado del día"});return}catch(e){}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`risktracker-${d}.png`;a.click();
+  });
+}
+function dayShareX(d){
+  const D=daySummary(d),P=PUB();
+  const t=`Resultado del ${fdate(d)}: ${fu(D.u)} (${D.w}V · ${D.l}R${D.open?` · ${D.open} en juego`:""}). Mes: ${fu(D.mu)}, yield ${(D.my>=0?"+":"")+D.my.toFixed(1).replace(".",",")} %.\n${P.ok?"Todos mis picks, registrados con hora y sin borrar ninguno 👇":"Registro de apuestas con RiskTracker 👇"}`;
+  if(window.rtShareX)window.rtShareX(t,P.ok?profileUrl(P.handle):siteBase());
+}
+
 /* ---------- Día a día y límites ---------- */
 const WD=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const wdOf=d=>new Date(d+"T12:00:00").getDay();
@@ -2073,7 +2244,7 @@ function todayCard(c){
   if(L.dayBets>0)lims+=bar("Apuestas de hoy",t.n,L.dayBets,v=>String(v));
   if(L.dayStake>0)lims+=bar("Jugado hoy",t.staked,L.dayStake,eur);
   const fecha=new Date(td+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
-  return `<div class="card"><h3 class="hh">📆 Hoy <span style="color:var(--mu);font-weight:500;font-size:12.5px">· ${fecha}</span></h3>`+
+  return `<div class="card"><h3 class="hh" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">📆 Hoy <span style="color:var(--mu);font-weight:500;font-size:12.5px">· ${fecha}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="s ghost" data-daycard="${td}">📸 Tarjeta del día</button><button class="s ghost" data-dayx="${td}">𝕏 Publicar resultado</button></span></h3>`+
     `<div class="kpis" style="margin:0">`+
       kp("Balance de hoy",t.closed?sg(t.net):"—",t.closed?cl(t.net):"",t.closed?`${t.w} verdes · ${t.l} rojas`:"Sin apuestas cerradas")+
       kp("Apuestas hoy",t.n,"",t.open?`${t.open} en juego`:"Ninguna en juego")+
@@ -2336,6 +2507,7 @@ function renderLadder(){
 }
 
 function rCfg(){
+  rPub();
   const L=LIM();$("limLoss").value=L.dayLoss||0;$("limBets").value=L.dayBets||0;$("limStake").value=L.dayStake||0;
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
@@ -2468,6 +2640,8 @@ function rHome(c){
     `<div class="card"><h3 class="hh">🕒 Últimas apuestas</h3>${last.length?last.map(bRow).join("")+`<button class="s ghost" data-go="history" style="margin-top:10px">Ver historial →</button>`:`<div class="empty" style="padding:10px">Aún no has apuntado ninguna apuesta.</div>`}</div>`;
 }
 $("homeBody").onclick=e=>{
+  const dc=e.target.closest("[data-daycard]");if(dc){dayCard(dc.dataset.daycard);return}
+  const dx=e.target.closest("[data-dayx]");if(dx){dayShareX(dx.dataset.dayx);return}
   const b=e.target.closest("[data-go]");if(b){showTab(b.dataset.go);return}
   if(e.target.closest("[data-money]")){openMoney();return}
   handleTableAction(e);
@@ -2727,6 +2901,8 @@ function rCal(c){
     `<div class="cal-grid">${cells}</div>`+dayDetail(c);
 }
 $("calBody").onclick=e=>{
+  const dc=e.target.closest("[data-daycard]");if(dc){dayCard(dc.dataset.daycard);return}
+  const dx=e.target.closest("[data-dayx]");if(dx){dayShareX(dx.dataset.dayx);return}
   const dd=e.target.closest("[data-day]");
   if(dd&&!e.target.closest("button")){calDay=calDay===dd.dataset.day?null:dd.dataset.day;render();if(calDay)requestAnimationFrame(()=>{const el=$("dayDetail");if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"})});return}
   if(e.target.closest("[data-bet],[data-a]")){handleTableAction(e);return}
@@ -2881,6 +3057,7 @@ function betCardHTML(r,acts){
     (r.net===null?`<span>→ ${r.isFb?"ganas":"cobras"} <b class="pos">${eur(r.isFb?r.pot:r.stake+r.pot)}</b></span>`:"")+
     (r.isFb?`<span class="badge fb">FB</span>`:"")+(b.boost>0?`<span class="badge boost">+${b.boost}%</span>`:"")+
     (b.refundFb?`<span class="badge ref">+${eur(r.stake)} FB</span>`:"")+
+    (b.pub==="c"||b.pub==="s"?`<span class="badge ref" title="Publicada en tu perfil verificado">🔒 Pública</span>`:b.pub==="q"?`<span class="badge ref">⏳ Publicando</span>`:"")+
     (b.legs&&b.legs.length?`<span class="legbadge">🎲 ${b.legs.length} sel.${b.res==="l"&&lf?` · ${lf} fallada${lf>1?"s":""}`:""}</span>`:"");
   const a=(acts&&!b.res)?`<div class="bc-acts"><button class="w" data-a="w" data-i="${i}">✅ Ganada</button><button class="l" data-a="l" data-i="${i}">❌ Perdida</button><button class="ghost" data-bet="${i}">⋯ Más</button></div>`:"";
   return `<div class="bcard ${s.cls}" data-bet="${i}"><div class="bc-top"><span>${spChip(sp)}</span><div class="bc-main"><b>${escH(betTitle(b,sp))}</b><small>${escH(sub)}</small></div><div class="bc-right">${right}</div></div><div class="bc-meta">${meta}</div>${a}</div>`;
@@ -2896,7 +3073,7 @@ function dayDetail(c){
   const sum=a=>rnd(a.reduce((t,r)=>t+(r.net||0),0));
   const net=sum(rs.filter(r=>r.net!==null));
   const sec=(ico,lab,a,showNet)=>a.length?`<div class="bm-sub" style="margin-top:14px"><b>${ico} ${lab} (${a.length})</b>${showNet?`<small class="${cl(sum(a))}" style="font-weight:700">${sg(sum(a))}</small>`:""}</div>`+a.map(r=>betCardHTML(r,true)).join(""):"";
-  return `<div id="dayDetail"><h4 class="hh" style="margin:16px 0 4px">📅 ${title}</h4>`+
+  return `<div id="dayDetail"><h4 class="hh" style="margin:16px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">📅 ${title}<span style="margin-left:auto;display:flex;gap:6px"><button class="s ghost" data-daycard="${calDay}">📸 Tarjeta</button><button class="s ghost" data-dayx="${calDay}">𝕏 Publicar</button></span></h4>`+
     `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px"><span class="bm-chip w">✅ ${grp.w.length} ganada${grp.w.length===1?"":"s"}</span><span class="bm-chip l">❌ ${grp.l.length} perdida${grp.l.length===1?"":"s"}</span>${grp.o.length?`<span class="bm-chip o">⏳ ${grp.o.length} en juego</span>`:""}${grp.g.length?`<span class="bm-chip g">⚪ ${grp.g.length} nula${grp.g.length===1?"":"s"}/FB</span>`:""}<span class="bm-chip o">Balance: <b class="${cl(net)}">${sg(net)}</b></span></div>`+
     sec("✅","Ganadas",grp.w,true)+sec("⏳","En juego",grp.o,false)+sec("❌","Perdidas",grp.l,true)+sec("⚪","Nulas / freebet",grp.g,false)+`</div>`;
 }
@@ -2960,7 +3137,7 @@ $("bmBody").addEventListener("click",e=>{
     bmMode="";bmFailed=[];save();render();renderBetModal();return;
   }
   if((a==="l"||a==="fb")&&bt.legs&&bt.legs.length){bmMode=a==="fb"?"lostfb":"lost";bmFailed=[];renderBetModal();return}
-  if(a==="d"){if(!confirm("¿Eliminar esta apuesta?"))return;pushUndo();doAct(bmI,"d");closeBet();save();render();return}
+  if(a==="d"){if(!confirm(bt.pub==="c"||bt.pub==="s"?"Esta apuesta está publicada en tu perfil verificado. Se borrará de tu app, pero en tu perfil público seguirá visible (no se puede borrar).\n\n¿Eliminar de tu app?":"¿Eliminar esta apuesta?"))return;pushUndo();doAct(bmI,"d");closeBet();save();render();return}
   pushUndo();
   if(!doAct(bmI,a)){undoSnapshot=null;$("undoToast").hidden=true;return}
   save();render();renderBetModal();
@@ -3059,7 +3236,7 @@ $("add").onclick=()=>{
   const ta=$("nTa").value.trim(),tb=$("nTb").value.trim(),ev=sport===COMBO?"":(ta&&tb?ta+" – "+tb:(ta||tb)),pick=$("nPick").value.trim(),book=$("nBook").value.trim(),memo=$("nMemo").value.trim();
   if(ev){extra.ev=ev.slice(0,80);if(ta)extra.ta=ta.slice(0,40);if(tb)extra.tb=tb.slice(0,40)}if(pick)extra.pick=pick.slice(0,80);if(book)extra.book=book.slice(0,40);if(memo)extra.memo=memo.slice(0,500);
   if(sport===COMBO){const lg=newLegs.map(l=>Object.assign({sp:l.sp,d:(l.d||"").trim().slice(0,60)},l.c?{c:l.c}:{},(l.a||"").trim()?{a:l.a.trim().slice(0,40)}:{},(l.b||"").trim()?{b:l.b.trim().slice(0,40)}:{},num(l.o)>1?{o:num(l.o)}:{}));if(lg.length)extra.legs=lg}
-  S.bets.push(Object.assign({date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},prIn>0&&prIn<100?{prob:prIn}:{},extra));
+  S.bets.push(Object.assign({id:newId(),date:today(),sport,comp,odds:baseO,boost,isFb,refundFb:false,res:null,stake},PUB().on&&PUB().ok&&!isFb?{pub:"q"}:{},prIn>0&&prIn<100?{prob:prIn}:{},extra));
   $("nTa").value="";$("nTb").value="";$("nPick").value="";$("nMemo").value="";newLegs=[];renderLegs();
   $("nCustomStake").value="";
   $("nProb").value="";
@@ -3171,6 +3348,15 @@ $("addLadRow").onclick=()=>{
 };
 
 $("cMode").onchange=e=>{S.mode=e.target.value;save();render()};
+$("pubBody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pub]");if(!b)return;
+  const a=b.dataset.pub,P=PUB();
+  if(a==="login")triggerGoogleLogin();
+  else if(a==="save")saveProfile();
+  else if(a==="copy"){navigator.clipboard&&navigator.clipboard.writeText(profileUrl(P.handle)).then(()=>{$("pubMsg").textContent="Enlace copiado."}).catch(()=>{$("pubMsg").textContent=profileUrl(P.handle)})}
+  else if(a==="x"&&window.rtShareX)window.rtShareX("Todos mis picks, con hora de registro y sin borrar ninguno. Verificado con RiskTracker 👇",profileUrl(P.handle));
+});
+$("pubBody").addEventListener("change",e=>{if(e.target.id==="pubOn"){S.pub=Object.assign(PUB(),{on:e.target.checked});save();render()}});
 [["limLoss","dayLoss"],["limBets","dayBets"],["limStake","dayStake"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S.limits=Object.assign(LIM(),{[k]:Math.max(0,rnd(num(e.target.value)))});save();render()}));
 $("dayStats").onclick=e=>{const tr=e.target.closest("tr[data-day]");if(!tr)return;calDay=tr.dataset.day;calM=calDay.slice(0,7);showTab("cal")};
 [["cBase","refPct"],["cMin","refMin"],["cMax","refMax"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=Math.max(0.01,num(e.target.value));save();render()}));

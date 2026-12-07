@@ -30,6 +30,9 @@ window.RT_CONFIG = {
     adsterraSocialBar: false // barra flotante de Adsterra: muy intrusiva, por defecto apagada
   },
 
+  /* Proyecto de Firebase (perfiles públicos verificados). No lo cambies salvo que cambies de proyecto. */
+  firebaseProject: "bank-proj-c4170",
+
   /* Google Analytics 4 (empieza por G-). Vacío = sin analítica. */
   gaId: "G-K8J8BX27M2"
 };
