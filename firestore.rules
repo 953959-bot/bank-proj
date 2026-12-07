@@ -32,7 +32,7 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && request.resource.data.res == null
           && request.resource.data.odds is number && request.resource.data.odds > 1
-          && request.resource.data.units is number && request.resource.data.units > 0 && request.resource.data.units <= 100
+          && request.resource.data.units is number && request.resource.data.units > 0 && request.resource.data.units <= 1000
           && request.resource.data.keys().hasOnly(['uid','createdAt','date','sport','comp','ev','pick','book','odds','units','legs','res']);
         allow update: if request.auth != null
           && resource.data.uid == request.auth.uid
