@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Datos privados de cada usuario: solo él puede leerlos y escribirlos
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Perfiles públicos verificados: cualquiera puede leerlos
+    match /profiles/{handle} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && handle.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle == handle
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.handle == resource.data.handle
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      // Picks: se crean con la hora del servidor, no se pueden borrar ni editar
+      // y el resultado solo se puede cerrar una vez
+      match /picks/{pickId} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && get(/databases/$(database)/documents/profiles/$(handle)).data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.res == null
+          && request.resource.data.odds is number && request.resource.data.odds > 1
+          && request.resource.data.units is number && request.resource.data.units > 0 && request.resource.data.units <= 100
+          && request.resource.data.keys().hasOnly(['uid','createdAt','date','sport','comp','ev','pick','book','odds','units','legs','res']);
+        allow update: if request.auth != null
+          && resource.data.uid == request.auth.uid
+          && resource.data.res == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res','resUnits','settledAt'])
+          && request.resource.data.res in ['w','l','v','co']
+          && request.resource.data.resUnits is number
+          && request.resource.data.settledAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    // Todo lo demás, cerrado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
