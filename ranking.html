@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking de tipsters verificados · RiskTracker</title>
+<meta name="description" content="Ranking de perfiles de apuestas con historial verificable: unidades, yield y acierto calculados con todos sus picks, incluidas las rojas.">
+<link rel="canonical" href="https://953959-bot.github.io/bank-proj/ranking.html">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Ranking de tipsters verificados · RiskTracker">
+<meta property="og:description" content="Unidades, yield y acierto con todos los picks, incluidas las rojas. Nada de capturas maquilladas.">
+<meta property="og:url" content="https://953959-bot.github.io/bank-proj/ranking.html">
+<meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.rk-ctl{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.rk-ctl .seg{min-width:min(100%,420px)}
+.rk-ctl label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mu);cursor:pointer}
+.rk-ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--g)}
+.rk{width:100%;border-collapse:collapse;font-size:15.5px}
+.rk th{font-size:13px;font-weight:600;color:var(--mu);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.rk td{padding:14px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.rk th.n,.rk td.n{text-align:right;white-space:nowrap}
+.rk tr.row{cursor:pointer}
+.rk tr.row:hover td{background:var(--bg2)}
+.pos{color:var(--g2)}.neg{color:var(--r)}
+.who{display:flex;gap:12px;align-items:center;min-width:0}
+.who .av{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#34d399,#059669);color:#04130d;display:grid;place-items:center;font:700 19px var(--h);flex:none}
+.who b{display:block;font-weight:600}
+.who span{font-size:13.5px;color:var(--mu)}
+.pos1{font:700 20px var(--h);color:var(--mu);width:36px}
+.top1 .pos1{color:#d4a017}.top2 .pos1{color:#94a3b8}.top3 .pos1{color:#b87333}
+.vbar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.vbar i{display:block;width:56px;height:6px;border-radius:99px;background:var(--bd);overflow:hidden}
+.vbar i b{display:block;height:100%;background:var(--g)}
+.state{padding:50px 0;text-align:center;color:var(--mu)}
+.newbies{display:flex;gap:10px;flex-wrap:wrap}
+.newbies a{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;text-decoration:none;background:var(--card)}
+.newbies a:hover{border-color:var(--g)}
+.newbies small{color:var(--mu)}
+@media (max-width:760px){.rk .hide-m{display:none}.rk td,.rk th{padding:12px 8px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#simulador">Simulador</a>
+      <a href="ranking.html" aria-current="page">Ranking</a>
+      <a href="calculadoras.html">Calculadoras</a>
+      <a href="guia.html">Guía</a>
+      <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-h">
+  <div class="wrap">
+    <div class="crumbs"><a href="./">Inicio</a> › Ranking</div>
+    <h1>Ranking de perfiles verificados</h1>
+    <p class="lead">Calculado con todos los picks de cada perfil, rojas incluidas. Nadie puede borrar un fallo ni retocar una cuota después de publicarla.</p>
+  </div>
+</section>
+
+<div class="wrap band" style="padding-top:36px">
+  <div class="rk-ctl">
+    <div class="seg" id="sort" role="group" aria-label="Ordenar por">
+      <button type="button" data-k="units" aria-pressed="true">Unidades</button>
+      <button type="button" data-k="yield" aria-pressed="false">Yield</button>
+      <button type="button" data-k="last30" aria-pressed="false">Últimos 30 días</button>
+      <button type="button" data-k="n" aria-pressed="false">Picks</button>
+    </div>
+    <label><input type="checkbox" id="onlyV"> Solo picks verificados (sin historial importado)</label>
+  </div>
+  <div id="out"><div class="state">Cargando el ranking…</div></div>
+  <p class="note" style="margin-top:22px">Para entrar en el ranking hacen falta al menos <b id="minN">30</b> picks cerrados: con menos, el resultado es casi todo suerte. <b>Verificado</b> es la parte de los picks registrados con hora del servidor antes de cerrarse; el resto es historial anterior importado por el propio usuario. 1u = la unidad que fija cada usuario.</p>
+</div>
+
+<section class="band alt">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">¿Compartes tus picks?</span><h2>Entra en el ranking con tu historial real</h2><p>Crea tu perfil verificado gratis en la app. Cada pick nuevo se registra con hora del servidor y puedes importar tu historial anterior, que aparecerá marcado como importado.</p></div>
+    <div class="btns"><a class="btn" href="app.html?tab=cfg">Crear mi perfil verificado →</a><button class="btn x" type="button" data-share-x="Ranking de perfiles de apuestas con historial verificable: todas las rojas cuentan y nadie puede borrar nada 👇">Compartir el ranking en X</button></div>
+  </div>
+</section>
+
+<div class="ad-wrap"><div class="ad" data-ad="banner" hidden></div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="ranking.html">Ranking</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
+    </div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Los resultados pasados no garantizan resultados futuros. El ranking muestra el historial que publica cada usuario; RiskTracker no da pronósticos, no recomienda seguir a nadie ni recomienda apostar. Juega con responsabilidad. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+{
+const C=window.RT_CONFIG||{},MIN=30;
+const BASE=`https://firestore.googleapis.com/v1/projects/${C.firebaseProject||"bank-proj-c4170"}/databases/(default)/documents/profiles`;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fu=u=>(u>0?"+":u<0?"−":"")+Math.abs(Math.round(u*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2})+"u";
+const pc=v=>(v>0?"+":"")+v.toFixed(1).replace(".",",")+" %";
+const fv=f=>{if(!f)return null;if("stringValue"in f)return f.stringValue;if("doubleValue"in f)return +f.doubleValue;if("integerValue"in f)return +f.integerValue;if("timestampValue"in f)return f.timestampValue;if("booleanValue"in f)return f.booleanValue;return null};
+const obj=d=>{const o={};for(const k in (d.fields||{}))o[k]=fv(d.fields[k]);return o};
+$("minN").textContent=MIN;
+
+async function listAll(url,max){
+  let out=[],tok="";
+  for(let i=0;i<max;i++){
+    const r=await fetch(url+(url.includes("?")?"&":"?")+"pageSize=300"+(tok?"&pageToken="+encodeURIComponent(tok):""));
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();(j.documents||[]).forEach(d=>out.push(obj(d)));
+    if(!j.nextPageToken)break;tok=j.nextPageToken;
+  }
+  return out;
+}
+/* Tarea con concurrencia limitada para no saturar Firestore */
+async function pool(items,n,fn){const res=[];let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;res[k]=await fn(items[k])}}));return res}
+
+let data=[],sortK="units";
+const since30=(()=>{const d=new Date();d.setDate(d.getDate()-29);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
+function stats(picks,onlyV){
+  const cl=picks.filter(p=>p.res&&(!onlyV||!p.imported));
+  const n=cl.length,w=cl.filter(p=>p.resUnits>0).length,l=cl.filter(p=>p.resUnits<0).length;
+  const units=cl.reduce((a,p)=>a+(p.resUnits||0),0),staked=cl.filter(p=>p.res!=="v").reduce((a,p)=>a+(p.units||0),0);
+  const last30=cl.filter(p=>(p.date||"")>=since30).reduce((a,p)=>a+(p.resUnits||0),0);
+  const ver=cl.filter(p=>!p.imported).length;
+  return{n,w,l,units,yield:staked?units/staked*100:0,last30,ver,vshare:n?ver/n:0,open:picks.filter(p=>!p.res).length};
+}
+function draw(){
+  const onlyV=$("onlyV").checked;
+  const rows=data.map(d=>Object.assign({p:d.p},stats(d.picks,onlyV)));
+  const ranked=rows.filter(r=>r.n>=MIN).sort((a,b)=>b[sortK]-a[sortK]||b.n-a.n);
+  const rest=rows.filter(r=>r.n<MIN&&r.n+r.open>0).sort((a,b)=>b.n-a.n);
+  let h="";
+  if(!ranked.length)h+=`<div class="state">Todavía nadie llega a ${MIN} picks cerrados${onlyV?" verificados":""}. ¡El primer puesto está libre!</div>`;
+  else h+=`<div class="scroll"><table class="rk"><thead><tr><th>#</th><th>Perfil</th><th class="n">Unidades</th><th class="n">Yield</th><th class="n hide-m">Acierto</th><th class="n hide-m">Picks</th><th class="n hide-m">30 días</th><th class="n">Verificado</th></tr></thead><tbody>`+
+    ranked.map((r,i)=>{const P=r.p,name=P.name||P.handle;return `<tr class="row top${i+1}" data-h="${esc(P.handle)}"><td class="pos1">${i+1}</td><td><div class="who"><span class="av" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</span><span style="min-width:0"><b>${esc(name)}</b><span>@${esc(P.handle)}${P.x?` · 𝕏 @${esc(P.x)}`:""}</span></span></div></td>`+
+      `<td class="n ${r.units>0?"pos":r.units<0?"neg":""}"><b>${fu(r.units)}</b></td><td class="n ${r.yield>0?"pos":r.yield<0?"neg":""}">${pc(r.yield)}</td><td class="n hide-m">${r.w+r.l?Math.round(r.w/(r.w+r.l)*100):0} %</td><td class="n hide-m">${r.n}</td><td class="n hide-m ${r.last30>0?"pos":r.last30<0?"neg":""}">${fu(r.last30)}</td>`+
+      `<td class="n"><span class="vbar">${Math.round(r.vshare*100)} %<i><b style="width:${Math.round(r.vshare*100)}%"></b></i></span></td></tr>`}).join("")+`</tbody></table></div>`;
+  if(rest.length)h+=`<h2 style="font-size:22px;margin:36px 0 14px">En camino al ranking</h2><div class="newbies">`+rest.slice(0,40).map(r=>`<a href="perfil.html?u=${encodeURIComponent(r.p.handle)}"><b>${esc(r.p.name||r.p.handle)}</b><small>${r.n}/${MIN} picks · ${fu(r.units)}</small></a>`).join("")+`</div>`;
+  $("out").innerHTML=h;
+}
+$("out").addEventListener("click",e=>{const tr=e.target.closest("tr[data-h]");if(tr)location.href="perfil.html?u="+encodeURIComponent(tr.dataset.h)});
+$("sort").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortK=b.dataset.k;$("sort").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));draw()});
+$("onlyV").addEventListener("change",draw);
+
+(async()=>{
+  try{
+    const profiles=(await listAll(BASE,5)).filter(p=>p.handle);
+    if(!profiles.length){$("out").innerHTML=`<div class="state">Aún no hay perfiles. ¡Sé el primero!</div>`;return}
+    data=await pool(profiles,6,async p=>({p,picks:await listAll(BASE+"/"+encodeURIComponent(p.handle)+"/picks",10).catch(()=>[])}));
+    draw();
+  }catch(err){console.error(err);$("out").innerHTML=`<div class="state">No se ha podido cargar el ranking. Revisa tu conexión y vuelve a intentarlo.</div>`}
+})();
+}
+</script>
+</body>
+</html>

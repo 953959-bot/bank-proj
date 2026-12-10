@@ -2083,7 +2083,7 @@ function pickRes(r){
   return null;
 }
 const fu=u=>(u>0?"+":u<0?"−":"")+Math.abs(rnd(u)).toLocaleString("es-ES",{maximumFractionDigits:2})+"u";
-let syncing=false,syncAgain=false;
+let syncing=false,syncAgain=false,importDone=0;
 async function syncPicks(){
   const P=PUB();
   if(!P.on||!P.ok||!currentUser||!fbDb||!serverTimestamp)return;
@@ -2102,13 +2102,21 @@ async function syncPicks(){
           await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp(),date:b.date,sport:spName(b.sport||"⚽ Fútbol"),comp:CMAP[b.comp]?CMAP[b.comp].name:"",ev:String(b.ev||"").slice(0,80),pick:String(b.pick||"").slice(0,80),book:String(b.book||"").slice(0,40),odds:rnd(r.fOdds),units:u,legs:(b.legs||[]).length,res:null});
           b.pub="c";changed=true;
         }
+        if(b.pub==="i"){
+          const u=pickUnits(r),ru=pickRes(r);
+          if(!(u>0&&u<=1000)||ru===null){b.pub="x";changed=true;continue}
+          await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp(),settledAt:serverTimestamp(),imported:true,date:b.date,sport:spName(b.sport||"⚽ Fútbol"),comp:CMAP[b.comp]?CMAP[b.comp].name:"",ev:String(b.ev||"").slice(0,80),pick:String(b.pick||"").slice(0,80),book:String(b.book||"").slice(0,40),odds:rnd(r.fOdds),units:u,legs:(b.legs||[]).length,res:b.res,resUnits:ru});
+          b.pub="s";changed=true;importDone++;
+          if(importDone%10===0){const el=$("pubMsg");if(el)el.textContent=`Importando… ${importDone} apuestas subidas`}
+          continue;
+        }
         if(b.pub==="c"&&b.res){
           await updateDoc(ref,{res:b.res,resUnits:pickRes(r),settledAt:serverTimestamp()});
           b.pub="s";changed=true;
         }
       }catch(err){
         if(err&&err.code==="permission-denied"){
-          if(b.pub==="q"){const ex=await getDoc(ref).catch(()=>null);b.pub=ex&&ex.exists()?"c":"x"}else b.pub="s";
+          if(b.pub==="q"||b.pub==="i"){const ex=await getDoc(ref).catch(()=>null);b.pub=ex&&ex.exists()?(b.pub==="i"?"s":"c"):"x"}else b.pub="s";
           changed=true;
         }else{console.error("syncPicks",err);break}
       }
@@ -2127,7 +2135,7 @@ async function saveProfile(){
   const msg=t=>{const el=$("pubMsg");if(el)el.textContent=t};
   if(!currentUser||!fbDb){msg("Primero entra con tu cuenta de Google.");return}
   const h=$("pubHandle").value.trim().toLowerCase().replace(/^@/,"");
-  const name=$("pubName").value.trim().slice(0,40),x=$("pubX").value.trim().replace(/^@/,"").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,"").slice(0,30);
+  const name=$("pubName").value.trim().slice(0,40),x=$("pubX").value.trim().replace(/^@/,"").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i,"").replace(/[^A-Za-z0-9_]/g,"").slice(0,15);
   if(!HANDLE_RE.test(h)){msg("El nombre de perfil debe tener de 3 a 20 letras minúsculas, números o _ (sin espacios ni tildes).");return}
   msg("Guardando…");
   try{
@@ -2154,8 +2162,23 @@ function rPub(){
     (P.ok?`<label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="pubOn" ${P.on?"checked":""}> Publicar automáticamente mis apuestas nuevas</label>`:"")+
     `<div class="movs"><button class="s" data-pub="save">${P.ok?"Guardar cambios":"Crear mi perfil público"}</button>${P.ok?`<button class="s ghost" data-pub="copy">🔗 Copiar enlace</button><button class="s ghost" data-pub="x">𝕏 Compartir perfil</button><a class="s ghost" style="text-decoration:none;padding:5px 9px;border-radius:7px;border:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx);background:var(--pill)" href="${escH(profileUrl(P.handle))}" target="_blank" rel="noopener">Ver perfil ↗</a>`:""}</div>`+
     `<p class="tl-note" id="pubMsg"></p>`+
-    (P.ok?`<p class="tl-note">Tu perfil: <b>${escH(profileUrl(P.handle))}</b><br>Publicados: ${st("c")+st("s")} · Pendientes de subir: ${st("q")}${st("x")?` · No publicados: ${st("x")}`:""}. Si cambias el nombre del perfil se crea uno nuevo y el anterior se queda como está.</p>`:"");
+    (P.ok?`<p class="tl-note">Tu perfil: <b>${escH(profileUrl(P.handle))}</b><br>Publicados: ${st("c")+st("s")} · Pendientes de subir: ${st("q")+st("i")}${st("x")?` · No publicados: ${st("x")}`:""}. Si cambias el nombre del perfil se crea uno nuevo y el anterior se queda como está.</p>`:"")+
+    (P.ok&&importable().length?`<div class="rgrp" style="margin-top:10px"><h4>📥 Tu historial anterior</h4><p>Tienes <b>${importable().length}</b> apuestas cerradas de antes de crear el perfil. Puedes subirlas para que cuenten en tu perfil y en el ranking. Irán marcadas como <b>importadas</b>: no tienen hora de registro verificada y, una vez subidas, no se pueden borrar.</p><button class="s" data-pub="import" style="margin-top:8px">Importar ${importable().length} apuestas</button></div>`:"")+
+    (P.ok?`<p class="tl-note"><a href="ranking.html" target="_blank" rel="noopener">Ver el ranking de perfiles verificados ↗</a></p>`:"");
 }
+const importable=()=>calc().rows.filter(r=>r.type==="bet"&&!r.isFb&&r.net!==null&&!r.b.pub&&pickUnits(r)>0);
+async function importHistory(){
+  const list=importable();if(!list.length)return;
+  if(!confirm(`Vas a subir ${list.length} apuestas cerradas a tu perfil público como "importadas".\n\n· Contarán en tu perfil y en el ranking, marcadas como no verificadas.\n· Una vez subidas no se pueden borrar ni cambiar.\n\n¿Continuar?`))return;
+  list.forEach(r=>{if(!r.b.id)r.b.id=newId();r.b.pub="i"});
+  importDone=0;
+  const el=$("pubMsg");if(el)el.textContent="Importando…";
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  await syncPicks();
+  while(syncing||syncAgain)await new Promise(r=>setTimeout(r,300));
+  if($("pubMsg"))$("pubMsg").textContent=`✅ Historial importado: ${importDone} apuestas.`;
+}
+
 /* ---------- Tarjeta del día (imagen para X) ---------- */
 function daySummary(d){
   const c=calc(),rs=c.rows.filter(r=>r.type==="bet"&&!r.isFb&&r.date===d);
@@ -3373,6 +3396,7 @@ $("pubBody").addEventListener("click",e=>{
   const a=b.dataset.pub,P=PUB();
   if(a==="login")triggerGoogleLogin();
   else if(a==="save")saveProfile();
+  else if(a==="import")importHistory();
   else if(a==="copy"){navigator.clipboard&&navigator.clipboard.writeText(profileUrl(P.handle)).then(()=>{$("pubMsg").textContent="Enlace copiado."}).catch(()=>{$("pubMsg").textContent=profileUrl(P.handle)})}
   else if(a==="x"&&window.rtShareX)window.rtShareX("Todos mis picks, con hora de registro y sin borrar ninguno. Verificado con RiskTracker 👇",profileUrl(P.handle));
 });

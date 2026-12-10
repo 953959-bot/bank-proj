@@ -58,7 +58,7 @@
     <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
     <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="nav" aria-label="Principal">
-      <a href="./#verificado">Perfil verificado</a>
+      <a href="ranking.html">Ranking</a>
       <a href="calculadoras.html">Calculadoras</a>
       <a href="guia.html">Guía</a>
       <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
@@ -149,17 +149,18 @@ async function load(){
 function render(P,picks){
   const name=P.name||P.handle;
   document.title=`${name} · Perfil verificado · RiskTracker`;
-  const closed=picks.filter(p=>p.res),settled=closed.slice().sort((a,b)=>(a.settledAt||a.createdAt)<(b.settledAt||b.createdAt)?-1:1);
+  const closed=picks.filter(p=>p.res),sk=p=>p.imported?(p.date||"")+"T00":(p.settledAt||p.createdAt),settled=closed.slice().sort((a,b)=>sk(a)<sk(b)?-1:1);
   const w=closed.filter(p=>p.resUnits>0).length,l=closed.filter(p=>p.resUnits<0).length;
   const net=closed.reduce((a,p)=>a+(p.resUnits||0),0),staked=closed.filter(p=>p.res!=="v").reduce((a,p)=>a+(p.units||0),0);
   const avgOdds=closed.length?closed.reduce((a,p)=>a+(p.odds||0),0)/closed.length:0;
   let run=0,rt="";for(let i=settled.length-1;i>=0;i--){const t=settled[i].resUnits>0?"w":settled[i].resUnits<0?"l":"";if(!t)continue;if(!rt)rt=t;if(t!==rt)break;run++}
-  const since=picks.length?picks[picks.length-1].createdAt:P.createdAt;
+  const since=picks.reduce((m,p)=>{const d=p.imported?p.date+"T12:00:00":p.createdAt;return !m||d<m?d:m},"")||P.createdAt;
   $("head").innerHTML=`<div class="crumbs"><a href="./">Inicio</a> › Perfil verificado</div>
     <div class="pf-h"><div class="pf-av" aria-hidden="true">${esc((name||"?").charAt(0).toUpperCase())}</div>
     <div><h1>${esc(name)}</h1><div class="pf-meta"><span class="seal">🔒 Historial verificado</span><span>@${esc(P.handle)} en RiskTracker</span>${P.x?`<a href="https://x.com/${encodeURIComponent(P.x)}" target="_blank" rel="noopener">𝕏 @${esc(P.x)}</a>`:""}${since?`<span>Desde ${new Date(since).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</span>`:""}</div></div></div>`;
   const k=(t,v,c)=>`<div><small>${t}</small><b class="${c||""}">${v}</b></div>`;
-  let html=`<div class="kp6">`+
+  const imp=closed.filter(p=>p.imported).length,ver=closed.length-imp;
+  let html=(imp?`<p class="note" style="margin:0 0 14px">🔒 <b>${ver}</b> picks verificados con hora del servidor · 📥 <b>${imp}</b> importados del historial anterior (sin hora de registro verificada). <a href="ranking.html">Ver ranking</a></p>`:`<p class="note" style="margin:0 0 14px">🔒 Todos los picks están verificados con hora del servidor. <a href="ranking.html">Ver ranking</a></p>`)+`<div class="kp6">`+
     k("Unidades",fu(net),net>0?"pos":net<0?"neg":"")+
     k("Yield",staked?((net/staked*100>=0?"+":"")+(net/staked*100).toFixed(1).replace(".",",")+" %"):"—",net>0?"pos":net<0?"neg":"")+
     k("Picks cerrados",closed.length)+
@@ -175,10 +176,10 @@ function render(P,picks){
   days.slice(0,60).forEach(d=>{
     const ps=byDay[d],dn=ps.filter(p=>p.res).reduce((a,p)=>a+(p.resUnits||0),0),open=ps.filter(p=>!p.res).length;
     html+=`<div class="day"><div class="day-h"><span>${esc(dlong(d+"T12:00:00"))}</span><b class="${dn>0?"pos":dn<0?"neg":""}">${ps.some(p=>p.res)?fu(dn):""}${open?` <span class="chip o" style="font-size:12.5px">${open} en juego</span>`:""}</b></div>`+
-      ps.slice().sort((a,b)=>a.createdAt<b.createdAt?-1:1).map(p=>{
+      ps.slice().sort((a,b)=>(a.imported?0:1)-(b.imported?0:1)||(a.createdAt<b.createdAt?-1:1)).map(p=>{
         const title=p.pick||p.ev||(p.legs?`Combinada de ${p.legs}`:p.sport),sub=[p.pick&&p.ev?p.ev:"",p.comp||p.sport,"@"+od(p.odds),p.units+"u",p.book].filter(Boolean).join(" · ");
         const chip=!p.res?`<span class="chip o">En juego</span>`:p.res==="v"?`<span class="chip v">Nula</span>`:`<span class="chip ${p.resUnits>0?"w":p.resUnits<0?"l":"v"}">${fu(p.resUnits||0)}</span>`;
-        return `<div class="pk"><time datetime="${esc(p.createdAt)}">${hm(p.createdAt)}</time><div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${chip}<div class="lock">🔒 Registrado el ${new Date(p.createdAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${p.settledAt?` · cerrado el ${new Date(p.settledAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}</div></div>`;
+        return `<div class="pk"><time datetime="${esc(p.createdAt)}">${p.imported?"📥":hm(p.createdAt)}</time><div class="t"><b>${esc(title)}</b><span>${esc(sub)}</span></div>${chip}<div class="lock">${p.imported?`📥 Importado del historial el ${new Date(p.createdAt).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"})} · sin hora de registro verificada`:`🔒 Registrado el ${new Date(p.createdAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}${p.settledAt?` · cerrado el ${new Date(p.settledAt).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}`}</div></div>`;
       }).join("")+`</div>`;
   });
   if(days.length>60)html+=`<p class="note">Se muestran los 60 días más recientes.</p>`;
