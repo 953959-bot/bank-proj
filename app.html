@@ -674,6 +674,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 
       <div class="util-row">
           <button id="moneyBtn" title="Ingresar / retirar dinero">💰</button>
+        <button id="unitBtn" title="Ver en euros o en unidades">€</button>
         <button id="privacyBtn" title="Ocultar / mostrar dinero">👁️</button>
         <button id="themeBtn" title="Modo claro / oscuro">🌓</button>
       </div>
@@ -1065,8 +1066,19 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
         <details class="acc" id="pubCard" open>
           <summary>🔒 Perfil público verificado</summary>
           <div class="acc-body">
-            <p class="tl-note" style="margin:0 0 12px">Comparte tus picks con un enlace público que nadie puede maquillar. Cada apuesta se registra con la <b>hora del servidor</b> y, una vez publicada, <b>no se puede borrar ni editar</b>, y su resultado solo se cierra una vez. Se muestra en unidades (1u = 1 % de tu bank), nunca tu dinero. Las freebets no se publican.</p>
+            <p class="tl-note" style="margin:0 0 12px">Comparte tus picks con un enlace público que nadie puede maquillar. Cada apuesta se registra con la <b>hora del servidor</b> y, una vez publicada, <b>no se puede borrar ni editar</b>, y su resultado solo se cierra una vez. Se muestra en unidades (las que configures en "Unidades"), nunca tu dinero. Las freebets no se publican.</p>
             <div id="pubBody"></div>
+          </div>
+        </details>
+        <details class="acc" id="unitCard" open>
+          <summary>🎯 Unidades</summary>
+          <div class="acc-body">
+            <p class="tl-note" style="margin:0 0 10px">Con el botón <b>€ / u</b> (abajo a la izquierda en el ordenador, arriba en el móvil) ves toda la app en unidades: bank, beneficio, estadísticas, calendario y gráficas. Es como lo cuentan los tipsters y no enseña tu dinero al compartir pantallazos.</p>
+            <div class="grid">
+              <div><label style="font-size:12px;color:var(--mu)">Valor de 1 unidad (€, 0 = automático)</label><input id="unitVal" type="number" inputmode="decimal" min="0" step="0.5" style="width:100%"></div>
+              <div><label class="chk" style="margin-top:18px"><input type="checkbox" id="unitMode"> Ver la app en unidades</label></div>
+            </div>
+            <p class="tl-note" id="unitInfo"></p>
           </div>
         </details>
         <details class="acc" id="limCard" open>
@@ -1308,7 +1320,11 @@ let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
 const $=id=>document.getElementById(id);
 const rawEur=n=>n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-const eur=n=>S.hideMoney?"•••• €":rawEur(n);
+/* Unidades: 1u = valor fijo en euros (por defecto, el 1 % del bank inicial) */
+const UV=()=>num(S.unitVal)>0?num(S.unitVal):Math.max(0.01,Math.round(num(S.bank0)*100)/10000);
+const uNum=u=>Math.abs(u)>=1000?Math.round(u).toLocaleString("es-ES"):(Math.round(u*100)/100).toLocaleString("es-ES",{maximumFractionDigits:2});
+const fmtU=n=>uNum(n/UV())+"u";
+const eur=n=>S.unitMode?fmtU(n):S.hideMoney?"•••• €":rawEur(n);
 const dm=d=>{const p=d.split("-");return p[2]+"/"+p[1]};
 const fdate=d=>{const p=(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d};
 const escH=v=>String(v==null?"":v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -1664,13 +1680,14 @@ function calc(){
 }
 
 const box=(t,v,cl)=>`<div class="stat"><small>${t}</small><b class="${cl||""}">${v}</b></div>`;
-const sg=n=>S.hideMoney?"•••• €":(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
+const sg=n=>S.unitMode?(n>0?"+":n<0?"−":"")+fmtU(Math.abs(n)):S.hideMoney?"•••• €":(n>0?"+":n<0?"−":"")+rawEur(Math.abs(n));
 const cl=n=>n>0?"pos":n<0?"neg":"neu";
 
 function render(){
   applySidebarState();
   renderSocials();
   $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
+  $("unitBtn").textContent=S.unitMode?"u":"€";$("unitBtn").title=S.unitMode?`Viendo en unidades (1u = ${rawEur(UV())}). Pulsa para ver en euros`:"Viendo en euros. Pulsa para ver en unidades";
   $("welcomeView").hidden=!!S.started;
   $("topBanner").hidden=!S.started;
   $("appView").hidden=!S.started;
@@ -2007,7 +2024,7 @@ function updateNext(c){
     const ret=isFb?pot:rnd(stake*fO);
     const afterWin=rnd(c.global+c.lock+c.lockFb+pot);
 
-    $("nStakeBig").textContent=eur(stake);
+    $("nStakeBig").textContent=S.unitMode?fmtU(stake)+(S.hideMoney?"":" · "+rawEur(stake)):eur(stake);
     $("nFinalTag").textContent=`Cuota final: ${fO.toFixed(2)}`+(boost>0?` (+${boost}%)`:"")+(isFb?" · Freebet":"");
     $("nCustomStake").placeholder=autoStake>0?autoStake.toFixed(2)+" €":"Automático";
     $("nPct").textContent=custom>0
@@ -2056,13 +2073,13 @@ const HANDLE_RE=/^[a-z0-9_]{3,20}$/;
 const PUB=()=>Object.assign({on:false,handle:"",name:"",x:"",ok:false},S.pub||{});
 const siteBase=()=>((window.RT_CONFIG||{}).siteUrl||"https://953959-bot.github.io/bank-proj/");
 const profileUrl=h=>siteBase()+"perfil.html?u="+encodeURIComponent(h);
-const pickUnits=r=>rnd(r.before>0?r.stake/r.before*100:0); /* 1u = 1 % del bank en el momento de apostar */
+const pickUnits=r=>rnd(r.stake/UV()); /* unidades fijas: las mismas que en toda la app */
 function pickRes(r){
   const u=pickUnits(r),b=r.b;
   if(b.res==="w")return rnd(u*(r.fOdds-1));
   if(b.res==="l")return -u;
   if(b.res==="v")return 0;
-  if(b.res==="co")return rnd(r.before>0?r.net/r.before*100:0);
+  if(b.res==="co")return rnd(r.net/UV());
   return null;
 }
 const fu=u=>(u>0?"+":u<0?"−":"")+Math.abs(rnd(u)).toLocaleString("es-ES",{maximumFractionDigits:2})+"u";
@@ -2081,7 +2098,7 @@ async function syncPicks(){
       try{
         if(b.pub==="q"){
           const u=pickUnits(r);
-          if(!(u>0&&u<=100)){b.pub="x";changed=true;continue}
+          if(!(u>0&&u<=1000)){b.pub="x";changed=true;continue}
           await setDoc(ref,{uid:currentUser.uid,createdAt:serverTimestamp(),date:b.date,sport:spName(b.sport||"⚽ Fútbol"),comp:CMAP[b.comp]?CMAP[b.comp].name:"",ev:String(b.ev||"").slice(0,80),pick:String(b.pick||"").slice(0,80),book:String(b.book||"").slice(0,40),odds:rnd(r.fOdds),units:u,legs:(b.legs||[]).length,res:null});
           b.pub="c";changed=true;
         }
@@ -2196,7 +2213,7 @@ function dayCard(d){
   x.fillStyle="#9aa7bb";x.font=`500 22px ${F}`;x.fillText("unidades",72,by+140);x.fillText("yield",390,by+140);x.fillText("picks cerrados",700,by+140);
   x.fillStyle="#b4c0d2";x.font=`600 24px ${F}`;
   x.fillText(fitText(x,P.ok?"🔒 Registro verificado: "+profileUrl(P.handle).replace(/^https?:\/\//,""):"Registrado con RiskTracker · "+siteBase().replace(/^https?:\/\//,"").replace(/\/$/,""),W-144),72,H-62);
-  x.fillStyle="#64748b";x.font=`500 20px ${F}`;x.fillText("1u = 1 % del bank · +18 · Juega con responsabilidad · jugarbien.es",72,H-28);
+  x.fillStyle="#64748b";x.font=`500 20px ${F}`;x.fillText((num(S.unitVal)>0?"Stake en unidades fijas":"1u = 1 % del bank inicial")+" · +18 · Juega con responsabilidad · jugarbien.es",72,H-28);
   cv.toBlob(async blob=>{
     const file=new File([blob],`risktracker-${d}.png`,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Resultado del día"});return}catch(e){}}
@@ -2365,7 +2382,7 @@ function rStats(c){
 
 /* ---------- Gráficas ---------- */
 const LBL=r=>r.type==="gift"?"Freebet recibida":r.type==="dep"?"Ingreso":r.type==="wd"?"Retirada":r.b.res==="w"?"Ganada":r.b.res==="co"?"Cash out":r.b.res==="v"?"Nula":(r.isFb||r.b.refundFb)?"Bono perdido":"Perdida";
-const axl=v=>S.hideMoney?"":(Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(+v.toFixed(2)))+"€";
+const axl=v=>S.unitMode?uNum(v/UV())+"u":S.hideMoney?"":(Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".0","")+"k":String(+v.toFixed(2)))+"€";
 function ticks(lo,hi,n){
   const r=(hi-lo)||1,s0=r/n,m=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;
   const o=[];for(let v=Math.floor(lo/st)*st;v<=Math.ceil(hi/st)*st+st/2;v+=st)o.push(+v.toFixed(8));return o;
@@ -2508,6 +2525,8 @@ function renderLadder(){
 
 function rCfg(){
   rPub();
+  $("unitVal").value=num(S.unitVal)||0;$("unitMode").checked=!!S.unitMode;
+  $("unitInfo").textContent=`Ahora 1u = ${rawEur(UV())}${num(S.unitVal)>0?" (valor fijo)":" (1 % de tu bank inicial)"}. Un stake del ${S.refPct} % de tu bank inicial son ${uNum(num(S.bank0)*S.refPct/100/UV())}u. Fija un valor si quieres que la unidad no cambie aunque cambies el bank inicial.`;
   const L=LIM();$("limLoss").value=L.dayLoss||0;$("limBets").value=L.dayBets||0;$("limStake").value=L.dayStake||0;
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
@@ -2975,6 +2994,7 @@ $("saveGoalBtn").onclick=()=>{
 };
 
 $("privacyBtn").onclick=()=>{S.hideMoney=!S.hideMoney;save();render()};
+$("unitBtn").onclick=()=>{S.unitMode=!S.unitMode;save();render()};
 $("themeBtn").onclick=()=>{
   const cur=document.documentElement.dataset.theme;
   const next=cur==="dark"?"light":"dark";
@@ -3357,6 +3377,8 @@ $("pubBody").addEventListener("click",e=>{
   else if(a==="x"&&window.rtShareX)window.rtShareX("Todos mis picks, con hora de registro y sin borrar ninguno. Verificado con RiskTracker 👇",profileUrl(P.handle));
 });
 $("pubBody").addEventListener("change",e=>{if(e.target.id==="pubOn"){S.pub=Object.assign(PUB(),{on:e.target.checked});save();render()}});
+$("unitVal").addEventListener("change",e=>{S.unitVal=Math.max(0,rnd(num(e.target.value)));save();render()});
+$("unitMode").addEventListener("change",e=>{S.unitMode=e.target.checked;save();render()});
 [["limLoss","dayLoss"],["limBets","dayBets"],["limStake","dayStake"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S.limits=Object.assign(LIM(),{[k]:Math.max(0,rnd(num(e.target.value)))});save();render()}));
 $("dayStats").onclick=e=>{const tr=e.target.closest("tr[data-day]");if(!tr)return;calDay=tr.dataset.day;calM=calDay.slice(0,7);showTab("cal")};
 [["cBase","refPct"],["cMin","refMin"],["cMax","refMax"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=Math.max(0.01,num(e.target.value));save();render()}));
