@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskTracker Pro y MVP: análisis y picks de la NBA</title>
+<meta name="description" content="Planes de pago de RiskTracker: análisis de cada partido de la NBA, proyecciones de todos los jugadores y cuotas justas (Pro), y los picks recomendados de cada noche (MVP). Solo +18.">
+<link rel="canonical" href="https://953959-bot.github.io/bank-proj/premium.html">
+<meta name="theme-color" content="#0a1220">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="RiskTracker Pro y MVP · NBA">
+<meta property="og:description" content="Análisis de cada partido de la NBA, proyecciones de jugadores, cuotas justas y picks recomendados.">
+<meta property="og:url" content="https://953959-bot.github.io/bank-proj/premium.html">
+<meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/premium.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#simulador">Simulador</a>
+      <a href="calculadoras.html">Calculadoras</a>
+      <a href="guia.html">Guía</a>
+      <a href="premium.html" aria-current="page">Premium</a>
+      <a class="btn sm" href="app.html" data-app-cta="Continuar en mi app">Abrir la app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-h pm-h">
+  <div class="wrap">
+    <div class="crumbs"><a href="./">Inicio</a> › Premium</div>
+    <h1 id="pmTitle">La NBA de esta noche, analizada partido a partido</h1>
+    <p class="lead" id="pmLead">Forma de los equipos, bajas, proyección de cada jugador y la cuota a partir de la cual una apuesta tiene valor. Con MVP, además, los picks recomendados de cada noche.</p>
+    <div class="acct" id="acct">
+      <button class="btn" type="button" id="loginBtn" hidden>Entrar con Google</button>
+      <div class="chip" id="userChip" hidden><span id="userName"></span><b class="plan" id="planBadge"></b><button class="linkbtn" type="button" id="portalBtn" hidden>Gestionar suscripción</button><button class="linkbtn" type="button" id="logoutBtn">Salir</button></div>
+      <form class="code" id="codeForm" hidden><label for="codeIn">¿Tienes un código?</label><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TU-CODIGO" maxlength="40"><button class="btn sm" type="submit">Canjear</button></form>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="planes">
+  <div class="wrap">
+    <h2>Elige tu plan</h2>
+    <p class="lead" id="teaser">Cada día, antes de los partidos, se actualizan los análisis con las bajas del parte de lesiones.</p>
+    <div class="plans">
+      <article class="plan-c">
+        <h3>Pro</h3>
+        <p class="price"><b data-price="pro">4,99 €</b><span>/mes</span></p>
+        <p class="pd">La herramienta completa para analizar tú mismo.</p>
+        <ul>
+          <li>Análisis de cada partido: forma, racha, puntos a favor y en contra, H2H y bajas</li>
+          <li>Proyección de cada jugador en 8 estadísticas: puntos, rebotes, asistencias, triples y combinadas</li>
+          <li>Cuota justa de cualquier línea y valor de la cuota de tu casa</li>
+          <li>Comparador de casas de apuestas</li>
+        </ul>
+        <button class="btn ghost" type="button" data-sub="pro">Suscribirme a Pro</button>
+      </article>
+      <article class="plan-c mvp">
+        <span class="ribbon">El definitivo</span>
+        <h3>MVP</h3>
+        <p class="price"><b data-price="mvp">9,99 €</b><span>/mes</span></p>
+        <p class="pd">Todo lo de Pro, más los picks que recomienda el modelo.</p>
+        <ul>
+          <li>Todo lo incluido en Pro</li>
+          <li>Los 3 mejores picks de la noche, en portada</li>
+          <li>3 picks por partido con motivos a favor y en contra</li>
+          <li>Cuota mínima de cada pick y en qué casa apostar</li>
+        </ul>
+        <button class="btn" type="button" data-sub="mvp">Suscribirme a MVP</button>
+      </article>
+    </div>
+    <p class="fine">Pago seguro con Stripe. Cancela cuando quieras desde "Gestionar suscripción". Los análisis son estadísticos y no garantizan ganancias: ningún modelo acierta siempre y puede haber rachas largas sin acierto. Solo mayores de 18 años.</p>
+  </div>
+</section>
+
+<section class="band pm-app" id="app" hidden>
+  <div class="wrap">
+    <div id="home">
+      <div id="topWrap" hidden>
+        <h2>Los 3 mejores picks de la noche</h2>
+        <p class="lead sm">Uno por partido: donde el modelo ve más ventaja frente a la casa.</p>
+        <div class="picks" id="top"></div>
+      </div>
+      <h2 class="sec" id="gamesTitle">Partidos de hoy</h2>
+      <p class="lead sm" id="gamesSub"></p>
+      <div class="tiles" id="tiles" role="group" aria-label="Partidos"></div>
+    </div>
+    <div id="game" hidden>
+      <button class="btn ghost sm back" type="button" id="back">← Todos los partidos</button>
+      <div id="match"></div>
+      <div id="gamePicksWrap"><h2 class="sec">Picks del partido</h2><div class="picks" id="gamePicks"></div></div>
+      <div id="lockWrap" hidden class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Los 3 picks de este partido están en MVP.</b> Con Pro tienes todo el análisis y las proyecciones de abajo. <button class="linkbtn" type="button" data-sub="mvp">Pasar a MVP</button></div></div>
+      <h2 class="sec">Proyecciones de los jugadores</h2>
+      <p class="lead sm">Elige la estadística. Escribe la línea y la cuota de tu casa: si la cuota supera la justa, hay valor.</p>
+      <div class="chips" id="chips" role="group" aria-label="Estadística"></div>
+      <div class="tw"><table class="stack pt" id="pt"><thead><tr><th>Jugador</th><th>Min</th><th>Juega</th><th>Proyección</th><th>Rango 80%</th><th>Línea</th><th>Prob. más</th><th>Justa más</th><th>Justa menos</th><th>Cuota casa (más)</th><th>Valor</th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>
+    <p class="fine" id="dataNote"></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-g">
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="premium.html">Premium NBA</a></li></ul></div>
+      <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#premium">Condiciones de Premium</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
+    </div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Juega con responsabilidad: jugar sin control puede tener consecuencias perjudiciales. RiskTracker no es una casa de apuestas ni acepta apuestas. Los análisis y picks de los planes de pago son estimaciones estadísticas, no garantías. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script type="module" src="assets/premium.js"></script>
+</body>
+</html>

@@ -30,8 +30,17 @@ window.RT_CONFIG = {
     adsterraSocialBar: false // barra flotante de Adsterra: muy intrusiva, por defecto apagada
   },
 
-  /* Proyecto de Firebase (perfiles públicos verificados). No lo cambies salvo que cambies de proyecto. */
-  firebaseProject: "bank-proj-c4170",
+  /* PLANES PREMIUM (Pro y MVP), cobrados con Stripe a través de la extensión
+     "Run Payments with Stripe" de Firebase. Pega aquí los ID de precio de Stripe
+     (empiezan por price_). Mientras estén vacíos, los botones de pago avisan de que
+     aún no está configurado. */
+  premium: {
+    proPrice: "",            // price_... del producto "RiskTracker Pro"
+    mvpPrice: "",            // price_... del producto "RiskTracker MVP"
+    proLabel: "4,99 €",      // precio que se muestra en la web
+    mvpLabel: "9,99 €",
+    functionsRegion: "europe-west1"  // región que elijas al instalar la extensión
+  },
 
   /* Google Analytics 4 (empieza por G-). Vacío = sin analítica. */
   gaId: "G-K8J8BX27M2"
