@@ -4,7 +4,7 @@
    - Librerías de Firebase (gstatic): se guardan para que la app arranque sin conexión.
    - Firestore, login de Google, anuncios y analítica pasan directos (no se tocan).
    Cuando cambies archivos importantes, sube el número de VERSION para forzar la actualización. */
-const VERSION = 'risktracker-v8';
+const VERSION = 'risktracker-v10';
 const SHELL = [
   './', './index.html', './app.html', './calculadoras.html', './guia.html', './legal.html',
   './manifest.json', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
@@ -40,7 +40,7 @@ async function precacheModule(cache, url, seen) {
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    await Promise.all(SHELL.map(u => cache.add(u).catch(() => {})));
+    await Promise.all(SHELL.map(u => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));   // 'reload': nunca la copia vieja del navegador
     const seen = new Set();
     for (const u of FB_LIBS) await precacheModule(cache, u, seen);
     await self.skipWaiting();
@@ -74,7 +74,7 @@ async function networkFirst(req) {
   const cache = await caches.open(VERSION);
   const key = pageKey(req);
   try {
-    const res = await withTimeout(fetch(req), 5000);
+    const res = await withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 5000);
     if (res && res.ok) cache.put(key, res.clone());
     return res;
   } catch (_) {
@@ -87,7 +87,7 @@ async function networkFirst(req) {
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(VERSION);
   const hit = await cache.match(req);
-  const net = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+  const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
   return hit || (await net) || new Response('', { status: 504 });
 }
 
