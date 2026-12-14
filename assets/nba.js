@@ -1,27 +1,32 @@
-/* RiskTracker · NBA Premium dentro de la app
-   - Inicio: bloque "NBA esta noche" (sin plan: anuncio y planes; Pro: partidos y proyecciones;
-     MVP: además los picks).
-   - Ajustes: plan actual, canjear código y gestionar la suscripción.
-   - Plan = el mejor entre la suscripción de Stripe (custom claim stripeRole) y un código vigente
-     (grants/{uid}). Las reglas de Firestore impiden leer los datos sin plan.
+/* RiskTracker · NBA Premium — "una app dentro de la app"
+   - Apartado propio (pestaña "NBA"): Picks · Partidos · Resultados.
+   - Inicio: solo un acceso (tarjeta "NBA esta noche"). Sin empezar el bank, la tarjeta va en la bienvenida.
+   - Ajustes: plan, código y suscripción.
+   - "Apuntar en mi bank": rellena el formulario de Apostar (baloncesto · NBA · equipos · pick · cuota).
+   - Plan = el mejor entre Stripe (custom claim stripeRole) y un código vigente (grants/{uid}).
    Se comunica con app.html a través de window.RT_APP, window.nbaAuth y window.nbaRender. */
 const APP = window.RT_APP;
 const FB_V = "https://www.gstatic.com/firebasejs/11.6.0/";
 const CFG = Object.assign({ proPrice: "", mvpPrice: "", proLabel: "4,99 €", mvpLabel: "9,99 €", functionsRegion: "europe-west1" },
   (window.RT_CONFIG || {}).premium || {});
-const CASAS = ["Bet365", "Codere", "Winamax", "Bwin", "Sportium", "Betfair"];
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const NOMBRE = { ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Nets", CHA: "Charlotte Hornets", CHI: "Chicago Bulls",
+  CLE: "Cleveland Cavaliers", DAL: "Dallas Mavericks", DEN: "Denver Nuggets", DET: "Detroit Pistons", GSW: "Golden State Warriors",
+  HOU: "Houston Rockets", IND: "Indiana Pacers", LAC: "Los Angeles Clippers", LAL: "Los Angeles Lakers", MEM: "Memphis Grizzlies",
+  MIA: "Miami Heat", MIL: "Milwaukee Bucks", MIN: "Minnesota Timberwolves", NOP: "New Orleans Pelicans", NYK: "New York Knicks",
+  OKC: "Oklahoma City Thunder", ORL: "Orlando Magic", PHI: "Philadelphia 76ers", PHX: "Phoenix Suns", POR: "Portland Trail Blazers",
+  SAC: "Sacramento Kings", SAS: "San Antonio Spurs", TOR: "Toronto Raptors", UTA: "Utah Jazz", WAS: "Washington Wizards" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let Fs = null, user = null, role = "", stripeRole = "", grant = null, PRO = null, MVP = null, META = null, HIST = null;
-let sel = -1, st = 0, mem = {}, plansOpen = false, loading = false, msgHome = "", msgCfg = "";
+let view = "", sel = -1, st = 0, mem = {}, loading = false, msg = "", msgCfg = "", promoPlans = false;
 
 /* ---------- contenedores ---------- */
-const box = document.createElement("section");
-box.id = "nbaBox";
-box.setAttribute("aria-label", "NBA Premium");
+const promo = document.createElement("section");
+promo.id = "nbaPromo"; promo.setAttribute("aria-label", "NBA Premium");
+const appEl = $("nbaApp");
 const cfg = document.createElement("details");
 cfg.className = "acc"; cfg.id = "nbaCfg"; cfg.open = true;
 cfg.innerHTML = '<summary>🏀 NBA Premium</summary><div class="acc-body" id="nbaCfgBody"></div>';
@@ -30,14 +35,17 @@ $("t-cfg").prepend(cfg);
 function place() {
   const started = !!(APP.S && APP.S.started);
   const target = started ? $("t-home") : $("welcomeView");
-  if (started) { if (box.parentNode !== target || target.firstChild !== box) target.prepend(box); }
-  else if (box.parentNode !== target) target.append(box);
+  if (started) { if (promo.parentNode !== target || target.firstChild !== promo) target.prepend(promo); }
+  else if (promo.parentNode !== target) target.append(promo);
 }
-window.nbaRender = () => { place(); };
+window.nbaRender = () => { place(); if (APP.tab === "nba") renderApp(); };
 
 /* ---------- utilidades ---------- */
 const fechaLarga = f => { const [y, m, d] = f.split("-").map(Number), dt = new Date(y, m - 1, d); return DIAS[dt.getDay()] + " " + d + " de " + MESES[m - 1]; };
+const fechaCorta = f => f.split("-").reverse().slice(0, 2).join("/");
 const ini = n => n.split(" ").filter(w => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map(w => w[0]).join("");
+const planName = r => r === "mvp" ? "MVP" : r === "pro" ? "Pro" : "Sin plan";
+const pct = b => b && b.n ? Math.round(b.pct * 100) + "%" : "—";
 function loadMem() { try { mem = JSON.parse(localStorage.getItem("rt-nba-" + (PRO?.fecha || "")) || "{}"); } catch (e) { mem = {}; } }
 function saveMem() { try { localStorage.setItem("rt-nba-" + PRO.fecha, JSON.stringify(mem)); } catch (e) {} }
 function pmfs(mu, phi, k) { const n = Math.max(mu, .1) / (phi - 1), p = 1 / phi; let f = Math.exp(n * Math.log(p)); const a = [f]; for (let x = 0; x < k; x++) { f = f * (x + n) / (x + 1) * (1 - p); a.push(f); } return a; }
@@ -47,115 +55,141 @@ function probs(mu, line, s) { const [, , phi, ca, cb] = PRO.stats[s]; const k = 
 function quant(mu, s, q) { const pm = pmfs(mu, PRO.stats[s][2], 200); let c = 0; for (let i = 0; i < pm.length; i++) { c += pm[i]; if (c >= q) return i; } return 200; }
 function grantVigente(g) { if (!g || !g.plan) return ""; if (!g.dias) return g.plan; return Date.now() < g.desde.toDate().getTime() + g.dias * 864e5 ? g.plan : ""; }
 function grantHasta(g) { return g && g.dias ? new Date(g.desde.toDate().getTime() + g.dias * 864e5).toLocaleDateString("es-ES") : ""; }
-const planName = r => r === "mvp" ? "MVP" : r === "pro" ? "Pro" : "Sin plan";
+const gameOf = id => PRO.partidos.find(x => x.id === id);
+const allPicks = () => MVP ? PRO.partidos.flatMap(p => (MVP.partidos[p.id] || []).map(k => ({ k, p }))) : [];
+const findPick = key => { const [gid, pid, sk] = key.split("|"); const ks = (MVP?.partidos[gid] || []); return { k: ks.find(x => String(x.pid) === pid && x.statk === sk), p: gameOf(gid) }; };
+const pickKey = (k, p) => p.id + "|" + k.pid + "|" + k.statk;
+const statTxt = s => ({ "Puntos": "puntos", "Rebotes": "rebotes", "Asistencias": "asistencias", "Triples": "triples", "P+R+A": "puntos + rebotes + asistencias", "P+R": "puntos + rebotes", "P+A": "puntos + asistencias", "R+A": "rebotes + asistencias" }[s] || s.toLowerCase());
 
-/* ---------- piezas de la vista ---------- */
-function tile(p, i) { const v = p[p.visitante], l = p[p.local], n = MVP ? (MVP.partidos[p.id] || []).length : 0;
-  return '<button class="nb-tile" type="button" data-nbi="' + i + '" aria-label="' + esc(p.visitante + " en " + p.local) + '"><span class="t" style="background:' + esc(v.c1) + '">' + esc(p.visitante) + "<small>" + esc(v.record) + '</small></span><i>@</i><span class="t" style="background:' + esc(l.c1) + '">' + esc(p.local) + "<small>" + esc(l.record) + "</small></span>" + (MVP ? '<span class="np">' + n + " picks</span>" : "") + "</button>"; }
-function side(t, home) { return '<div class="nb-side" style="background:linear-gradient(160deg,' + esc(t.c1) + " 0," + esc(t.c1) + " 60%," + esc(t.c2) + ' 160%)"><div class="rec">' + (home ? "Local" : "Visitante") + " · " + esc(t.record) + "</div><h3>" + esc(t.nombre) + "</h3>" +
-  '<div class="nb-streak" aria-label="Últimos 5 partidos">' + t.racha.map(r => '<b class="' + (r === "V" ? "v" : "") + '">' + esc(r) + "</b>").join("") + "</div>" +
-  '<div class="nb-nums"><div><b>' + t.pf5 + "</b>anota (últ. 5)</div><div><b>" + t.pc5 + "</b>recibe (últ. 5)</div><div><b>" + t.pf + "</b>media temporada</div></div>" +
-  '<div class="nb-out">' + (t.bajas.length ? "<b>Bajas:</b> " + esc(t.bajas.join(", ")) : "Sin bajas importantes") + (t.dudas.length ? "<br><b>Dudas:</b> " + esc(t.dudas.join(", ")) : "") + "</div></div>"; }
+/* ---------- piezas ---------- */
+const COURT = '<svg class="nx-court" viewBox="0 0 420 300" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><rect x="10" y="10" width="400" height="280" rx="6"/><line x1="210" y1="10" x2="210" y2="290"/><circle cx="210" cy="150" r="46"/><path d="M10 60h80v180H10M410 60h-80v180h80"/><path d="M90 104a46 46 0 0 1 0 92M330 104a46 46 0 0 0 0 92"/><path d="M10 34c170 0 170 232 0 232M410 34c-170 0 -170 232 0 232"/></svg>';
+function ring(p) { const r = 36, c = 2 * Math.PI * r, col = p >= .62 ? "var(--nx-g)" : p >= .56 ? "var(--nx-gold)" : "var(--nx-or2)";
+  return '<div class="nx-ring" role="img" aria-label="Probabilidad del modelo ' + Math.round(p * 100) + '%"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="' + r + '" stroke="rgba(255,255,255,.09)" stroke-width="8" fill="none"/><circle cx="43" cy="43" r="' + r + '" stroke="' + col + '" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + " " + c.toFixed(1) + '"/></svg><b>' + Math.round(p * 100) + "%</b><span>modelo</span></div>"; }
 function spark(k) { const mx = Math.max(k.linea * 1.5, ...k.ult5.map(u => u.v), 1);
-  return '<div><p class="nb-cap">Últimos 5 partidos · línea ' + k.linea + '</p><div class="nb-spark" role="img" aria-label="Últimos 5 partidos frente a la línea">' + k.ult5.map(u => { const ok = k.lado === "MÁS" ? u.v > k.linea : u.v < k.linea;
-    return "<div><em>" + u.v + '</em><span class="bx"><u style="height:' + Math.max(u.v / mx * 100, 3) + "%;background:" + (ok ? "var(--g)" : "var(--r)") + '"></u><s style="bottom:' + (k.linea / mx * 100) + '%"></s></span>' + esc(u.rival) + "</div>"; }).join("") + "</div></div>"; }
-function bestBook(id) { const o = mem[id] || {}; let b = null; for (const c of CASAS) { const v = parseFloat(o[c]); if (v > 1 && (!b || v > b[1])) b = [c, v]; } return b; }
-function verdict(k, id) { const b = bestBook(id); if (!b) return '<span class="nb-mu">Escribe las cuotas de tus casas: se marca la mejor.</span>';
-  const ev = k.prob * b[1] - 1; return ev > 0.05 ? "Apuesta en <b>" + esc(b[0]) + "</b> a " + b[1].toFixed(2) + ": valor <b>+" + (ev * 100).toFixed(1) + "%</b>" : '<span class="no">Ninguna casa llega a la cuota mínima (' + k.minima.toFixed(2) + "). Mejor: " + esc(b[0]) + " " + b[1].toFixed(2) + "</span>"; }
-function card(k, i, p, showGame) { const t = p[k.equipo], id = k.pid + "|" + k.statk, b = bestBook(id), o = mem[id] || {};
-  return '<article class="nb-pick" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-id="' + esc(id) + '" data-gid="' + esc(p.id) + '">' +
-    (showGame ? '<div class="nb-gl"><span>' + esc(p.visitante + " @ " + p.local) + '</span><button class="nb-link" type="button" data-nbgo="' + esc(p.id) + '">Ver partido →</button></div>' : "") +
-    '<div class="nb-who"><div class="nb-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + ' min</small></div><div class="nb-rank">#' + (i + 1) + "</div></div>" +
-    '<div class="nb-bet"><strong>' + esc(k.lado) + " " + (k.mejor ? k.mejor.linea : k.linea) + "</strong><span>" + esc(k.stat) + "</span></div>" +
-    (k.mejor ? '<div class="nb-real"><span>Mejor cuota real</span><b>' + k.mejor.cuota.toFixed(2) + "</b><span>en <b>" + esc(k.mejor.casa) + "</b>" +
-      (k.mejor.ev > 0 ? ' · valor <b class="pos">+' + (k.mejor.ev * 100).toFixed(1) + "%</b>" : ' · <span class="neg">sin valor a esta cuota</span>') + "</span>" +
-      (k.cuotas && k.cuotas.length > 1 ? '<small>' + k.cuotas.slice(1, 5).map(c => esc(c.casa) + " " + (c.lado === "MÁS" ? "+" : "−") + c.linea + " a " + c.cuota.toFixed(2)).join(" · ") + "</small>" : "") + "</div>" : "") +
-    '<div class="nb-meter"><div class="nb-row"><span>Modelo</span><b>' + Math.round(k.prob * 100) + '%</b></div><div class="nb-bar"><i style="width:' + k.prob * 100 + '%"></i></div>' +
-    '<div class="nb-row"><span>Casa (estimada)</span><span>' + Math.round(k.prob_casa * 100) + '%</span></div><div class="nb-bar c"><i style="width:' + k.prob_casa * 100 + '%"></i></div></div>' +
-    '<div class="nb-kv"><div><b>' + k.proy + "</b>proyección</div><div><b>" + k.temp + "</b>media temp.</div><div><b>" + k.minima.toFixed(2) + "</b>cuota mínima</div></div>" +
-    (showGame ? '<details class="nb-more"><summary>Ver motivos' + (k.mejor ? "" : " y comparar casas") + "</summary>" : "") + spark(k) +
-    '<div class="nb-why">' + (k.a_favor.length ? '<h5>A favor</h5><ul class="f">' + k.a_favor.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + (k.en_contra.length ? '<h5>En contra</h5><ul class="x">' + k.en_contra.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + "</div>" +
-    '<div class="nb-books">' + CASAS.map(c => '<label class="' + (b && b[0] === c ? "best" : "") + '">' + c + '<input type="number" step="0.01" min="1" inputmode="decimal" placeholder="—" data-c="' + c + '" value="' + esc(o[c] || "") + '" aria-label="Cuota ' + c + '"></label>').join("") + "</div>" +
-    '<div class="nb-verdict">' + verdict(k, id) + "</div>" + (showGame ? "</details>" : "") + "</article>"; }
+  return '<div><p class="nx-cap">Últimos 5 partidos · línea ' + k.linea + '</p><div class="nx-spark" role="img" aria-label="Últimos 5 partidos frente a la línea">' + k.ult5.map(u => { const ok = k.lado === "MÁS" ? u.v > k.linea : u.v < k.linea;
+    return "<div><em>" + u.v + '</em><span class="bx"><u style="height:' + Math.max(u.v / mx * 100, 4) + "%;background:" + (ok ? "var(--nx-g)" : "var(--nx-r)") + '"></u><s style="bottom:' + (k.linea / mx * 100) + '%"></s></span>' + esc(u.rival) + "</div>"; }).join("") + "</div></div>"; }
+const cuotasLinea = k => (k.cuotas || []).filter(c => c.linea === k.linea && c.lado === k.lado).sort((a, b) => b.cuota - a.cuota);
+function oddsInfo(k) {
+  const cs = cuotasLinea(k);
+  return '<div class="nx-odds"><span>Cuotas (info):</span>' + (cs.length ? cs.map(c => '<span class="c">' + esc(c.casa) + " <b>" + c.cuota.toFixed(2) + "</b></span>").join("") : '<span>sin cuota de Bet365 / Winamax para esta línea</span>') +
+    '<span>· cuota mínima ' + k.minima.toFixed(2) + "</span></div>"; }
+function card(k, i, p, showGame) { const t = p[k.equipo], key = pickKey(k, p);
+  return '<article class="nx-pick" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
+    '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
+    '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
+    '<div class="nx-facts"><div><b>' + k.proy + "</b>proyección</div><div><b>" + k.temp + "</b>media temporada</div><div><b>" + Math.round(k.prob_casa * 100) + "%</b>casa (estimada)</div></div>" +
+    oddsInfo(k) +
+    '<div class="nx-acts"><button class="nx-btn" type="button" data-nxbet="' + esc(key) + '">➕ Apuntar en mi bank</button><button class="nx-btn ghost sm" type="button" data-nxwhy="1" aria-expanded="false">Motivos</button>' + (showGame ? '<button class="nx-btn ghost sm" type="button" data-nxgo="' + esc(p.id) + '">Partido →</button>' : "") + "</div>" +
+    '<div class="nx-why">' + spark(k) + (k.a_favor.length ? '<h5 style="margin-top:12px">A favor</h5><ul class="f">' + k.a_favor.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + (k.en_contra.length ? '<h5>En contra</h5><ul class="x">' + k.en_contra.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + "</div></article>"; }
+function row(k, p) { const t = p[k.equipo];
+  return '<div class="nx-row" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><b>" + esc(k.jugador) + "</b> · " + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) +
+    "<small>" + esc(t.nombre) + " · proyección " + k.proy + (cuotasLinea(k).length ? " · " + esc(cuotasLinea(k)[0].casa) + " " + cuotasLinea(k)[0].cuota.toFixed(2) : "") + '</small></div><div class="p">' + Math.round(k.prob * 100) + "%<small> prob.</small></div>" +
+    '<button class="nx-btn sm" type="button" data-nxbet="' + esc(pickKey(k, p)) + '">➕ Apuntar</button></div>'; }
+function tile(p, i) { const v = p[p.visitante], l = p[p.local], n = MVP ? (MVP.partidos[p.id] || []).length : 0;
+  return '<button class="nx-tile" type="button" data-nxi="' + i + '" aria-label="' + esc(v.nombre + " en " + l.nombre) + '"><span class="t" style="background:linear-gradient(160deg,' + esc(v.c1) + "," + esc(v.c1) + " 70%," + esc(v.c2) + ' 180%)">' + esc(p.visitante) + "<small>" + esc(v.record) + '</small></span><i>@</i><span class="t" style="background:linear-gradient(160deg,' + esc(l.c1) + "," + esc(l.c1) + " 70%," + esc(l.c2) + ' 180%)">' + esc(p.local) + "<small>" + esc(l.record) + "</small></span>" +
+    '<span class="np">' + (MVP ? n + " picks · " : "") + (p.jugadores?.length || 0) + " jugadores proyectados</span></button>"; }
+function side(t, home) { return '<div class="nx-side" style="background:linear-gradient(160deg,' + esc(t.c1) + " 0," + esc(t.c1) + " 60%," + esc(t.c2) + ' 170%)"><div class="rec">' + (home ? "Local" : "Visitante") + " · " + esc(t.record) + "</div><h3>" + esc(t.nombre) + "</h3>" +
+  '<div class="nx-streak" aria-label="Últimos 5 partidos">' + t.racha.map(r => '<b class="' + (r === "V" ? "v" : "") + '">' + esc(r) + "</b>").join("") + "</div>" +
+  '<div class="nx-nums"><div><b>' + t.pf5 + "</b>anota (últ. 5)</div><div><b>" + t.pc5 + "</b>recibe (últ. 5)</div><div><b>" + t.pf + "</b>media temporada</div></div>" +
+  '<div class="nx-out">' + (t.bajas.length ? "<b>Bajas:</b> " + esc(t.bajas.join(", ")) : "Sin bajas importantes") + (t.dudas.length ? "<br><b>Dudas:</b> " + esc(t.dudas.join(", ")) : "") + "</div></div>"; }
 function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = mem[id] || {}, line = sv.l !== undefined ? sv.l : Math.floor(mu) + 0.5, p = probs(mu, line, s), odd = parseFloat(sv.o);
   let val = ""; if (odd > 1) { const ev = p.over * odd + p.push - 1; val = '<span class="' + (ev > 0 ? "pos" : "neg") + '">' + (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%</span>"; }
-  const L = ["Jugador", "Min", "Juega", "Proyección", "Rango 80%", "Línea", "Prob. más", "Justa más", "Justa menos", "Cuota casa", "Valor"];
+  const L = ["Jugador", "Min", "Juega", "Proyección", "Rango 80%", "Línea", "Prob. más", "Justa más", "Justa menos", "Tu cuota", "Valor"];
   const td = (i, h, c) => '<td data-l="' + L[i] + '"' + (c ? ' class="' + c + '"' : "") + ">" + h + "</td>";
   return '<tr data-id="' + esc(id) + '">' + td(0, "<b>" + esc(r[0]) + "</b><small>" + esc(r[1]) + "</small>") + td(1, Math.round(r[2])) + td(2, r[3] + "%") + td(3, mu.toFixed(1), "big") + td(4, quant(mu, s, .1) + "–" + quant(mu, s, .9)) +
     td(5, '<input class="li" type="number" step="1" min="0.5" inputmode="decimal" aria-label="Línea" value="' + line + '">') + td(6, Math.round(p.over * 100) + "%") + td(7, (1 / p.over).toFixed(2)) + td(8, (1 / p.under).toFixed(2)) +
-    td(9, '<input class="od" type="number" step="0.01" min="1" inputmode="decimal" aria-label="Cuota casa" placeholder="1.85" value="' + esc(sv.o || "") + '">') + td(10, val) + "</tr>"; }
+    td(9, '<input class="od" type="number" step="0.01" min="1" inputmode="decimal" aria-label="Tu cuota" placeholder="1.85" value="' + esc(sv.o || "") + '">') + td(10, val) + "</tr>"; }
 function plansHTML() {
-  const plan = (k, nombre, precio, items, cls) => '<div class="nb-plan ' + cls + '"><h4>' + nombre + (cls ? " <span>El definitivo</span>" : "") + '</h4><div><b class="p">' + esc(precio) + '</b> /mes</div><ul>' + items.map(x => "<li>" + x + "</li>").join("") + '</ul><button class="nb-btn ' + (cls ? "gold" : "ghost") + '" type="button" data-nbsub="' + k + '">' + (role === "pro" && k === "mvp" ? "Pasar a MVP" : "Suscribirme") + "</button></div>";
-  return '<div class="nb-plans">' +
-    (role === "pro" ? "" : plan("pro", "Pro", CFG.proLabel, ["Análisis de cada partido: forma, H2H y bajas", "Proyección de cada jugador en 8 estadísticas", "Cuota justa de cualquier línea", "Comparador de casas"], "")) +
-    plan("mvp", "MVP", CFG.mvpLabel, ["Todo lo de Pro", "Los 3 mejores picks de la noche", "3 picks por partido, con motivos", "Cuota mínima y mejor casa"], "mvp") + "</div>" +
-    '<p class="nb-mu" style="color:inherit;opacity:.8;margin:10px 0 0">Pago seguro con Stripe. Cancela cuando quieras. Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ' +
-    '¿Tienes un código? <button class="nb-link" type="button" data-nbcfg="1">Canjéalo en Ajustes</button></p>';
-}
+  const plan = (k, nombre, precio, items, mvp) => '<div class="nx-planc' + (mvp ? " mvp" : "") + '"><h4>' + nombre + (mvp ? " <span>EL DEFINITIVO</span>" : "") + '</h4><div class="pr"><b>' + esc(precio) + "</b> /mes</div><ul>" + items.map(x => "<li>" + x + "</li>").join("") + '</ul><button class="nx-btn ' + (mvp ? "gold" : "ghost") + '" type="button" data-nxsub="' + k + '">' + (role === "pro" && k === "mvp" ? "Pasar a MVP" : "Suscribirme a " + nombre) + "</button></div>";
+  return '<div class="nx-plans">' + (role === "pro" ? "" : plan("pro", "Pro", CFG.proLabel, ["Análisis de cada partido: forma, H2H y bajas", "Proyección de cada jugador en 8 estadísticas", "Cuota justa de cualquier línea"], false)) +
+    plan("mvp", "MVP", CFG.mvpLabel, ["Todo lo de Pro", "Los 3 mejores picks de la noche", "Todos los picks recomendados, con motivos", "Apuntar el pick en tu bank con un toque"], true) + "</div>" +
+    '<p class="nx-fine">Pago seguro con Stripe. Cancela cuando quieras. Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class="nx-link" type="button" data-nxcfg="1">Canjéalo en Ajustes</button></p>'; }
+function lockHTML(texto) {
+  const fake = '<div class="nx-grid">' + [0, 1, 2].map(() => '<div class="nx-pick" style="--c1:#334155;--c2:#64748b;min-height:260px"><div class="nx-who"><div class="nx-av">··</div><div><h4>Jugador</h4><small>Equipo</small></div></div><div class="nx-main"><div class="nx-bet"><strong>00.5</strong></div>' + ring(.6) + "</div></div>").join("") + "</div>";
+  return '<div class="nx-lock"><div class="blur" aria-hidden="true">' + fake + '</div><div class="over"><div><b>🔒 ' + esc(texto) + '</b><p class="nx-mu" style="margin:0 0 14px">Los picks recomendados del modelo, con sus motivos y el botón para apuntarlos en tu bank.</p><button class="nx-btn gold" type="button" data-nxsub="mvp">' + (role === "pro" ? "Pasar a MVP" : "Ver MVP") + "</button></div></div></div>"; }
 
-function pct(b) { return b && b.n ? Math.round(b.pct * 100) + "%" : "—"; }
-function histHTML() {
-  if (!HIST || !HIST.dias) return '<div class="nb-hist"><h4 class="nb-sec">📈 Resultados de los picks</h4><p class="nb-mu" style="margin:0">El histórico empieza con los picks de hoy: mañana verás aquí el primer resultado, acierte o falle.</p></div>';
-  const cr = HIST.cuotas_reales || {}, u = HIST.ultimos && HIST.ultimos[0];
-  const ic = r => r === "G" ? "✅" : r === "P" ? "❌" : "➖";
-  const fila = e => '<li><span>' + ic(e.r) + "</span><b>" + (e.t ? "⭐ " : "") + esc(e.j) + "</b> " + esc(e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(e.s.toLowerCase()) +
-    '<span class="nb-mu"> · hizo ' + (e.v === null ? "no jugó" : e.v) + (e.c ? " · " + e.c.toFixed(2) + (e.casa ? " " + esc(e.casa) : "") : "") + "</span></li>";
-  const dia = u ? (role === "mvp" || u.picks.length <= 3 ? u.picks : u.picks.filter(e => e.t)) : [];
-  return '<div class="nb-hist"><h4 class="nb-sec">📈 Resultados de los picks <small>corregidos cada mañana con las estadísticas oficiales · desde el ' + esc(HIST.desde.split("-").reverse().join("/")) + "</small></h4>" +
-    '<div class="nb-kv nb-hk"><div><b>' + pct(HIST.top3) + "</b>Top 3 · " + HIST.top3.g + "/" + HIST.top3.n + "</div><div><b>" + pct(HIST.todos) + "</b>todos · " + HIST.todos.g + "/" + HIST.todos.n + "</div>" +
-    "<div><b>" + (cr.n ? (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%" : "—") + "</b>" + (cr.n ? "ROI con cuota real · " + cr.n : "ROI: sin cuotas aún") + "</div></div>" +
-    (u ? '<details class="nb-more"><summary>' + esc(u.fecha.split("-").reverse().join("/")) + ": " + (role === "mvp" ? u.g + " de " + u.n + " picks" : "Top 3 " + u.top3.g + " de " + u.top3.n) + "</summary><ul class=\"nb-res\">" + dia.map(fila).join("") + "</ul></details>" : "") + "</div>";
-}
+/* ---------- resultados ---------- */
+function resultsHTML(compact) {
+  if (!HIST || !HIST.dias) return '<div class="nx-kpi"><b style="font-size:20px">El histórico empieza hoy</b><span>Cada mañana se corrigen los picks de la noche anterior con las estadísticas oficiales. Aciertos y fallos, todos públicos.</span></div>';
+  const cr = HIST.cuotas_reales || {}, u = HIST.ultimos || [];
+  let h = '<div class="nx-kpis"><div class="nx-kpi g"><b>' + pct(HIST.top3) + "</b><span>Top 3 de la noche · " + HIST.top3.g + " de " + HIST.top3.n + '</span></div><div class="nx-kpi"><b>' + pct(HIST.todos) + "</b><span>todos los picks · " + HIST.todos.g + " de " + HIST.todos.n + "</span></div>" +
+    '<div class="nx-kpi"><b>' + HIST.dias + "</b><span>días corregidos · desde el " + esc(fechaCorta(HIST.desde)) + "</span></div>" + (cr.n ? '<div class="nx-kpi"><b>' + (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%</b><span>ROI con cuota real · " + cr.n + " picks</span></div>" : "") + "</div>";
+  if (compact) return h;
+  const days = u.slice().reverse();
+  h += '<div class="nx-sec" style="margin-top:22px"><h3>Últimos días</h3><small>altura = acierto del día</small></div><div class="nx-days" role="img" aria-label="Acierto por día">' + days.map(d => { const p = d.n ? d.g / d.n : 0;
+    return '<div><b style="color:var(--nx-ink)">' + d.g + "/" + d.n + '</b><u style="height:' + Math.max(p * 80, 4) + "px;background:" + (p >= .55 ? "var(--nx-g)" : p >= .45 ? "var(--nx-gold)" : "var(--nx-r)") + '"></u>' + esc(fechaCorta(d.fecha)) + "</div>"; }).join("") + "</div>";
+  const ps = HIST.por_estadistica || {};
+  h += '<div class="nx-sec" style="margin-top:22px"><h3>Por estadística</h3></div><div class="nx-bars">' + Object.entries(ps).filter(([, b]) => b.n).map(([s, b]) => '<div><span>' + esc(s) + '</span><i><u style="width:' + (b.pct * 100) + '%"></u></i><b>' + Math.round(b.pct * 100) + "% <small class=\"nx-mu\">(" + b.n + ")</small></b></div>").join("") + "</div>";
+  if (u[0]) { const d = u[0], ic = r => r === "G" ? "✅" : r === "P" ? "❌" : "➖", lista = role === "mvp" ? d.picks : d.picks.filter(e => e.t);
+    h += '<div class="nx-sec" style="margin-top:22px"><h3>' + esc(fechaLarga(d.fecha)) + "</h3><small>" + (role === "mvp" ? d.g + " de " + d.n + " picks" : "Top 3: " + d.top3.g + " de " + d.top3.n) + '</small></div><ul class="nx-res">' + lista.map(e => "<li><span>" + ic(e.r) + "</span><b>" + (e.t ? "⭐ " : "") + esc(e.j) + "</b> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span></li>").join("") + "</ul>"; }
+  return h; }
 
-/* ---------- Inicio ---------- */
-function renderHome() {
-  place();
-  if (!role || !PRO) {
-    const teaser = META ? META.partidos + " partidos analizados y " + META.picks + " picks · " + fechaLarga(META.fecha) : "Análisis y picks de cada partido de la NBA";
-    box.innerHTML = '<div class="nb-card nb-promo"><div class="nb-head"><span class="nb-ball" aria-hidden="true">🏀</span><div><h3>NBA esta noche</h3><small>' + esc(teaser) + "</small></div>" +
-      (loading ? '<span class="nb-badge">Cargando…</span>' : '<button class="nb-btn gold" type="button" data-nbplans="1" aria-expanded="' + plansOpen + '" style="margin-left:auto">' + (plansOpen ? "Cerrar" : "Ver planes") + "</button>") + "</div>" +
-      (plansOpen ? plansHTML() : "") + '<p class="nb-msg" role="status">' + esc(msgHome) + "</p></div>" +
-      (HIST ? '<div class="nb-card">' + histHTML() + "</div>" : "");
-    return;
-  }
-  const isMvp = role === "mvp", p = PRO.partidos[sel];
-  let h = '<div class="nb-card"><div class="nb-head"><span class="nb-ball" aria-hidden="true">🏀</span><div><h3>NBA esta noche</h3><small>' + esc(fechaLarga(PRO.fecha)) + " · " + PRO.partidos.length + " partidos · actualizado " + new Date(PRO.actualizado).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) + '</small></div><span class="nb-badge ' + role + '">' + planName(role) + "</span></div>";
-  if (!p) {
-    if (isMvp) h += '<h4 class="nb-sec">⭐ Los 3 mejores picks de la noche <small>uno por partido, donde el modelo ve más ventaja</small></h4><div class="nb-picks">' + MVP.top3.map((k, i) => card(k, i, PRO.partidos.find(x => x.id === k.partido), true)).join("") + "</div>";
-    h += '<h4 class="nb-sec">Partidos <small>toca uno para ver el enfrentamiento' + (isMvp ? ", sus picks" : "") + " y las proyecciones</small></h4>" + '<div class="nb-tiles">' + PRO.partidos.map(tile).join("") + "</div>";
-    if (!isMvp) h += '<div class="nb-lock" style="margin-top:12px"><span aria-hidden="true">🔒</span><div><b>Los picks recomendados están en MVP.</b> Con Pro tienes el análisis y las proyecciones de cada partido. <button class="nb-link" type="button" data-nbsub="mvp">Pasar a MVP</button></div></div>';
-    h += histHTML();
+/* ---------- apartado NBA ---------- */
+function renderApp() {
+  if (!appEl) return;
+  const isMvp = role === "mvp", fecha = PRO?.fecha || META?.fecha;
+  if (!view) view = isMvp ? "picks" : role ? "partidos" : "picks";
+  const sub = fecha ? fechaLarga(fecha) + (PRO ? " · actualizado a las " + new Date(PRO.actualizado).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "") : "Análisis y picks de cada partido";
+  let h = '<div class="nx"><header class="nx-hero">' + COURT + '<div class="nx-top"><div class="nx-logo" aria-hidden="true">🏀</div><div class="nx-title"><h2>NBA esta noche</h2><p>' + esc(sub) + '</p></div><span class="nx-plan ' + role + '">' + (loading ? "Cargando…" : planName(role)) + "</span></div>" +
+    '<div class="nx-stats"><div class="nx-stat"><b>' + (META?.partidos ?? "—") + '</b><span>partidos</span></div><div class="nx-stat"><b>' + (META?.picks ?? "—") + '</b><span>picks del modelo</span></div>' +
+    (HIST && HIST.dias ? '<div class="nx-stat hot"><b>' + pct(HIST.top3) + '</b><span>acierto Top 3</span></div><div class="nx-stat"><b>' + pct(HIST.todos) + "</b><span>acierto total</span></div>" : '<div class="nx-stat"><b>Día 1</b><span>del histórico público</span></div>') + "</div></header>";
+  const tab = (k, txt, lock) => '<button type="button" role="tab" data-nxv="' + k + '" aria-selected="' + (view === k) + '">' + txt + (lock ? ' <span class="lk">🔒</span>' : "") + "</button>";
+  h += '<nav class="nx-tabs" role="tablist" aria-label="Secciones NBA">' + tab("picks", "⭐ Picks", !isMvp) + tab("partidos", "🏟️ Partidos", !role) + tab("resultados", "📈 Resultados", false) + "</nav><div class=\"nx-body\">";
+  if (view === "resultados") h += resultsHTML(false);
+  else if (!role || !PRO) h += (loading ? '<p class="nx-mu">Cargando…</p>' : '<div class="nx-sec"><h3>Desbloquea la NBA</h3><small>' + (user ? "elige tu plan" : "entra con Google desde la barra lateral y elige tu plan") + "</small></div>" + plansHTML());
+  else if (view === "picks") {
+    if (!isMvp) h += lockHTML("Los picks están en MVP");
+    else {
+      h += '<div class="nx-sec"><h3>⭐ Top 3 de la noche</h3><small>uno por partido, donde el modelo ve más ventaja</small></div><div class="nx-grid">' + MVP.top3.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + allPicks().length + " picks · toca ➕ para pasarlo a tu bank</small></div>";
+      for (const p of PRO.partidos) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
+        h += '<div class="nx-game-h"><span class="nx-chip" style="background:' + esc(p[p.visitante].c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="nx-chip" style="background:' + esc(p[p.local].c1) + '">' + esc(p.local) + '</span><button class="nx-link" type="button" data-nxgo="' + esc(p.id) + '" style="margin-left:auto">ver partido</button></div>' + ks.map(k => row(k, p)).join(""); }
+    }
   } else {
-    const hh = p.h2h.length ? "Esta temporada: " + p.h2h.map(x => x.fecha + " " + (x.local ? p.local + " " + x.pts_local + "–" + x.pts_visit + " " + p.visitante : p.visitante + " " + x.pts_visit + "–" + x.pts_local + " " + p.local)).join(" · ") : "Primer enfrentamiento de la temporada";
-    h += '<p style="margin:12px 0"><button class="nb-btn ghost" type="button" data-nbback="1">← Todos los partidos</button></p>' +
-      '<div class="nb-match">' + side(p[p.visitante], false) + side(p[p.local], true) + '<div class="nb-h2h">' + esc(hh) + "</div></div>";
-    if (isMvp) { const ks = MVP.partidos[p.id] || []; h += '<h4 class="nb-sec">⭐ Picks del partido</h4>' + (ks.length ? '<div class="nb-picks">' + ks.map((k, i) => card(k, i, p, false)).join("") + "</div>" : '<p class="nb-mu">Hoy el modelo no ve ventaja clara en este partido. No apostar también es una decisión.</p>'); }
-    else h += '<div class="nb-lock"><span aria-hidden="true">🔒</span><div><b>Los 3 picks de este partido están en MVP.</b> Con Pro tienes todo lo de abajo. <button class="nb-link" type="button" data-nbsub="mvp">Pasar a MVP</button></div></div>';
-    h += '<h4 class="nb-sec">📊 Proyecciones de los jugadores <small>escribe la línea y la cuota de tu casa: si supera la justa, hay valor</small></h4>' +
-      '<div class="nb-chips" role="group" aria-label="Estadística">' + PRO.stats.map((s, i) => '<button type="button" data-nbs="' + i + '" aria-pressed="' + (i === st) + '">' + esc(s[1]) + "</button>").join("") + "</div>" +
-      '<div class="nb-tw"><table class="nb-pt nb-stack"><thead><tr><th>Jugador</th><th>Min</th><th>Juega</th><th>Proyección</th><th>Rango 80%</th><th>Línea</th><th>Prob. más</th><th>Justa más</th><th>Justa menos</th><th>Cuota casa</th><th>Valor</th></tr></thead><tbody>' + p.jugadores.map(prow).join("") + "</tbody></table></div>";
+    const p = PRO.partidos[sel];
+    if (!p) h += '<div class="nx-sec"><h3>Partidos de hoy</h3><small>toca uno para ver el enfrentamiento' + (isMvp ? ", sus picks" : "") + " y las proyecciones</small></div><div class=\"nx-tiles\">" + PRO.partidos.map(tile).join("") + "</div>";
+    else {
+      const hh = p.h2h.length ? "Esta temporada: " + p.h2h.map(x => x.fecha + " " + (x.local ? p.local + " " + x.pts_local + "–" + x.pts_visit + " " + p.visitante : p.visitante + " " + x.pts_visit + "–" + x.pts_local + " " + p.local)).join(" · ") : "Primer enfrentamiento de la temporada";
+      h += '<p style="margin:0 0 14px"><button class="nx-btn ghost sm" type="button" data-nxback="1">← Todos los partidos</button></p><div class="nx-match">' + side(p[p.visitante], false) + side(p[p.local], true) + '<div class="nx-h2h">' + esc(hh) + "</div></div>";
+      if (isMvp) { const ks = MVP.partidos[p.id] || []; h += '<div class="nx-sec"><h3>⭐ Picks del partido</h3></div>' + (ks.length ? '<div class="nx-grid">' + ks.map((k, i) => card(k, i, p, false)).join("") + "</div>" : '<p class="nx-mu">Hoy el modelo no ve ventaja clara en este partido. No apostar también es una decisión.</p>'); }
+      else h += lockHTML("Los picks de este partido están en MVP");
+      h += '<div class="nx-sec" style="margin-top:28px"><h3>📊 Proyecciones de los jugadores</h3><small>escribe una línea y tu cuota: si supera la justa, hay valor</small></div>' +
+        '<div class="nx-chips" role="group" aria-label="Estadística">' + PRO.stats.map((s, i) => '<button type="button" data-nxs="' + i + '" aria-pressed="' + (i === st) + '">' + esc(s[1]) + "</button>").join("") + "</div>" +
+        '<div class="nx-tw"><table class="nx-pt nx-stack"><thead><tr><th>Jugador</th><th>Min</th><th>Juega</th><th>Proyección</th><th>Rango 80%</th><th>Línea</th><th>Prob. más</th><th>Justa más</th><th>Justa menos</th><th>Tu cuota</th><th>Valor</th></tr></thead><tbody>' + p.jugadores.map(prow).join("") + "</tbody></table></div>";
+    }
   }
-  h += '<p class="nb-mu" style="margin:12px 0 0">Estimaciones estadísticas con ' + PRO.n_partidos_temporada + " partidos de la temporada y el parte de lesiones del día. No garantizan ganancias.</p></div>";
-  box.innerHTML = h;
+  h += '<p class="nx-msg" role="status">' + esc(msg) + '</p><p class="nx-fine">Estimaciones estadísticas' + (PRO ? " con " + PRO.n_partidos_temporada + " partidos de la temporada y el parte de lesiones del día" : "") + ". No garantizan ganancias: apuesta solo lo que puedas permitirte perder.</p></div></div>";
+  appEl.innerHTML = h;
+}
+
+/* ---------- acceso desde Inicio / bienvenida ---------- */
+function renderPromo() {
+  place();
+  const started = !!(APP.S && APP.S.started);
+  const t1 = META ? META.partidos + " partidos · " + META.picks + " picks" + (META.fecha ? " · " + fechaLarga(META.fecha) : "") : "Análisis y picks de cada partido";
+  const t2 = HIST && HIST.dias ? " · Top 3: " + pct(HIST.top3) + " de acierto" : "";
+  let h = '<div class="nx-promo"><div class="nx-logo" aria-hidden="true">🏀</div><div><b>NBA esta noche' + (role ? ' <span class="nx-plan ' + role + '" style="font-size:11px;padding:3px 9px;margin-left:6px">' + planName(role) + "</span>" : "") + "</b><small>" + esc(t1 + t2) + "</small></div>" +
+    (started ? '<button class="nx-btn" type="button" data-nxopen="1">Abrir NBA →</button>' : '<button class="nx-btn" type="button" data-nxplans="1" aria-expanded="' + promoPlans + '">' + (promoPlans ? "Cerrar" : "Ver planes") + "</button>") + "</div>";
+  if (!started && promoPlans) h += '<div class="nx-promo-plans">' + plansHTML() + '<p class="nx-fine">Empieza tu bank arriba para abrir el apartado NBA.</p></div>';
+  promo.innerHTML = h;
 }
 
 /* ---------- Ajustes ---------- */
 function renderCfg() {
-  const b = $("nbaCfgBody");
   let h = '<div class="nb-acct">';
-  if (!user) h += '<p class="tl-note" style="margin:0">Entra con tu cuenta de Google para ver tu plan o canjear un código.</p><p style="margin:0"><button class="nb-btn" type="button" data-nblogin="1">Entrar con Google</button></p>';
+  if (!user) h += '<p class="tl-note" style="margin:0">Entra con tu cuenta de Google para ver tu plan o canjear un código.</p><p style="margin:0"><button class="nx-btn" type="button" data-nxlogin="1">Entrar con Google</button></p>';
   else {
     let txt = "<b>Tu plan:</b> " + planName(role);
     if (role && !stripeRole && grant) txt += " (código " + esc(grant.codigo) + (grant.dias ? ", hasta el " + grantHasta(grant) : ", para siempre") + ")";
     h += '<p style="margin:0">' + txt + "</p>";
-    if (role !== "mvp") h += '<form class="nb-code" id="nbCodeForm"><label for="nbCodeIn" style="font-size:13px;color:var(--mu)">¿Tienes un código?</label><input id="nbCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TU-CODIGO" maxlength="40"><button class="nb-btn" type="submit">Canjear</button></form>';
-    h += '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">' + (stripeRole ? '<button class="nb-btn ghost" type="button" data-nbportal="1">Gestionar suscripción</button>' : "") +
-      (role === "mvp" ? "" : '<button class="nb-btn gold" type="button" data-nbshow="1">' + (role ? "Pasar a MVP" : "Ver planes") + "</button>") + "</p>";
+    if (role !== "mvp") h += '<form class="nb-code" id="nbCodeForm"><label for="nbCodeIn" style="font-size:13px;color:var(--mu)">¿Tienes un código?</label><input id="nbCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TU-CODIGO" maxlength="40"><button class="nx-btn" type="submit">Canjear</button></form>';
+    h += '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap">' + (role ? '<button class="nx-btn" type="button" data-nxopen="1">Abrir NBA</button>' : "") + (stripeRole ? '<button class="nx-btn ghost" type="button" data-nxportal="1">Gestionar suscripción</button>' : "") +
+      (role === "mvp" ? "" : '<button class="nx-btn gold" type="button" data-nxshow="1">' + (role ? "Pasar a MVP" : "Ver planes") + "</button>") + "</p>";
   }
-  h += '<p class="nb-msg" role="status">' + esc(msgCfg) + "</p></div>";
-  b.innerHTML = h;
+  h += '<p class="nx-msg" role="status">' + esc(msgCfg) + "</p></div>";
+  $("nbaCfgBody").innerHTML = h;
 }
-function renderAll() { renderHome(); renderCfg(); }
+function renderAll() { renderPromo(); renderCfg(); if (APP.tab === "nba") renderApp(); }
 
 /* ---------- datos y plan ---------- */
 async function fs() { if (!Fs) Fs = await import(FB_V + "firebase-firestore.js"); return Fs; }
@@ -179,32 +213,59 @@ async function loadData() {
     PRO = JSON.parse((await F.getDoc(F.doc(db, "premium", META.fecha))).data().data);
     MVP = role === "mvp" ? JSON.parse((await F.getDoc(F.doc(db, "picks", META.fecha))).data().data) : null;
     loadMem();
-  } catch (err) { console.error(err); PRO = MVP = null; msgHome = "No se han podido cargar los datos de hoy. Prueba a recargar en unos minutos."; }
+  } catch (err) { console.error(err); PRO = MVP = null; msg = "No se han podido cargar los datos de hoy. Prueba a recargar en unos minutos."; }
 }
 window.nbaAuth = async u => {
   user = u; loading = true; renderAll();
   await loadMeta(); await refreshRole(false);
   if (u && !role && new URLSearchParams(location.search).get("pago") === "ok") {
-    msgHome = "Pago recibido. Activando tu plan…"; loading = false; renderAll();
+    msg = "Pago recibido. Activando tu plan…"; loading = false; renderAll();
     for (let i = 0; i < 15 && !role; i++) { await new Promise(r => setTimeout(r, 2000)); await refreshRole(true); }
-    msgHome = role ? "" : "Tu plan aún no aparece. Recarga la página en un minuto.";
+    msg = role ? "" : "Tu plan aún no aparece. Recarga la página en un minuto.";
   }
-  await loadData(); loading = false; renderAll();
+  await loadData(); loading = false; view = ""; renderAll();
 };
+
+/* ---------- apuntar en el bank ---------- */
+function apuntar(key) {
+  const { k, p } = findPick(key); if (!k || !p) return;
+  const best = cuotasLinea(k)[0];
+  const set = (id, v, ev) => { const el = $(id); if (!el) return; el.value = v; el.dispatchEvent(new Event(ev || "input", { bubbles: true })); };
+  APP.showTab("main");
+  set("nSport", "🏀 Baloncesto", "change");
+  set("nComp", "nba", "change");
+  set("nTa", NOMBRE[p.local] || p.local); set("nTb", NOMBRE[p.visitante] || p.visitante);
+  set("nPick", k.jugador + " · " + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + statTxt(k.stat));
+  set("nOdds", (best ? best.cuota : k.minima).toFixed(2));   // sin cuota real: la mínima como referencia
+  set("nBook", best ? best.casa : "");
+  // el modelo sobreestima su ventaja: a tu calculadora le pasamos la probabilidad AJUSTADA
+  // (mitad modelo, mitad lo que implica la cuota quitando ~5 % de margen de la casa)
+  const cuota = best ? best.cuota : k.minima, pAj = 0.5 * k.prob + 0.5 / (cuota * 1.05);
+  set("nProb", (pAj * 100).toFixed(1));
+  set("nMemo", "Pick NBA Premium · proyección " + k.proy + " · prob. modelo " + Math.round(k.prob * 100) + "% · ajustada " + Math.round(pAj * 100) + "%");
+  const acc = $("dataAcc"); if (acc) acc.open = true;
+  const old = $("nbaToast"); if (old) old.remove();
+  const t = document.createElement("div"); t.id = "nbaToast"; t.className = "nx-toast";
+  t.innerHTML = "<span>🏀</span><div><b>" + esc(k.jugador) + "</b> cargado en la apuesta. " + (best ? "Cuota de " + esc(best.casa) + ": " + best.cuota.toFixed(2) + "." : "Pon la cuota de tu casa (con menos de " + k.minima.toFixed(2) + " no tiene valor).") +
+    " El importe ya está calculado con tu gestión: revisa y pulsa <b>Apuntar apuesta</b>.</div><button type=\"button\" aria-label=\"Cerrar\">✕</button>";
+  t.querySelector("button").onclick = () => t.remove();
+  $("t-main").prepend(t);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 /* ---------- acciones ---------- */
 async function subscribe(plan) {
-  if (!user) { msgHome = msgCfg = "Primero entra con tu cuenta de Google."; renderAll(); await APP.login(); return; }
+  if (!user) { msg = msgCfg = "Primero entra con tu cuenta de Google."; renderAll(); await APP.login(); return; }
   if (stripeRole) return portal();
   const price = plan === "mvp" ? CFG.mvpPrice : CFG.proPrice;
-  if (!price) { msgHome = "Los pagos aún no están activos. Si tienes un código, canjéalo en Ajustes."; plansOpen = true; renderHome(); return; }
-  msgHome = "Preparando el pago seguro…"; renderHome();
+  if (!price) { msg = "Los pagos aún no están activos. Si tienes un código, canjéalo en Ajustes."; promoPlans = true; renderAll(); return; }
+  msg = "Preparando el pago seguro…"; renderAll();
   try {
     const F = await fs();
     const ref = await F.addDoc(F.collection(APP.fbDb, "customers", user.uid, "checkout_sessions"), {
       price, success_url: location.origin + location.pathname + "?pago=ok", cancel_url: location.origin + location.pathname, allow_promotion_codes: true });
-    const off = F.onSnapshot(ref, s => { const d = s.data() || {}; if (d.error) { off(); msgHome = "Error en el pago: " + d.error.message; renderHome(); } if (d.url) { off(); location.assign(d.url); } });
-  } catch (err) { console.error(err); msgHome = "No se pudo iniciar el pago."; renderHome(); }
+    const off = F.onSnapshot(ref, s => { const d = s.data() || {}; if (d.error) { off(); msg = "Error en el pago: " + d.error.message; renderAll(); } if (d.url) { off(); location.assign(d.url); } });
+  } catch (err) { console.error(err); msg = "No se pudo iniciar el pago."; renderAll(); }
 }
 async function portal() {
   msgCfg = "Abriendo tu suscripción…"; renderCfg();
@@ -234,50 +295,43 @@ async function redeem(e) {
     b.set(F.doc(db, "grants", user.uid), { plan: c.plan, codigo: code, dias: c.dias, desde: F.serverTimestamp() });
     b.update(ref, { usados: F.increment(1) });
     await b.commit();
-    await refreshRole(false); await loadData();
-    msgCfg = "¡Código canjeado! Ya tienes " + planName(c.plan) + (c.dias ? " durante " + c.dias + " días." : " para siempre.") + " Lo tienes en Inicio.";
-    msgHome = ""; renderAll();
+    await refreshRole(false); await loadData(); view = "";
+    msgCfg = "¡Código canjeado! Ya tienes " + planName(c.plan) + (c.dias ? " durante " + c.dias + " días." : " para siempre.") + " Ábrelo en el apartado NBA.";
+    msg = ""; renderAll();
   } catch (err) { console.error(err); say("No se pudo canjear el código. Comprueba que está bien escrito."); }
 }
-function goGame(id) { sel = PRO ? PRO.partidos.findIndex(p => p.id === id) : -1; renderHome(); box.scrollIntoView({ block: "start", behavior: "smooth" }); }
+function openNba() { if (APP.S && APP.S.started) { APP.showTab("nba"); renderApp(); } }
 
-box.addEventListener("click", e => {
-  const t = e.target.closest("[data-nbi],[data-nbgo],[data-nbs],[data-nbsub],[data-nbplans],[data-nbback],[data-nbcfg]");
+function onClick(e) {
+  const t = e.target.closest("[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxplans],[data-nxlogin],[data-nxportal],[data-nxshow]");
   if (!t) return;
   const d = t.dataset;
-  if (d.nbplans) { plansOpen = !plansOpen; renderHome(); }
-  else if (d.nbi !== undefined) goGame(PRO.partidos[+d.nbi].id);
-  else if (d.nbgo) goGame(d.nbgo);
-  else if (d.nbback) goGame("");
-  else if (d.nbs !== undefined) { st = +d.nbs; renderHome(); }
-  else if (d.nbsub) subscribe(d.nbsub);
-  else if (d.nbcfg) { APP.showTab("cfg"); cfg.open = true; cfg.scrollIntoView({ block: "start" }); }
-});
-box.addEventListener("input", e => {
-  const inp = e.target, art = inp.closest(".nb-pick");
-  if (!art || !inp.dataset.c) return;
-  const id = art.dataset.id; (mem[id] = mem[id] || {})[inp.dataset.c] = inp.value; saveMem();
-  const k = (MVP.partidos[art.dataset.gid] || []).find(x => x.pid + "|" + x.statk === id) || MVP.top3.find(x => x.pid + "|" + x.statk === id);
-  art.querySelector(".nb-verdict").innerHTML = verdict(k, id);
-  const b = bestBook(id); for (const lb of art.querySelectorAll(".nb-books label")) lb.classList.toggle("best", !!b && lb.textContent.startsWith(b[0]));
-});
+  if (d.nxv) { view = d.nxv; if (view !== "partidos") sel = -1; renderApp(); }
+  else if (d.nxi !== undefined) { view = "partidos"; sel = +d.nxi; renderApp(); appEl.scrollIntoView({ block: "start" }); }
+  else if (d.nxgo) { view = "partidos"; sel = PRO.partidos.findIndex(p => p.id === d.nxgo); renderApp(); appEl.scrollIntoView({ block: "start" }); }
+  else if (d.nxback) { sel = -1; renderApp(); }
+  else if (d.nxs !== undefined) { st = +d.nxs; renderApp(); }
+  else if (d.nxsub) subscribe(d.nxsub);
+  else if (d.nxbet) apuntar(d.nxbet);
+  else if (d.nxwhy) { const a = t.closest(".nx-pick"); a.classList.toggle("open"); t.setAttribute("aria-expanded", a.classList.contains("open")); t.textContent = a.classList.contains("open") ? "Ocultar" : "Motivos"; }
+  else if (d.nxcfg) { APP.showTab("cfg"); cfg.open = true; cfg.scrollIntoView({ block: "start" }); }
+  else if (d.nxopen) openNba();
+  else if (d.nxplans) { promoPlans = !promoPlans; renderPromo(); }
+  else if (d.nxlogin) APP.login();
+  else if (d.nxportal) portal();
+  else if (d.nxshow) { if (APP.S && APP.S.started) { view = "picks"; openNba(); } else { promoPlans = true; renderPromo(); } }
+}
+for (const el of [appEl, promo, cfg]) el.addEventListener("click", onClick);
 let redraw = false;
-box.addEventListener("change", e => {
+appEl.addEventListener("change", e => {
   const tr = e.target.closest("tr[data-id]"); if (!tr || redraw) return;
   const id = tr.dataset.id; mem[id] = mem[id] || {};
   if (e.target.classList.contains("li")) { const v = parseFloat(e.target.value); if (v >= 0) mem[id].l = v; } else mem[id].o = e.target.value;
   saveMem(); const r = PRO.partidos[sel].jugadores.find(x => "t|" + x[0] + "|" + st === id);
   if (r) { redraw = true; const tb = document.createElement("tbody"); tb.innerHTML = prow(r); tr.replaceWith(tb.firstChild); redraw = false; }
 });
-cfg.addEventListener("click", e => {
-  const t = e.target.closest("[data-nblogin],[data-nbportal],[data-nbshow]"); if (!t) return;
-  if (t.dataset.nblogin) APP.login();
-  else if (t.dataset.nbportal) portal();
-  else if (t.dataset.nbshow) { plansOpen = true; if (APP.S.started) APP.showTab("home"); renderHome(); box.scrollIntoView({ block: "start" }); }
-});
 cfg.addEventListener("submit", e => { if (e.target.id === "nbCodeForm") redeem(e); });
-$("nbaSideBtn")?.addEventListener("click", () => { if (APP.S.started) APP.showTab("home"); place(); box.scrollIntoView({ block: "start", behavior: "smooth" }); });
 
 renderAll();
 if (APP.user) window.nbaAuth(APP.user);   // por si el login llegó antes de cargar este archivo
-else if (APP.fbDb) loadMeta().then(renderHome);
+else if (APP.fbDb) loadMeta().then(renderAll);
