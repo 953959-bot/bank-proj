@@ -15,7 +15,7 @@ const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábad
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-let Fs = null, user = null, role = "", stripeRole = "", grant = null, PRO = null, MVP = null, META = null;
+let Fs = null, user = null, role = "", stripeRole = "", grant = null, PRO = null, MVP = null, META = null, HIST = null;
 let sel = -1, st = 0, mem = {}, plansOpen = false, loading = false, msgHome = "", msgCfg = "";
 
 /* ---------- contenedores ---------- */
@@ -66,11 +66,14 @@ function card(k, i, p, showGame) { const t = p[k.equipo], id = k.pid + "|" + k.s
   return '<article class="nb-pick" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-id="' + esc(id) + '" data-gid="' + esc(p.id) + '">' +
     (showGame ? '<div class="nb-gl"><span>' + esc(p.visitante + " @ " + p.local) + '</span><button class="nb-link" type="button" data-nbgo="' + esc(p.id) + '">Ver partido →</button></div>' : "") +
     '<div class="nb-who"><div class="nb-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + ' min</small></div><div class="nb-rank">#' + (i + 1) + "</div></div>" +
-    '<div class="nb-bet"><strong>' + esc(k.lado) + " " + k.linea + "</strong><span>" + esc(k.stat) + "</span></div>" +
+    '<div class="nb-bet"><strong>' + esc(k.lado) + " " + (k.mejor ? k.mejor.linea : k.linea) + "</strong><span>" + esc(k.stat) + "</span></div>" +
+    (k.mejor ? '<div class="nb-real"><span>Mejor cuota real</span><b>' + k.mejor.cuota.toFixed(2) + "</b><span>en <b>" + esc(k.mejor.casa) + "</b>" +
+      (k.mejor.ev > 0 ? ' · valor <b class="pos">+' + (k.mejor.ev * 100).toFixed(1) + "%</b>" : ' · <span class="neg">sin valor a esta cuota</span>') + "</span>" +
+      (k.cuotas && k.cuotas.length > 1 ? '<small>' + k.cuotas.slice(1, 5).map(c => esc(c.casa) + " " + (c.lado === "MÁS" ? "+" : "−") + c.linea + " a " + c.cuota.toFixed(2)).join(" · ") + "</small>" : "") + "</div>" : "") +
     '<div class="nb-meter"><div class="nb-row"><span>Modelo</span><b>' + Math.round(k.prob * 100) + '%</b></div><div class="nb-bar"><i style="width:' + k.prob * 100 + '%"></i></div>' +
     '<div class="nb-row"><span>Casa (estimada)</span><span>' + Math.round(k.prob_casa * 100) + '%</span></div><div class="nb-bar c"><i style="width:' + k.prob_casa * 100 + '%"></i></div></div>' +
     '<div class="nb-kv"><div><b>' + k.proy + "</b>proyección</div><div><b>" + k.temp + "</b>media temp.</div><div><b>" + k.minima.toFixed(2) + "</b>cuota mínima</div></div>" +
-    (showGame ? '<details class="nb-more"><summary>Ver motivos y comparar casas</summary>' : "") + spark(k) +
+    (showGame ? '<details class="nb-more"><summary>Ver motivos' + (k.mejor ? "" : " y comparar casas") + "</summary>" : "") + spark(k) +
     '<div class="nb-why">' + (k.a_favor.length ? '<h5>A favor</h5><ul class="f">' + k.a_favor.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + (k.en_contra.length ? '<h5>En contra</h5><ul class="x">' + k.en_contra.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + "</div>" +
     '<div class="nb-books">' + CASAS.map(c => '<label class="' + (b && b[0] === c ? "best" : "") + '">' + c + '<input type="number" step="0.01" min="1" inputmode="decimal" placeholder="—" data-c="' + c + '" value="' + esc(o[c] || "") + '" aria-label="Cuota ' + c + '"></label>').join("") + "</div>" +
     '<div class="nb-verdict">' + verdict(k, id) + "</div>" + (showGame ? "</details>" : "") + "</article>"; }
@@ -90,6 +93,20 @@ function plansHTML() {
     '¿Tienes un código? <button class="nb-link" type="button" data-nbcfg="1">Canjéalo en Ajustes</button></p>';
 }
 
+function pct(b) { return b && b.n ? Math.round(b.pct * 100) + "%" : "—"; }
+function histHTML() {
+  if (!HIST || !HIST.dias) return '<div class="nb-hist"><h4 class="nb-sec">📈 Resultados de los picks</h4><p class="nb-mu" style="margin:0">El histórico empieza con los picks de hoy: mañana verás aquí el primer resultado, acierte o falle.</p></div>';
+  const cr = HIST.cuotas_reales || {}, u = HIST.ultimos && HIST.ultimos[0];
+  const ic = r => r === "G" ? "✅" : r === "P" ? "❌" : "➖";
+  const fila = e => '<li><span>' + ic(e.r) + "</span><b>" + (e.t ? "⭐ " : "") + esc(e.j) + "</b> " + esc(e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(e.s.toLowerCase()) +
+    '<span class="nb-mu"> · hizo ' + (e.v === null ? "no jugó" : e.v) + (e.c ? " · " + e.c.toFixed(2) + (e.casa ? " " + esc(e.casa) : "") : "") + "</span></li>";
+  const dia = u ? (role === "mvp" || u.picks.length <= 3 ? u.picks : u.picks.filter(e => e.t)) : [];
+  return '<div class="nb-hist"><h4 class="nb-sec">📈 Resultados de los picks <small>corregidos cada mañana con las estadísticas oficiales · desde el ' + esc(HIST.desde.split("-").reverse().join("/")) + "</small></h4>" +
+    '<div class="nb-kv nb-hk"><div><b>' + pct(HIST.top3) + "</b>Top 3 · " + HIST.top3.g + "/" + HIST.top3.n + "</div><div><b>" + pct(HIST.todos) + "</b>todos · " + HIST.todos.g + "/" + HIST.todos.n + "</div>" +
+    "<div><b>" + (cr.n ? (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%" : "—") + "</b>" + (cr.n ? "ROI con cuota real · " + cr.n : "ROI: sin cuotas aún") + "</div></div>" +
+    (u ? '<details class="nb-more"><summary>' + esc(u.fecha.split("-").reverse().join("/")) + ": " + (role === "mvp" ? u.g + " de " + u.n + " picks" : "Top 3 " + u.top3.g + " de " + u.top3.n) + "</summary><ul class=\"nb-res\">" + dia.map(fila).join("") + "</ul></details>" : "") + "</div>";
+}
+
 /* ---------- Inicio ---------- */
 function renderHome() {
   place();
@@ -97,7 +114,8 @@ function renderHome() {
     const teaser = META ? META.partidos + " partidos analizados y " + META.picks + " picks · " + fechaLarga(META.fecha) : "Análisis y picks de cada partido de la NBA";
     box.innerHTML = '<div class="nb-card nb-promo"><div class="nb-head"><span class="nb-ball" aria-hidden="true">🏀</span><div><h3>NBA esta noche</h3><small>' + esc(teaser) + "</small></div>" +
       (loading ? '<span class="nb-badge">Cargando…</span>' : '<button class="nb-btn gold" type="button" data-nbplans="1" aria-expanded="' + plansOpen + '" style="margin-left:auto">' + (plansOpen ? "Cerrar" : "Ver planes") + "</button>") + "</div>" +
-      (plansOpen ? plansHTML() : "") + '<p class="nb-msg" role="status">' + esc(msgHome) + "</p></div>";
+      (plansOpen ? plansHTML() : "") + '<p class="nb-msg" role="status">' + esc(msgHome) + "</p></div>" +
+      (HIST ? '<div class="nb-card">' + histHTML() + "</div>" : "");
     return;
   }
   const isMvp = role === "mvp", p = PRO.partidos[sel];
@@ -106,6 +124,7 @@ function renderHome() {
     if (isMvp) h += '<h4 class="nb-sec">⭐ Los 3 mejores picks de la noche <small>uno por partido, donde el modelo ve más ventaja</small></h4><div class="nb-picks">' + MVP.top3.map((k, i) => card(k, i, PRO.partidos.find(x => x.id === k.partido), true)).join("") + "</div>";
     h += '<h4 class="nb-sec">Partidos <small>toca uno para ver el enfrentamiento' + (isMvp ? ", sus picks" : "") + " y las proyecciones</small></h4>" + '<div class="nb-tiles">' + PRO.partidos.map(tile).join("") + "</div>";
     if (!isMvp) h += '<div class="nb-lock" style="margin-top:12px"><span aria-hidden="true">🔒</span><div><b>Los picks recomendados están en MVP.</b> Con Pro tienes el análisis y las proyecciones de cada partido. <button class="nb-link" type="button" data-nbsub="mvp">Pasar a MVP</button></div></div>';
+    h += histHTML();
   } else {
     const hh = p.h2h.length ? "Esta temporada: " + p.h2h.map(x => x.fecha + " " + (x.local ? p.local + " " + x.pts_local + "–" + x.pts_visit + " " + p.visitante : p.visitante + " " + x.pts_visit + "–" + x.pts_local + " " + p.local)).join(" · ") : "Primer enfrentamiento de la temporada";
     h += '<p style="margin:12px 0"><button class="nb-btn ghost" type="button" data-nbback="1">← Todos los partidos</button></p>' +
@@ -140,7 +159,11 @@ function renderAll() { renderHome(); renderCfg(); }
 
 /* ---------- datos y plan ---------- */
 async function fs() { if (!Fs) Fs = await import(FB_V + "firebase-firestore.js"); return Fs; }
-async function loadMeta() { try { const F = await fs(); if (!APP.fbDb) return; const m = await F.getDoc(F.doc(APP.fbDb, "premium_meta", "ultimo")); META = m.exists() ? m.data() : null; } catch (e) {} }
+async function loadMeta() {
+  try { const F = await fs(); if (!APP.fbDb) return;
+    const m = await F.getDoc(F.doc(APP.fbDb, "premium_meta", "ultimo")); META = m.exists() ? m.data() : null;
+    const h = await F.getDoc(F.doc(APP.fbDb, "historial", "resumen")); HIST = h.exists() ? h.data() : null;
+  } catch (e) {} }
 async function refreshRole(force) {
   if (!user) { role = stripeRole = ""; grant = null; return; }
   try { stripeRole = ((await user.getIdTokenResult(!!force)).claims.stripeRole || "").toLowerCase(); } catch (e) { stripeRole = ""; }
