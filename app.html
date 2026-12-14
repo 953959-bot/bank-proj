@@ -3227,7 +3227,8 @@ $("impFile").onchange=e=>{
 
 /* Puente para la parte NBA Premium (assets/nba.js) */
 window.RT_APP={get S(){return S},get fbAuth(){return fbAuth},get fbDb(){return fbDb},get user(){return currentUser},
-  get tab(){return tab},showTab,login:triggerGoogleLogin,render:()=>render()};
+  get tab(){return tab},showTab,login:triggerGoogleLogin,render:()=>render(),
+  setLegs:legs=>{newLegs=legs.map(l=>Object.assign(newLeg("🏀 Baloncesto"),l));renderLegs();legsAuto()}};
 
 {
   const qt=new URLSearchParams(location.search).get("tab");
