@@ -63,7 +63,9 @@
     });
   }
   function loadAds() {
-    if (adsLoaded) return; adsLoaded = true;
+    if (adsLoaded) return;
+    if (get("rt-noads") === "1") return;   /* plan Pro o MVP: sin anuncios */
+    adsLoaded = true;
     if (ADS.provider === "adsterra") loadAdsterra();
     else if (ADS.provider === "adsense") loadAdsense();
   }

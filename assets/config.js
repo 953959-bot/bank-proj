@@ -30,14 +30,19 @@ window.RT_CONFIG = {
     adsterraSocialBar: false // barra flotante de Adsterra: muy intrusiva, por defecto apagada
   },
 
-  /* PLANES PREMIUM (Pro y MVP), cobrados con Stripe a través de la extensión
+  /* PLANES (Premium, Pro y MVP), cobrados con Stripe a través de la extensión
      "Run Payments with Stripe" de Firebase. Pega aquí los ID de precio de Stripe
      (empiezan por price_). Mientras estén vacíos, los botones de pago avisan de que
-     aún no está configurado. */
+     aún no está configurado.
+       Premium → el bank completo + Top 3 picks (con anuncios)
+       Pro     → + análisis, buscador con % y SIN anuncios
+       MVP     → + todos los picks */
   premium: {
+    premiumPrice: "",        // price_... del producto "RiskTracker Premium"
     proPrice: "",            // price_... del producto "RiskTracker Pro"
     mvpPrice: "",            // price_... del producto "RiskTracker MVP"
-    proLabel: "4,99 €",      // precio que se muestra en la web
+    premiumLabel: "2,99 €",  // precios que se muestran en la web
+    proLabel: "5,99 €",
     mvpLabel: "9,99 €",
     functionsRegion: "europe-west1"  // región que elijas al instalar la extensión
   },

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Tu registro de apuestas con calculadora de stake, estadísticas, calendario y herramientas de freebets. Gratis. Solo +18.">
+<meta name="description" content="Comunidad de picks NBA con ranking de tipsters, picks de un modelo estadístico y gestión de bankroll. Solo +18.">
 <title>App · RiskTracker</title>
 <link rel="canonical" href="https://953959-bot.github.io/bank-proj/app.html">
 <meta property="og:title" content="RiskTracker · Tu gestor de bank">
-<meta property="og:description" content="Calcula cuánto apostar, apunta tus apuestas y mira tus números reales. Gratis.">
+<meta property="og:description" content="Publica tus picks NBA, sigue a los que más aciertan y gestiona tu bank.">
 <meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
@@ -82,6 +82,8 @@ body{
 
 /* Navegación en pequeños rectángulos */
 .nav-group{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.nav-label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:10px 8px 0}
+.sidebar.collapsed .nav-label{display:none}
 .nav-rect{
   width:100%;text-align:left;background:var(--pill);color:var(--tx);
   border:1px solid var(--bd);padding:8px 10px;border-radius:9px;
@@ -312,6 +314,7 @@ svg{width:100%;height:auto;display:block}
   .col-btn{display:none}
   .sidebar.collapsed .brand-txt,.sidebar.collapsed .hide-col{display:inline}
   .nav-group{flex-direction:row;margin:0;order:3;width:100%;border-top:1px solid var(--bd);padding-top:8px;overflow-x:auto}
+  .nav-label{display:none}
   .nav-rect{justify-content:center;padding:7px 9px;font-size:12.5px;flex:1}
   .side-bottom{border:0;padding:0;flex-direction:row;align-items:center;margin-left:auto}
   .social-box{display:none}
@@ -533,9 +536,9 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
   .nav-rect .nav-ico{font-size:21px;width:auto;line-height:1}
   .nav-rect .hide-col,.sidebar.collapsed .nav-rect .hide-col{display:block!important;font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap}
   .nav-rect.on{background:var(--pill);color:var(--tx);border:0}
-  .nav-rect.sec{display:none}
+  .nav-rect.sec,.nav-label{display:none!important}
   .nav-rect.nav-more{display:flex}
-  .nav-rect[data-t=home]{order:1}.nav-rect[data-t=history]{order:2}.nav-rect[data-t=main]{order:3}.nav-rect[data-t=stats]{order:4}.nav-rect.nav-more{order:5}
+  .nav-rect[data-t=nba]{order:1}.nav-rect[data-t=history]{order:2}.nav-rect[data-t=main]{order:3}.nav-rect[data-t=stats]{order:4}.nav-rect.nav-more{order:5}
   .nav-badge,.sidebar.collapsed .nav-badge{display:block;position:absolute;top:2px;right:14%;font-size:9.5px;padding:0 5px}
   .nav-rect.hl,.nav-rect.hl.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;transform:translateY(-12px);box-shadow:0 6px 16px rgba(16,185,129,.45);border-radius:16px;margin:0 4px;outline:0}
   .more-sheet:not([hidden]){display:flex!important;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110;align-items:flex-end}
@@ -599,7 +602,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           <a href="./" title="Ir a la web de RiskTracker" style="display:flex"><img src="assets/logo.svg" alt="RiskTracker" width="28" height="28" style="width:28px;height:28px;flex-shrink:0"></a>
           <div class="brand-txt">
             <span class="brand-name">RiskTracker</span>
-            <span class="brand-sub">Tu gestor de bank</span>
+            <span class="brand-sub">NBA · picks y bank</span>
           </div>
         </div>
         <button class="col-btn" id="collapseBtn" title="Plegar / desplegar menú">◀</button>
@@ -607,17 +610,18 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 
       <!-- Rectángulos compactos de navegación -->
       <div class="nav-group" id="sideNav">
-        <button class="nav-rect on" data-t="home" title="Inicio">
-          <span class="nav-ico">🏠</span>
-          <span class="hide-col">Inicio</span>
+        <button class="nav-rect on nba-nav" data-t="nba" title="NBA: picks, jugadores y comunidad">
+          <span class="nav-ico">🏀</span>
+          <span class="hide-col">NBA</span>
+        </button>
+        <div class="nav-label hide-col">Mi bank</div>
+        <button class="nav-rect sec" data-t="home" title="Resumen de mi bank">
+          <span class="nav-ico">💼</span>
+          <span class="hide-col">Resumen</span>
         </button>
         <button class="nav-rect hl" data-t="main" title="Nueva apuesta">
           <span class="nav-ico">🎯</span>
           <span class="hide-col">Apostar</span>
-        </button>
-        <button class="nav-rect sec nba-nav" data-t="nba" title="NBA Premium: análisis y picks">
-          <span class="nav-ico">🏀</span>
-          <span class="hide-col">NBA</span>
         </button>
         <button class="nav-rect" data-t="history" title="Historial">
           <span class="nav-ico">📋</span>
@@ -746,12 +750,12 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 
     <div class="container" id="appView" hidden>
       <!-- ============ VISTA 1: INICIO ============ -->
-      <section id="t-home">
+      <section id="t-home" hidden>
         <div id="homeBody"></div>
       </section>
 
       <!-- ============ NBA PREMIUM (assets/nba.js) ============ -->
-      <section id="t-nba" hidden>
+      <section id="t-nba">
         <div id="nbaApp"></div>
       </section>
 
@@ -1183,7 +1187,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 </div>
 <div class="more-sheet" id="moreSheet" hidden>
   <div class="more-box">
-    <button data-t="nba" class="nba-more"><span>🏀</span>NBA</button>
+    <button data-t="home"><span>💼</span>Mi bank</button>
     <button data-t="roi"><span>⚖️</span>Gestión ROI</button>
     <button data-t="tools"><span>🧰</span>Herramientas</button>
     <button data-t="cal"><span>📅</span>Calendario</button>
@@ -1306,7 +1310,7 @@ try{
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 
-let tab="home",per="all",hFilter="all";
+let tab="nba",per="all",hFilter="all";
 let undoSnapshot=null,undoTimer=null;
 let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
@@ -1674,9 +1678,10 @@ function render(){
   if(window.nbaRender)window.nbaRender();
   renderSocials();
   $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
-  $("welcomeView").hidden=!!S.started;
-  $("topBanner").hidden=!S.started;
-  $("appView").hidden=!S.started;
+  /* la NBA es la portada: se ve aunque no se haya empezado el bank */
+  $("welcomeView").hidden=!!S.started||tab==="nba";
+  $("topBanner").hidden=!S.started||tab==="nba";
+  $("appView").hidden=!S.started&&tab!=="nba";
   if(!S.started)return;
 
   const c=calc();
@@ -1696,7 +1701,7 @@ function render(){
 /* ---------- Banner Superior ---------- */
 function rBanner(c){
   const goal=num(S.goalAmount);
-  $("topBanner").hidden=goal<=0;
+  $("topBanner").hidden=goal<=0||tab==="nba";
   if(goal<=0)return;
 
   const cur=rnd(c.global+c.lock+c.lockFb);
@@ -2753,7 +2758,7 @@ $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render(
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  $("navMore").classList.toggle("on",["nba","roi","tools","cal","ladder","cfg"].includes(t));$("moreSheet").hidden=true;window.scrollTo(0,0);
+  $("navMore").classList.toggle("on",["home","roi","tools","cal","ladder","cfg"].includes(t));$("moreSheet").hidden=true;window.scrollTo(0,0);
   ["home","main","history","stats","nba","roi","tools","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
@@ -3232,7 +3237,7 @@ window.RT_APP={get S(){return S},get fbAuth(){return fbAuth},get fbDb(){return f
 
 {
   const qt=new URLSearchParams(location.search).get("tab");
-  if(qt&&$("t-"+qt)&&S.started)showTab(qt);else render();
+  if(qt&&$("t-"+qt)&&(S.started||qt==="nba"))showTab(qt);else showTab("nba");
 }
 initFirebase();
 </script>
