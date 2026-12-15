@@ -641,3 +641,23 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-fotobox .nx-acts>*{flex:1;justify-content:center;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .nx-fotobox .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nx-fotobox .nx-fine{margin:0;font-size:12px;color:#93a0b8}
+
+/* ---------- análisis dentro de cada pick ---------- */
+.nx-pa{margin-top:4px}
+.nx-pa h5{margin:14px 0 6px}
+.nx-pa-h{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;font-size:14px}
+.nx-pa-h .pos{color:var(--nx-g);font-weight:800}.nx-pa-h .neg{color:var(--nx-r);font-weight:800}
+.nx-pa-bars{position:relative;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;align-items:end}
+.nx-pa-bars>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.nx-pa-bars em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--nx-ink)}
+.nx-pa-bars span{position:relative;width:100%;height:62px;display:flex;align-items:flex-end}
+.nx-pa-bars span i{position:absolute;left:-3px;right:-3px;border-top:2px dashed rgba(255,255,255,.6)}
+.nx-pa-bars u{display:block;width:100%;border-radius:5px 5px 2px 2px}
+.nx-pa-bars u.ok{background:var(--nx-g)}.nx-pa-bars u.ko{background:var(--nx-r);opacity:.85}
+.nx-pa-bars small{font-size:10px;color:var(--nx-mu)}
+.nx-pa-por{margin:0;color:var(--nx-mu);font-size:13.5px;line-height:1.5}
+.nx-pa-cc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nx-pa-cc li{font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--nx-p2);border-left:3px solid var(--nx-line)}
+.nx-pa-cc li.g{border-left-color:var(--nx-g)}.nx-pa-cc li.r{border-left-color:var(--nx-r)}
+.nx-pick .nx-acts{flex-wrap:wrap}.nx-pick .nx-acts>[data-nxbet]{flex:1 0 100%}
+.nx-why .nx-pa-cc{padding:0!important;margin:0!important}.nx-why .nx-pa-cc li{list-style:none}.nx-why .nx-pa-cc li::before{display:none}
