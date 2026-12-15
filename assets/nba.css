@@ -623,3 +623,21 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-lv-ok{border-left-color:var(--nx-g)!important}.nx-lv-ok em{color:var(--nx-g)}.nx-lv-ok .bar u{background:var(--nx-g)}
 .nx-lv-ko{border-left-color:var(--nx-r)!important}.nx-lv-ko em{color:var(--nx-r)}.nx-lv-ko .bar u{background:var(--nx-r)}
 @media(max-width:600px){.nx-live li{grid-template-columns:1fr auto}.nx-live em{grid-column:2;grid-row:2;min-width:0}.nx-live .bar{grid-row:3}}
+
+/* ---------- verificados y modo admin ---------- */
+.nx-verif{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1d9bf0;color:#fff;margin-left:5px;vertical-align:-2px;flex:none}
+.nx-verif .ic{width:11px!important;height:11px!important;stroke-width:3}
+.nx-adm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nx-adm li{display:flex;align-items:center;gap:12px;background:var(--nx-p);border:1px solid var(--nx-line);border-radius:14px;padding:10px 12px}
+.nx-adm li .nx-ubtn{flex:1;min-width:0}
+.nx-adm li.nx-mu{background:none;border:0}
+
+/* ---------- foto de la apuesta ---------- */
+.nx-fotobox{position:fixed;inset:0;z-index:9999;background:rgba(4,6,10,.78);display:grid;place-items:center;padding:16px;--nx-p:#111723;--nx-line:#26314a;--nx-ink:#f3f5fa;--nx-mu:#93a0b8;--nx-or:#ff7a1a;--nx-or2:#ffb067}
+.nx-fotobox .in{background:#0d121c;color:#f3f5fa;border:1px solid #26314a;border-radius:20px;padding:16px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.nx-fotobox .hd{display:flex;align-items:center;justify-content:space-between}
+.nx-fotobox img{width:100%;max-height:calc(100vh - 210px);min-height:0;object-fit:contain;border-radius:12px;background:#090c13}
+.nx-fotobox .nx-acts{display:flex;gap:8px;flex-wrap:wrap}
+.nx-fotobox .nx-acts>*{flex:1;justify-content:center;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.nx-fotobox .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx-fotobox .nx-fine{margin:0;font-size:12px;color:#93a0b8}

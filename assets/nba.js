@@ -51,6 +51,10 @@ let PERF = {}, AFIL = null, otroOpen = false, cola = null, editOpen = false, AN 
 let anTab = "resumen", anGrp = "forma", anEq = "", anMas = false;
 const IC = (k, c) => '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>';
 const rk = () => RANK[role] || 0;
+const ADMIN_EMAIL = "cayitojuegos28@gmail.com";
+const isAdm = () => !!(user && String(user.email || "").toLowerCase() === ADMIN_EMAIL && user.emailVerified !== false);
+let VERIF = new Set(), adminQ = "", adminList = null;
+const vb = uid => VERIF.has(uid) ? '<span class="nx-verif" title="Cuenta verificada" aria-label="verificado">' + IC("check", "sm") + "</span>" : "";
 
 /* ---------- contenedores ---------- */
 const appEl = $("nbaApp");
@@ -67,7 +71,7 @@ window.nbaRender = () => { gate(); navSync(); if (APP.tab === "nba") renderApp()
 const fechaLarga = f => { const [y, m, d] = f.split("-").map(Number), dt = new Date(y, m - 1, d); return DIAS[dt.getDay()] + " " + d + " de " + MESES[m - 1]; };
 const fechaCorta = f => f.split("-").reverse().slice(0, 2).join("/");
 const ini = n => String(n || "?").split(" ").filter(w => /^[A-Za-zÁÉÍÓÚÑ]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
-const planName = r => ({ mvp: "MVP", pro: "Pro", premium: "Premium" })[r] || "Gratis";
+const planName = r => isAdm() ? "Admin" : ({ mvp: "MVP", pro: "Pro", premium: "Premium" })[r] || "Gratis";
 const pct = b => b && b.n ? Math.round(b.pct * 100) + "%" : "—";
 const fecha = () => PRO?.fecha || META?.fecha || "";
 function loadMem() { try { mem = JSON.parse(localStorage.getItem("rt-nba-" + fecha()) || "{}"); } catch (e) { mem = {}; } }
@@ -171,7 +175,7 @@ function slipHTML() {
         "<small>" + esc(l.b + " @ " + l.a) + (typeof l.p === "number" ? ' · prob. <b style="color:' + pcol(l.p) + '">' + Math.round(l.p * 100) + "%</b> · rentable desde @" + (1.05 / l.p).toFixed(2) : "") + (l.casa ? " · " + esc(l.casa) : "") + "</small></div>" +
         '<input class="nx-lo" data-li="' + i + '" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="Cuota" aria-label="Cuota de ' + esc(l.j) + '" value="' + esc(l.o) + '"><button type="button" class="nx-x" data-nxrm="' + i + '" aria-label="Quitar">✕</button></li>'; }).join("") + "</ul>" +
       '<div id="nxSlipSum">' + slipSum() + "</div>" + slipWarn().map(w => '<p class="nx-warn">⚠️ ' + w + "</p>").join("") +
-      '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn gold" type="button" data-nxpub="1">📣 Publicar en la comunidad</button><button class="nx-btn" type="button" data-nxcombi="1">➕ Apuntar en mi bank</button><button class="nx-btn ghost sm" type="button" data-nxclear="1">Vaciar</button></div>' +
+      '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn gold" type="button" data-nxpub="1">📣 Publicar en la comunidad</button><button class="nx-btn" type="button" data-nxcombi="1">➕ Apuntar en mi bank</button><button class="nx-btn ghost" type="button" data-nxfoto="slip">' + IC("camera", "sm") + ' Exportar foto</button><button class="nx-btn ghost sm" type="button" data-nxclear="1">Vaciar</button></div>' +
       '<p class="nx-fine" style="margin:10px 0 0">' + (verificable(slip) ? "Los picks NBA se corrigen solos cada mañana y cuentan para el ranking y tus puntos. Si un jugador no juega, la selección es nula." : "Los picks de otros deportes se publican como <b>sin verificar</b>: se ven en la comunidad pero no cuentan para el ranking ni los puntos (solo los NBA se corrigen solos).") + "</p></div>";
   }
   return h + "</div>"; }
@@ -306,7 +310,7 @@ function postHTML(d) {
   const ms = P.legs.map(l => l.t === "libre" ? null : modelLeg({ ...l, fecha: P.fecha })), mTot = ms.every(x => x !== null) ? ms.reduce((a, b) => a * b, 1) : null;
   const borrable = mine && P.creado?.toDate && Date.now() - P.creado.toDate().getTime() < 10 * 6e4, pf = PERF[P.uid] || {}, lv = nivel(rkUser(P.uid)?.pts).n;
   const tipo = P.tipo === "escalera" ? "escalera de " + P.legs.length : P.tipo === "combi" ? "combinada de " + P.legs.length : "pick";
-  return '<article class="nx-post ' + e[2] + (ver ? " nba" : " libre") + '"><header><button type="button" class="nx-ubtn" data-nxuser="' + esc(P.uid) + '">' + uav(P.nombre, P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + esc(hace(P.creado)) + " · " + tipo + " · " + esc(fechaCorta(P.fecha)) + (pf.x ? " · @" + esc(pf.x) : "") + "</small></span></button>" +
+  return '<article class="nx-post ' + e[2] + (ver ? " nba" : " libre") + '"><header><button type="button" class="nx-ubtn" data-nxuser="' + esc(P.uid) + '">' + uav(P.nombre, P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + vb(P.uid) + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + esc(hace(P.creado)) + " · " + tipo + " · " + esc(fechaCorta(P.fecha)) + (pf.x ? " · @" + esc(pf.x) : "") + "</small></span></button>" +
     followBtn(P.uid) + (ver ? '<span class="nx-vbadge" title="Se corrige solo con las estadísticas oficiales">✓ NBA verificado</span>' : "") + '<span class="nx-est ' + e[2] + '">' + e[0] + " " + e[1] + "</span></header>" +
     '<ul class="nx-plegs">' + P.legs.map((l, i) => { if (l.t === "libre") return '<li style="--c1:#64748b"><span class="nx-av" aria-hidden="true">' + esc((l.sp || "🏈").split(" ")[0]) + "</span><div><b>" + esc(l.d) + "</b>" + (l.lad && l.st ? " · " + esc(l.st) : "") + "<small>" + esc((l.sp || "") + (l.ev ? " · " + l.ev : "")) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + "</small></div></li>";
       const g = gameOf(l.gid), t = g ? g[l.eq] : null, r = l.r ? (l.r === "G" ? "✅" : l.r === "P" ? "❌" : "➖") : "";
@@ -316,6 +320,7 @@ function postHTML(d) {
     '<div class="nx-pacts">' + (hoy && P.estado === "pendiente" && ver ? '<button class="nx-btn ghost sm" type="button" data-nxcopy="' + esc(d.id) + '">🎲 Copiar al boleto</button>' : "") +
     (P.estado === "pendiente" ? '<button class="nx-btn ghost sm" type="button" data-nxbankp="' + esc(d.id) + '">➕ A mi bank</button>' : "") +
     (mine ? '<button class="nx-btn ghost sm" type="button" data-nxshare="' + esc(d.id) + '" aria-label="Compartir en X">𝕏 Compartir</button>' : "") +
+    '<button class="nx-btn ghost sm" type="button" data-nxfoto="' + esc(d.id) + '">' + IC("camera", "sm") + " Foto</button>" +
     (borrable ? '<button class="nx-btn ghost sm" type="button" data-nxdel="' + esc(d.id) + '" aria-label="Borrar publicación">🗑️</button>' : "") +
     (!mine && user ? '<button class="nx-btn ghost sm nx-rep" type="button" data-nxrep="' + esc(d.id) + '" aria-label="Denunciar" title="Denunciar">🚩</button>' : "") + "</div></footer></article>"; }
 const rkUser = uid => (RK?.usuarios || []).find(u => u.uid === uid);
@@ -336,7 +341,7 @@ function rankingHTML() {
   let h = '<div class="nx-seg"><button type="button" data-nxrk="d30" aria-selected="' + (rkMode === "d30") + '">Últimos 30 días</button><button type="button" data-nxrk="siempre" aria-selected="' + (rkMode === "siempre") + '">Siempre</button><small class="nx-mu" style="margin-left:auto">ordenado por beneficio (unidades)</small></div>';
   h += '<ol class="nx-rk">' + us.map((u, i) => { const b = u[rkMode], me = user && u.uid === user.uid;
     const lv = nivel(u.pts).n;
-    return '<li class="' + (me ? "me" : "") + (i < 3 ? " top" : "") + '"><span class="pos">' + (i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(nomDe(u.uid, u.nombre)) + (me ? " (tú)" : "") + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + lv[1] + " · " + (u.pts || 0) + " pts · " + b.n + " picks · " + u.seguidores + " seguidores" + (u.racha ? " · racha " + esc(u.racha) : "") + "</small></span></button>" +
+    return '<li class="' + (me ? "me" : "") + (i < 3 ? " top" : "") + '"><span class="pos">' + (i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(nomDe(u.uid, u.nombre)) + vb(u.uid) + (me ? " (tú)" : "") + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + lv[1] + " · " + (u.pts || 0) + " pts · " + b.n + " picks · " + u.seguidores + " seguidores" + (u.racha ? " · racha " + esc(u.racha) : "") + "</small></span></button>" +
       '<span class="nums"><b class="' + (b.uds >= 0 ? "pos" : "neg") + '">' + (b.uds > 0 ? "+" : "") + b.uds.toFixed(1) + " u</b><small>" + pct(b) + " acierto" + (b.roi !== null && b.roi !== undefined ? " · ROI " + (b.roi > 0 ? "+" : "") + Math.round(b.roi * 100) + "%" : "") + "</small></span>" + followBtn(u.uid) + "</li>"; }).join("") + "</ol>";
   return h + '<p class="nx-fine">Solo cuentan los picks NBA verificados. 1 unidad = lo que apuestes normalmente. Un pick acertado suma su cuota − 1; uno fallado resta 1. Los picks sin cuota cuentan para el % de acierto pero no para las unidades.</p>'; }
 function perfilHTML() {
@@ -345,11 +350,12 @@ function perfilHTML() {
   const nombre = pf.nombre || rr?.nombre || first?.nombre || (me ? user.displayName : "Usuario"), foto = pf.foto || rr?.foto || first?.foto || (me ? user.photoURL : "");
   const b = rr ? rr.siempre : null, pts = rr?.pts || 0, { n: lv, sig } = nivel(pts), meds = rr?.med || [];
   let h = '<p style="margin:0 0 12px"><button class="nx-btn ghost sm" type="button" data-nxv="feed">← Comunidad</button></p><div class="nx-prof">' + uav(nombre, foto, "xl") +
-    "<div class=\"nx-prof-t\"><h3>" + esc(nombre) + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></h3><p>" + esc(lv[1]) + " · " + pts + " puntos" + (rr ? " · " + rr.seguidores + " seguidores" : "") + (me ? " · " + (PERFIL?.sigue?.length || 0) + " siguiendo" : "") + "</p>" +
+    "<div class=\"nx-prof-t\"><h3>" + esc(nombre) + vb(perfilUid) + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></h3><p>" + esc(lv[1]) + " · " + pts + " puntos" + (rr ? " · " + rr.seguidores + " seguidores" : "") + (me ? " · " + (PERFIL?.sigue?.length || 0) + " siguiendo" : "") + "</p>" +
     (pf.x ? '<p><a class="nx-xlink" href="https://x.com/' + esc(pf.x) + '" target="_blank" rel="noopener nofollow">𝕏 @' + esc(pf.x) + "</a></p>" : "") +
     '<div class="nx-lvbar" role="img" aria-label="Progreso al siguiente nivel"><u style="width:' + (sig ? Math.min(100, (pts - lv[0]) / (sig[0] - lv[0]) * 100) : 100) + '%"></u></div><small class="nx-mu">' + (sig ? "Faltan " + (sig[0] - pts) + " puntos para " + sig[2] + " " + sig[1] : "Nivel máximo") + "</small>" +
     (meds.length ? '<div class="nx-meds">' + meds.filter(m => MEDALLAS[m]).map(m => '<span title="' + esc(MEDALLAS[m][1]) + '">' + MEDALLAS[m][0] + " " + esc(MEDALLAS[m][1]) + "</span>").join("") + "</div>" : "") +
-    '<div class="nx-acts" style="margin-top:10px">' + followBtn(perfilUid) + (me ? '<button class="nx-btn ghost sm" type="button" data-nxedit="1">✏️ Editar perfil</button>' : user ? '<button class="nx-btn ghost sm" type="button" data-nxrepu="' + esc(perfilUid) + '">🚩 Denunciar</button>' : "") + "</div></div>" +
+    '<div class="nx-acts" style="margin-top:10px">' + followBtn(perfilUid) + (me ? '<button class="nx-btn ghost sm" type="button" data-nxedit="1">✏️ Editar perfil</button>' : user ? '<button class="nx-btn ghost sm" type="button" data-nxrepu="' + esc(perfilUid) + '">🚩 Denunciar</button>' : "") +
+    (isAdm() ? '<button class="nx-btn ' + (VERIF.has(perfilUid) ? "ghost" : "gold") + ' sm" type="button" data-nxverif="' + esc(perfilUid) + '">' + IC("shield", "sm") + (VERIF.has(perfilUid) ? " Quitar verificado" : " Dar verificado") + "</button>" : "") + "</div></div>" +
     '<div class="nx-plf">' + (b ? "<div><b>" + pct(b) + "</b>acierto</div><div><b class=\"" + (b.uds >= 0 ? "pos" : "neg") + '">' + (b.uds > 0 ? "+" : "") + b.uds.toFixed(1) + "</b>unidades</div><div><b>" + b.n + "</b>picks NBA</div>" : "<div><b>—</b>aún sin picks corregidos</div>") + "</div></div>";
   if (me && editOpen) h += '<form class="nx-name" id="nxPerfForm"><div class="nx-ed-foto">' + uav(nombre, foto, "xl") + '<div><label class="nx-btn sm" for="nxFoto">📷 Cambiar foto</label><input id="nxFoto" type="file" accept="image/*" hidden>' + (PERFIL?.foto ? ' <button class="nx-btn ghost sm" type="button" data-nxfotox="1">Quitar</button>' : "") + "<small>Se revisa automáticamente: nada de desnudos ni contenido sexual.</small></div></div>" +
     '<label for="nxNameIn">Nombre en la comunidad</label><div><input id="nxNameIn" maxlength="30" value="' + esc(nombre) + '"></div>' +
@@ -504,14 +510,15 @@ function renderApp() {
   let h = '<div class="nx"><header class="nx-hero' + (view === "feed" ? "" : " mini") + '">' + COURT + '<div class="nx-top"><div class="nx-logo" aria-hidden="true">' + IC("ball") + '</div><div class="nx-title"><h2>NBA esta noche</h2><p>' + esc(sub) + '</p></div><button type="button" class="nx-plan ' + role + '" data-nxv="planes">' + (loading ? "Cargando…" : planName(role)) + "</button></div>" +
     '<div class="nx-stats"><div class="nx-stat"><b>' + (META?.partidos ?? "—") + '</b><span>partidos</span></div><div class="nx-stat"><b>' + (META?.picks ?? "—") + '</b><span>picks del modelo</span></div>' +
     (HIST && HIST.dias ? '<div class="nx-stat hot"><b>' + pct(HIST.top3) + '</b><span>acierto Top 3</span></div>' : "") + (RK?.usuarios?.length ? '<div class="nx-stat"><b>' + RK.usuarios.length + "</b><span>tipsters en el ranking</span></div>" : "") + "</div></header>";
-  const TI = { directo: "live", noticias: "news", feed: "chat", ranking: "trophy", picks: "star", jugadores: "search", analisis: "bars", partidos: "court", resultados: "check", planes: "bolt" };
+  const TI = { admin: "shield", directo: "live", noticias: "news", feed: "chat", ranking: "trophy", picks: "star", jugadores: "search", analisis: "bars", partidos: "court", resultados: "check", planes: "bolt" };
   const tab = (k, txt, lock) => '<button type="button" role="tab" data-nxv="' + k + '" aria-selected="' + (view === k || (k === "feed" && view === "perfil")) + '">' + IC(TI[k] || "ball") + "<span>" + txt.replace(/^\S+\s/, "") + "</span>" + (lock ? ' <span class="lk">' + IC("lock", "sm") + "</span>" : "") + "</button>";
-  h += '<nav class="nx-tabs" role="tablist" aria-label="Secciones NBA">' + tab("feed", "🔥 Comunidad") + tab("directo", "· En directo") + tab("noticias", "· Noticias") + tab("ranking", "🏆 Ranking") + tab("picks", "⭐ Picks", r < 1) + tab("jugadores", "🔎 Jugadores") + tab("analisis", "📊 Análisis", r < 2) + tab("partidos", "🏟️ Partidos", r < 2) + tab("resultados", "📈 Resultados", r < 1) + "</nav><div class=\"nx-body\">";
+  h += '<nav class="nx-tabs" role="tablist" aria-label="Secciones NBA">' + tab("feed", "🔥 Comunidad") + tab("directo", "· En directo") + tab("noticias", "· Noticias") + tab("ranking", "🏆 Ranking") + tab("picks", "⭐ Picks", r < 1) + tab("jugadores", "🔎 Jugadores") + tab("analisis", "📊 Análisis", r < 2) + tab("partidos", "🏟️ Partidos", r < 2) + tab("resultados", "📈 Resultados", r < 1) + (isAdm() ? tab("admin", "· Admin") : "") + "</nav><div class=\"nx-body\">";
   if (view === "feed") h += feedHTML();
   else if (view === "ranking") h += rankingHTML();
   else if (view === "perfil") h += perfilHTML();
   else if (view === "analisis") h += analisisHTML();
   else if (view === "noticias") h += noticiasHTML();
+  else if (view === "admin") h += isAdm() ? adminHTML() : "";
   else if (view === "directo") h += directoHTML();
   else if (view === "planes") h += '<div class="nx-sec"><h3>Planes</h3><small>' + (role ? "tu plan: " + planName(role) : user ? "elige el tuyo" : "entra con Google desde la barra lateral y elige tu plan") + "</small></div>" + plansHTML();
   else if (view === "resultados") h += r < 1 ? lockHTML("Resultados del modelo en Premium", "premium", "El histórico de aciertos del modelo, día a día y por estadística.") : resultsHTML();
@@ -614,6 +621,7 @@ async function refreshRole(force) {
   const gp = grantVigente(grant);
   role = (RANK[stripeRole] || 0) >= (RANK[gp] || 0) ? stripeRole : gp;
   if (!(role in RANK)) role = "";
+  if (isAdm()) role = "mvp";   // la cuenta de administrador lo tiene todo desbloqueado
 }
 async function loadData() {
   PRO = MVP = T3 = null;
@@ -657,7 +665,7 @@ window.nbaAuth = async u => {
     for (let i = 0; i < 15 && !role; i++) { await new Promise(r => setTimeout(r, 2000)); await refreshRole(true); }
     msg = role ? "" : "Tu plan aún no aparece. Recarga la página en un minuto.";
   }
-  await Promise.all([loadData(), ensurePerfil()]); loading = false; authDone = true; renderAll();
+  await Promise.all([loadData(), ensurePerfil(), loadVerif()]); loading = false; authDone = true; renderAll();
   if (u) loadPosts(true).then(() => { if (APP.tab === "hub") renderHub(); });
   if (u && rk() >= 2) loadAnalisis();
   if (u && window.__nxAbrirPerfil) { const id = window.__nxAbrirPerfil; window.__nxAbrirPerfil = ""; if (APP.tab !== "nba") APP.showTab("nba"); loadPerfil(id); }
@@ -934,6 +942,128 @@ function introHTML() {
     "<details><summary>¿Me hacéis ganar dinero?</summary><p>No. Son estimaciones y opiniones; ningún pick es seguro. RiskTracker te ayuda a apostar con un plan y a ver tus números reales. Solo +18.</p></details></div></div>"; }
 
 /* ---------- eventos ---------- */
+/* ---------- Administrador: verificados ---------- */
+async function loadVerif() {
+  try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "admin", "verificados")); VERIF = new Set(d.exists() ? d.data().uids || [] : []); }
+  catch (e) { VERIF = VERIF || new Set(); } }
+async function toggleVerif(uid) {
+  if (!isAdm() || !uid) return;
+  const ya = VERIF.has(uid); ya ? VERIF.delete(uid) : VERIF.add(uid); renderApp();
+  try { const F = await fs(); await F.setDoc(F.doc(APP.fbDb, "admin", "verificados"), { uids: ya ? F.arrayRemove(uid) : F.arrayUnion(uid) }, { merge: true });
+    msg = ya ? "Verificado retirado." : "Cuenta verificada."; }
+  catch (e) { console.error(e); ya ? VERIF.add(uid) : VERIF.delete(uid); msg = "No se pudo guardar. ¿Están puestas las reglas nuevas de Firebase?"; }
+  renderApp(); }
+async function loadAdminList() {
+  try { const F = await fs(), sn = await F.getDocs(F.query(F.collection(APP.fbDb, "perfiles"), F.limit(500)));
+    adminList = sn.docs.map(d => ({ uid: d.id, ...d.data() })); adminList.forEach(u => { PERF[u.uid] = PERF[u.uid] || u; }); }
+  catch (e) { console.error(e); adminList = []; }
+  if (view === "admin") renderApp(); }
+function adminHTML() {
+  if (!adminList) { loadAdminList(); }
+  const fila = u => '<li><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(u.nombre || "Usuario") + vb(u.uid) + "</b><small>" + (rkUser(u.uid) ? (rkUser(u.uid).pts || 0) + " pts · " + rkUser(u.uid).siempre.n + " picks" : "sin picks corregidos") + (u.x ? " · @" + esc(u.x) : "") + "</small></span></button>" +
+    '<button type="button" class="nx-btn ' + (VERIF.has(u.uid) ? "ghost" : "gold") + ' sm" data-nxverif="' + esc(u.uid) + '">' + (VERIF.has(u.uid) ? "Quitar" : "Verificar") + "</button></li>";
+  const q_ = normN(adminQ), lista = (adminList || []).filter(u => !q_ || normN(u.nombre).includes(q_) || normN(u.x).includes(q_));
+  let h = '<div class="nx-sec"><h3>Modo administrador</h3><small>' + esc(user.email) + " · todo desbloqueado</small></div>";
+  h += '<div class="nx-kpis"><div class="nx-kpi g"><b>' + VERIF.size + '</b><span>cuentas verificadas</span></div><div class="nx-kpi"><b>' + (adminList ? adminList.length : "…") + "</b><span>perfiles</span></div><div class=\"nx-kpi\"><b>" + (RK?.usuarios?.length || 0) + "</b><span>en el ranking</span></div></div>";
+  if (VERIF.size) h += '<div class="nx-sec" style="margin-top:16px"><h3>Verificados</h3></div><ul class="nx-adm">' + [...VERIF].map(uid => fila({ uid, ...(PERF[uid] || { nombre: rkUser(uid)?.nombre || "Usuario" }) })).join("") + "</ul>";
+  h += '<div class="nx-sec" style="margin-top:16px"><h3>Buscar usuarios</h3><small>por nombre o usuario de X</small></div><div class="nx-search"><span aria-hidden="true">' + IC("search") + '</span><input id="nxAdmQ" type="search" placeholder="Nombre o @usuario" autocomplete="off" aria-label="Buscar usuario" value="' + esc(adminQ) + '"></div>';
+  h += '<ul class="nx-adm" id="nxAdmRes">' + (adminList ? lista.slice(0, 40).map(fila).join("") || '<li class="nx-mu">Nadie con ese nombre.</li>' : '<li class="nx-mu">Cargando perfiles…</li>') + "</ul>";
+  return h + '<p class="nx-fine">La insignia azul sale junto al nombre en la comunidad, el ranking y el perfil. Solo esta cuenta puede darla o quitarla.</p>'; }
+
+/* ---------- Exportar foto de la apuesta ---------- */
+let ULT = null;
+async function loadUlt() {
+  if (ULT && ULT.fecha === fecha()) return ULT;
+  try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "ult10", fecha())); ULT = d.exists() ? JSON.parse(d.data().data) : { fecha: fecha(), j: {} }; }
+  catch (e) { console.error(e); ULT = { fecha: fecha(), j: {} }; }
+  return ULT; }
+const COMB = { pts: ["pts"], reb: ["reb"], ast: ["ast"], fg3m: ["fg3m"], pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"], stl: ["stl"], blk: ["blk"], stk: ["stl", "blk"] };
+const n1 = x => (Math.round(x * 10) / 10).toString().replace(".", ",");
+const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function legDatos(l) {
+  if (l.t === "libre") return { libre: true, titulo: l.d || "", sub: [l.sp, l.ev].filter(Boolean).join(" · ") };
+  const U = ULT?.j?.[l.j + "|" + l.eq], ks = COMB[l.sk], L = Number(l.linea), mas = l.lado === "MÁS";
+  const titulo = l.j + " – " + (mas ? "Más" : "Menos") + " de " + String(L).replace(".", ",") + " " + statTxt(l.st).toLowerCase();
+  if (!U || !ks) return { titulo, sinDatos: true };
+  const vals = U.min.map((_, i) => ks.reduce((a, k) => a + (U[k][i] || 0), 0));
+  const ok = vals.map(v => mas ? v > L : v < L), hits = ok.filter(Boolean).length, n = vals.length;
+  // modelo (Pro): probabilidad con la proyección de esta noche
+  let pm = null, proy = null; const g = gameOf(l.gid), r = g ? plRows(g).find(x => x[0] === l.j) : null, si = STATS_BASE.findIndex(x => x[0] === l.sk);
+  if (rk() >= 2 && hasProj(r) && si >= 0 && r[4][si] !== undefined && PRO.stats[si]) { const pp = probs(r[4][si], L, si); pm = mas ? pp.over : pp.under; proy = r[4][si]; }
+  // por qué (frases a partir de los datos)
+  const por = [], m10 = media(vals), m5 = media(vals.slice(-5)), p5 = media(vals.slice(0, -5)), mins = U.min.slice(-5), mm = media(mins);
+  por.push((mas ? "La supera en " : "Se queda por debajo en ") + hits + " de sus últimos " + n + " partidos, con " + n1(m10) + " de media (línea " + String(L).replace(".", ",") + ").");
+  if (n >= 8 && Math.abs(m5 - p5) >= Math.max(1, L * 0.12)) por.push(m5 > p5 ? "Viene a más: " + n1(m5) + " en los 5 últimos." : "Viene a menos: " + n1(m5) + " en los 5 últimos.");
+  const extra = [];
+  if (n >= 8 && Math.abs(m5 - p5) >= Math.max(1, L * 0.12)) extra.push(por.pop());
+  const sd = Math.sqrt(media(mins.map(x => (x - mm) ** 2)));
+  if (mm >= 28 && sd <= 3.5) extra.push("Minutos fijos, unos " + Math.round(mm) + " por partido.");
+  else if (sd > 6) extra.push("Ojo: sus minutos cambian mucho de un partido a otro.");
+  if (pm !== null) { por.push("El modelo le da un " + Math.round(pm * 100) + " % con una proyección de " + n1(proy) + " para esta noche.");
+    const hr = hits / n; if (hr - pm > 0.15) por.push("Su racha reciente es mejor de lo que el modelo espera hoy: no te fíes solo del " + Math.round(hr * 100) + " %.");
+    else if (pm - hr > 0.15) por.push("El modelo es más optimista que su racha porque tiene en cuenta el rival, los minutos y las bajas de esta noche."); }
+  const bajas = g && g[l.eq] && g[l.eq].bajas; if (rk() >= 2 && bajas && bajas.length) por.push("Su equipo juega sin " + bajas.slice(0, 2).join(" ni ") + ".");
+  return { titulo, vals, ok, hits, n, pm, por: por.concat(extra).slice(0, 4), L, rv: U.rv };
+}
+function wrap(ctx, txt, maxW) { const out = []; let line = ""; for (const w of String(txt).split(" ")) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+function rr_(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function tick(ctx, x, y, s, ok) { ctx.save(); ctx.strokeStyle = "#fff"; ctx.lineWidth = s * 0.16; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+  if (ok) { ctx.moveTo(x - s * .28, y); ctx.lineTo(x - s * .06, y + s * .22); ctx.lineTo(x + s * .3, y - s * .22); } else { ctx.moveTo(x - s * .22, y - s * .22); ctx.lineTo(x + s * .22, y + s * .22); ctx.moveTo(x + s * .22, y - s * .22); ctx.lineTo(x - s * .22, y + s * .22); }
+  ctx.stroke(); ctx.restore(); }
+function dibujar(D, cuota) {
+  const W = 1080, P = 56, F = '"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif', c = document.createElement("canvas"), m = c.getContext("2d");
+  m.font = "400 28px " + F;
+  m.font = "800 36px " + F; const tls = D.map(d => wrap(m, d.titulo, W - 2 * P - 70).slice(0, 2)), ex = tls.map(t => (t.length - 1) * 44);
+  m.font = "400 28px " + F;
+  const alto = D.map((d, i) => ex[i] + (d.libre || d.sinDatos ? 150 : 280 + wrap(m, d.por.join(" "), W - 2 * P - 68).length * 38));
+  const H = 250 + alto.reduce((a, b) => a + b + 22, 0) + 170;
+  c.width = W; c.height = H;
+  const bg = m.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#141c2e"); bg.addColorStop(1, "#090c13"); m.fillStyle = bg; m.fillRect(0, 0, W, H);
+  const gl = m.createRadialGradient(W, 0, 10, W, 0, 700); gl.addColorStop(0, "rgba(255,122,26,.30)"); gl.addColorStop(1, "rgba(255,122,26,0)"); m.fillStyle = gl; m.fillRect(0, 0, W, 700);
+  m.fillStyle = "#ff7a1a"; rr_(m, P, 60, 76, 76, 20); m.fill(); m.strokeStyle = "#fff"; m.lineWidth = 4; m.beginPath(); m.arc(P + 38, 98, 22, 0, 7); m.moveTo(P + 16, 98); m.lineTo(P + 60, 98); m.moveTo(P + 38, 76); m.lineTo(P + 38, 120); m.stroke();
+  m.fillStyle = "#f3f5fa"; m.font = "800 50px " + F; m.fillText(D.length > 1 ? "MI COMBINADA NBA" : "MI PICK NBA", P + 100, 112);
+  m.fillStyle = "#93a0b8"; m.font = "500 28px " + F; m.fillText((fecha() ? fechaLarga(fecha()) : "") + " · " + D.length + " selecci" + (D.length > 1 ? "ones" : "ón") + (cuota ? " · cuota " + cuota.toFixed(2).replace(".", ",") : ""), P, 196);
+  let y = 236;
+  D.forEach((d, i) => { const h = alto[i], tl = tls[i]; y += ex[i];
+    m.fillStyle = "#111723"; rr_(m, P, y - ex[i], W - 2 * P, h, 26); m.fill(); m.strokeStyle = "#26314a"; m.lineWidth = 2; m.stroke();
+    m.fillStyle = "#ff7a1a"; rr_(m, P, y - ex[i], 10, h, 5); m.fill();
+    m.fillStyle = "#f3f5fa"; m.font = "800 36px " + F; tl.forEach((t, k) => m.fillText(t, P + 34, y - ex[i] + 58 + k * 44));
+    if (d.libre || d.sinDatos) { m.fillStyle = "#93a0b8"; m.font = "500 28px " + F; m.fillText(d.libre ? (d.sub || "Otro deporte") + " · sin datos del modelo" : "Sin datos de sus últimos partidos", P + 34, y + 104); y += h - ex[i] + 22; return; }
+    const pc = d.hits / d.n, col = pc >= .7 ? "#34d399" : pc >= .5 ? "#fbbf24" : "#f87171";
+    m.fillStyle = col; rr_(m, P + 34, y + 84, 44, 44, 12); m.fill(); tick(m, P + 56, y + 106, 34, pc >= .5);
+    m.font = "800 34px " + F; m.fillText(d.hits + "/" + d.n + " aciertos (" + Math.round(pc * 100) + "%)", P + 94, y + 118);
+    if (d.pm !== null) { const tx = "Modelo " + Math.round(d.pm * 100) + "%"; m.font = "800 28px " + F; const tw = m.measureText(tx).width + 36;
+      m.fillStyle = "rgba(255,122,26,.16)"; rr_(m, W - P - 34 - tw, y + 82, tw, 48, 24); m.fill(); m.fillStyle = "#ffb067"; m.fillText(tx, W - P - 34 - tw + 18, y + 116); }
+    const bw = (W - 2 * P - 68 - (d.n - 1) * 10) / d.n, mx = Math.max(...d.vals, d.L * 1.3, 1), B = y + 252, HB = 96;
+    d.vals.forEach((v, k) => { const x = P + 34 + k * (bw + 10), bh = Math.max(6, v / mx * HB);
+      m.fillStyle = d.ok[k] ? "#34d399" : "#f87171"; m.globalAlpha = .9; rr_(m, x, B - bh, bw, bh, 6); m.fill(); m.globalAlpha = 1;
+      m.fillStyle = "#c8d0df"; m.font = "700 20px " + F; m.textAlign = "center"; m.fillText(String(v), x + bw / 2, B - bh - 8); m.textAlign = "left"; });
+    const ly = B - d.L / mx * HB; m.strokeStyle = "rgba(255,255,255,.6)"; m.setLineDash([8, 7]); m.lineWidth = 2; m.beginPath(); m.moveTo(P + 30, ly); m.lineTo(W - P - 30, ly); m.stroke(); m.setLineDash([]);
+    m.fillStyle = "#93a0b8"; m.font = "400 28px " + F; wrap(m, d.por.join(" "), W - 2 * P - 68).forEach((t, k) => m.fillText(t, P + 34, y + 300 + k * 38));
+    y += h - ex[i] + 22; });
+  m.fillStyle = "#26314a"; m.fillRect(P, H - 130, W - 2 * P, 2);
+  m.fillStyle = "#f3f5fa"; m.font = "800 30px " + F; m.fillText("RiskTracker · Road to Milli", P, H - 78);
+  m.fillStyle = "#93a0b8"; m.font = "500 22px " + F; m.fillText("Barras: últimos 10 partidos · línea discontinua = la línea del pick", P, H - 42);
+  m.textAlign = "right"; m.fillText("+18 · Juega con responsabilidad", W - P, H - 78); m.textAlign = "left";
+  return c; }
+function textoApuesta(D) { return D.map(d => "— " + d.titulo + (d.libre || d.sinDatos ? "" : "\n" + (d.hits / d.n >= .5 ? "✅" : "❌") + " " + d.hits + "/" + d.n + " aciertos (" + Math.round(d.hits / d.n * 100) + "%)" + (d.pm !== null ? " · modelo " + Math.round(d.pm * 100) + "%" : ""))).join("\n"); }
+async function exportarFoto(legs, cuota) {
+  if (!legs || !legs.length) return;
+  msg = "Preparando la foto…"; renderApp(); await loadUlt(); msg = "";
+  const D = legs.map(legDatos), c = dibujar(D, cuota), url = c.toDataURL("image/png"), txt = textoApuesta(D);
+  renderApp();
+  const old = $("nxFotoBox"); if (old) old.remove();
+  const box = document.createElement("div"); box.id = "nxFotoBox"; box.className = "nx-fotobox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Foto de tu apuesta");
+  box.innerHTML = '<div class="in"><div class="hd"><b>Foto de tu apuesta</b><button type="button" class="nx-btn ghost sm" data-fx="x" aria-label="Cerrar">✕</button></div><img alt="Vista previa de la foto de tu apuesta" src="' + url + '"><div class="nx-acts">' +
+    '<a class="nx-btn" download="apuesta-' + (fecha() || "nba") + '.png" href="' + url + '">' + IC("arrow", "sm") + " Descargar</a>" + (navigator.share ? '<button type="button" class="nx-btn gold" data-fx="share">Compartir</button>' : "") +
+    '<button type="button" class="nx-btn ghost" data-fx="txt">Copiar texto</button></div><p class="nx-fine">Súbela a X junto a la captura de tu casa de apuestas. Los % son de los últimos 10 partidos' + (rk() >= 2 ? " y del modelo" : "") + ".</p></div>";
+  document.body.appendChild(box);
+  box.addEventListener("click", async e => { const b = e.target.closest("[data-fx]"); if (e.target === box || (b && b.dataset.fx === "x")) { box.remove(); return; } if (!b) return;
+    if (b.dataset.fx === "txt") { try { await navigator.clipboard.writeText(txt); b.textContent = "¡Copiado!"; } catch (er) { prompt("Copia el texto:", txt); } }
+    if (b.dataset.fx === "share") { try { const bl = await (await fetch(url)).blob(), f = new File([bl], "apuesta.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: txt }); else await navigator.share({ text: txt }); } catch (er) {} } });
+}
+
 /* ---------- Noticias (para todos) ---------- */
 let NOT = null, notCargando = false, notTab = "hoy";
 async function loadNoticias(force) {
@@ -1088,7 +1218,7 @@ function hubHTML() {
   if (!user) h += '<p class="nx-mu">Publica tus picks, sigue a otros y sube en el ranking.</p>';
   else if (!ps.length) h += '<p class="nx-mu">' + (POSTS ? "Aún no hay publicaciones hoy. ¡Sé el primero!" : "Cargando…") + "</p>";
   else h += '<ul class="hb-posts">' + ps.map(d => { const P = d.data, pf = PERF[P.uid] || {};
-    return '<li><button type="button" data-nxuser="' + esc(P.uid) + '">' + uav(nomDe(P.uid, P.nombre), pf.foto || P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + "</b><small>" + esc((P.legs || []).map(legTxt).join(" + ").slice(0, 70)) + "</small></span></button></li>"; }).join("") + "</ul>";
+    return '<li><button type="button" data-nxuser="' + esc(P.uid) + '">' + uav(nomDe(P.uid, P.nombre), pf.foto || P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + vb(P.uid) + "</b><small>" + esc((P.legs || []).map(legTxt).join(" + ").slice(0, 70)) + "</small></span></button></li>"; }).join("") + "</ul>";
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="feed">Ir a la comunidad →</button><button type="button" class="nx-link" data-nxv="ranking">Ranking</button></div></section>';
   h += "</div>";
   /* accesos */
@@ -1109,7 +1239,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive]";
+const SEL = "[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -1150,6 +1280,9 @@ function onClick(e) {
   else if (d.nxaneq) { anEq = d.nxaneq; renderApp(); }
   else if (d.nxanmas) { anMas = !anMas; renderApp(); }
   else if (d.nxnt) { notTab = d.nxnt; renderApp(); }
+  else if (d.nxverif) toggleVerif(d.nxverif);
+  else if (d.nxfoto) { if (d.nxfoto === "slip") { const odds = slip.map(l => parseFloat(String(l.o || "").replace(",", "."))); exportarFoto(slip, odds.length && odds.every(o => o > 1) ? odds.reduce((a, b) => a * b, 1) : null); }
+    else { const P = postById(d.nxfoto); if (P) exportarFoto(P.data.legs, P.data.cuota || null); } }
   else if (d.nxlive) { liveSrc = d.nxlive; renderApp(); }
   else if (d.nxpst !== undefined) { pistaSt = +d.nxpst; const y = window.scrollY; renderApp(); window.scrollTo(0, y); }
   else if (d.nxedit !== undefined) { editOpen = d.nxedit === "1"; renderApp(); }
@@ -1169,6 +1302,7 @@ function onClick(e) {
 for (const el of [appEl, cfg, lockMain, lockWel]) el.addEventListener("click", onClick);
 let redraw = false;
 appEl.addEventListener("input", e => {
+  if (e.target.id === "nxAdmQ") { adminQ = e.target.value; renderApp(); const i = $("nxAdmQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
   if (e.target.id === "nxQ") { q = e.target.value; const box = $("nxQres"); box.hidden = false; box.innerHTML = searchList(); }
   else if (e.target.id === "nxLiBig") setLine(parseFloat(e.target.value), false);
   else if (e.target.classList.contains("nx-lo")) { const l = slip[+e.target.dataset.li]; if (!l) return; l.o = e.target.value.replace(",", "."); saveSlip();
