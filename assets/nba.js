@@ -46,7 +46,7 @@ let PRO = null, MVP = null, T3 = null, META = null, GM = [], HIST = null, RK = n
 let view = "feed", sel = -1, st = 0, mem = {}, loading = false, msg = "", msgCfg = "";
 let slip = [], slipOpen = false, q = "", pSel = "", pStat = 0;
 let POSTS = null, postsAt = 0, feedMode = "todos", perfilUid = "", perfilPosts = null, rkMode = "d30", busy = false;
-let PERF = {}, AFIL = null, otroOpen = false, cola = null, editOpen = false, AN = null, anSel = "", anCargando = false;
+let PERF = {}, AFIL = null, otroOpen = false, cola = null, editOpen = false, AN = null, anSel = "", anCargando = false, pistaSt = 0;
 const rk = () => RANK[role] || 0;
 
 /* ---------- contenedores ---------- */
@@ -360,6 +360,61 @@ function perfilHTML() {
   const vis = pp.filter(d => d.data.estado !== "B");
   return h + (vis.length ? '<div class="nx-posts">' + vis.map(postHTML).join("") + "</div>" : '<p class="nx-mu">Aún no ha publicado nada.</p>'); }
 
+/* ---------- 🏟️ la pista: quinteto probable, camisetas con dorsal y estadísticas (sin fotos ni logos) ---------- */
+const PISTA_ST = [[0, "Puntos"], [1, "Rebotes"], [2, "Asistencias"], [3, "Triples"], [4, "P+R+A"]];
+const SLOTS = { PG: [41, 50], SG: [31, 17], SF: [31, 83], PF: [17, 28], C: [11, 62] };   // % de la pista (mitad izquierda)
+function quinteto(p, T) {
+  const rs = plRows(p).filter(r => r[1] === T && hasProj(r));
+  const inf = r => r[5] || { pos: "F", tit: 0 };
+  const orden = rs.slice().sort((a, b) => (inf(b).tit - inf(a).tit) || (b[2] - a[2]));
+  const cinco = orden.slice(0, 5), banco = orden.slice(5).sort((a, b) => b[2] - a[2]);
+  const libres = cinco.slice(), toma = f => { const i = libres.indexOf(f); if (i >= 0) libres.splice(i, 1); return f; };
+  const porPos = (pos, k) => libres.filter(r => inf(r).pos === pos).sort((a, b) => (inf(b)[k] || 0) - (inf(a)[k] || 0));
+  const slot = {};
+  slot.C = toma(porPos("C", "reb")[0] || libres.slice().sort((a, b) => (inf(b).reb || 0) - (inf(a).reb || 0))[0]);
+  const gs = porPos("G", "ast"); slot.PG = toma(gs[0] || libres.slice().sort((a, b) => (inf(b).ast || 0) - (inf(a).ast || 0))[0]);
+  slot.SG = toma(porPos("G", "ast")[0] || porPos("F", "ast")[0] || libres[0]);
+  const fs = porPos("F", "reb"); slot.PF = toma(fs[0] || libres.slice().sort((a, b) => (inf(b).reb || 0) - (inf(a).reb || 0))[0]);
+  slot.SF = toma(libres[0]);
+  return { slot, banco };
+}
+function camiseta(t, num, txt) {
+  return '<svg viewBox="0 0 64 70" class="nx-jsy" aria-hidden="true"><path d="M18 3h8c1 5 3 8 6 8s5-3 6-8h8l5 3c-2 7-2 13 3 17v44H10V23c5-4 5-10 3-17z" fill="' + esc(t.c1) + '" stroke="' + esc(t.c2) + '" stroke-width="3"/>' +
+    '<path d="M26 3c1 5 3 8 6 8s5-3 6-8" fill="none" stroke="' + esc(t.c2) + '" stroke-width="3"/><text x="32" y="' + (num ? 50 : 47) + '" text-anchor="middle" font-size="' + (num ? (String(txt).length > 1 ? 24 : 27) : 17) + '" font-weight="900" fill="#fff" stroke="' + esc(t.c2) + '" stroke-width=".8" paint-order="stroke">' + esc(txt) + "</text></svg>"; }
+function pistaSVG(local, visit, vertical) {
+  const L = local.c1, V = visit.c1;
+  const lado = (x, flip) => { const X = v => flip ? 940 - v : v, h = X(52.5), sw = flip ? 0 : 1;
+    return '<rect x="' + (flip ? 940 - 190 : 0) + '" y="170" width="190" height="160" fill="' + (flip ? L : V) + '" fill-opacity=".55"/>' +
+      '<path d="M' + X(0) + ' 30H' + X(140) + 'A237.5 237.5 0 0 ' + sw + ' ' + X(140) + ' 470H' + X(0) + '" fill="none"/>' +
+      '<rect x="' + (flip ? 940 - 190 : 0) + '" y="170" width="190" height="160" fill="none"/><circle cx="' + X(190) + '" cy="250" r="60" fill="none"/>' +
+      '<path d="M' + X(52.5) + ' 210A40 40 0 0 ' + sw + ' ' + X(52.5) + ' 290" fill="none"/><line x1="' + X(40) + '" y1="220" x2="' + X(40) + '" y2="280" stroke-width="5"/><circle cx="' + h + '" cy="250" r="8" fill="none" stroke="#ff7a1a" stroke-width="4"/>'; };
+  // textos del suelo: siempre derechos (también con la pista en vertical)
+  const txt = vertical
+    ? '<text x="380" y="120" class="nx-floor-t" text-anchor="middle">' + esc(visit.tri) + '</text><text x="120" y="860" class="nx-floor-t" text-anchor="middle">' + esc(local.tri) + '</text><text x="250" y="481" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>"
+    : '<text x="125" y="100" class="nx-floor-t" text-anchor="middle" transform="rotate(-90 125 100)">' + esc(visit.tri) + '</text><text x="815" y="100" class="nx-floor-t" text-anchor="middle" transform="rotate(90 815 100)">' + esc(local.tri) + '</text><text x="470" y="262" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>";
+  const g = '<rect width="940" height="500" fill="url(#nxWood)"/><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" class="nx-lines"><rect x="2" y="2" width="936" height="496"/><line x1="470" y1="2" x2="470" y2="498"/>' +
+    '<circle cx="470" cy="250" r="60" fill="' + L + '" fill-opacity=".5"/><circle cx="470" cy="250" r="20"/>' + lado(0, false) + lado(0, true) + "</g>";
+  return '<svg class="nx-court-svg" viewBox="0 0 ' + (vertical ? "500 940" : "940 500") + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="nxWood" x1="0" x2="1"><stop offset="0" stop-color="#c58b4e"/><stop offset=".5" stop-color="#d9a066"/><stop offset="1" stop-color="#bf8448"/></linearGradient></defs>' +
+    (vertical ? '<g transform="translate(500,0) rotate(90)">' + g + "</g>" : g) + txt + "</svg>"; }
+function pistaHTML(p) {
+  if (!PRO) return "";
+  const V = p.visitante, L = p.local, tV = { ...(p[V] || {}), tri: V }, tL = { ...(p[L] || {}), tri: L };
+  const vertical = window.matchMedia("(max-width:600px)").matches, si = PISTA_ST[pistaSt][0];
+  const chip = (r, t, slot, izq, i) => { if (!r) return ""; const [x, y] = SLOTS[slot], X = izq ? x : 100 - x, inf = r[5] || {}, d = inf.d || "";
+    const left = vertical ? 100 - y : X, top = vertical ? X : y, ape = r[0].split(" ").slice(-1)[0];
+    return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + r[4][si]) + '">' +
+      '<span class="nx-pj-st">' + r[4][si].toFixed(1) + "</span>" + camiseta(t, !!d, d || ini(r[0])) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
+  const qV = quinteto(p, V), qL = quinteto(p, L);
+  let h = '<div class="nx-sec" style="margin-top:6px"><h3>🏟️ Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
+    '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
+    '<div class="nx-pista' + (vertical ? " v" : "") + '">' + pistaSVG(tL, tV, vertical) +
+    Object.keys(SLOTS).map((sl, i) => chip(qV.slot[sl], tV, sl, true, i)).join("") + Object.keys(SLOTS).map((sl, i) => chip(qL.slot[sl], tL, sl, false, i + 5)).join("") +
+    '<span class="nx-pista-eq a" style="--c1:' + esc(tV.c1) + '">' + esc(tV.nombre || V) + '</span><span class="nx-pista-eq b" style="--c1:' + esc(tL.c1) + '">' + esc(tL.nombre || L) + "</span></div>";
+  const banco = (q, t) => '<div class="nx-banco"><b style="color:' + esc(t.c1 === "#000000" ? "#fff" : t.c1) + '">' + esc(t.nombre || t.tri) + " · banquillo</b>" + q.banco.slice(0, 7).map(r => '<button type="button" data-nxpl="' + esc(plKey(p, r)) + '">' + camiseta(t, !!(r[5] || {}).d, (r[5] || {}).d || ini(r[0])) + "<span>" + esc(r[0]) + "<small>" + Math.round(r[2]) + " min · " + r[4][si].toFixed(1) + " " + PISTA_ST[pistaSt][1].toLowerCase() + "</small></span></button>").join("") + "</div>";
+  return h + '<div class="nx-bancos">' + banco(qV, tV) + banco(qL, tL) + "</div>"; }
+let pistaVert = window.matchMedia("(max-width:600px)").matches;
+window.addEventListener("resize", () => { const v = window.matchMedia("(max-width:600px)").matches; if (v !== pistaVert) { pistaVert = v; if (APP.tab === "nba" && (view === "partidos" && sel >= 0 || view === "analisis")) renderApp(); } });
+
 /* ---------- 📊 Análisis (Pro) ---------- */
 async function loadAnalisis() {
   if (AN && AN.fecha === fecha() || anCargando || rk() < 2) return;
@@ -377,6 +432,7 @@ function analisisHTML() {
   const p = gameOf(anSel), A = AN.partidos[anSel], V = p.visitante, L = p.local, eV = A.equipos[V] || {}, eL = A.equipos[L] || {}, tV = p[V] || {}, tL = p[L] || {};
   let h = '<div class="nx-chips nx-an-games" role="group" aria-label="Partido">' + ids.map(id => { const g = gameOf(id); return '<button type="button" data-nxan="' + esc(id) + '" aria-pressed="' + (id === anSel) + '">' + esc(g.visitante + " @ " + g.local) + "</button>"; }).join("") + "</div>";
   h += '<div class="nx-an-head"><div style="--c1:' + esc(tV.c1) + '"><b>' + esc(tV.nombre || V) + "</b><small>" + esc(tV.record || "") + " · visitante</small></div><i>VS</i><div style=\"--c1:" + esc(tL.c1) + '"><b>' + esc(tL.nombre || L) + "</b><small>" + esc(tL.record || "") + " · local</small></div></div>";
+  h += pistaHTML(p);
   if (A.claves.length) h += '<div class="nx-sec"><h3>🔑 Claves del partido</h3><small>lo que más pesa esta noche</small></div><ul class="nx-claves">' + A.claves.map(c => "<li>" + esc(c.txt) + (c.j ? ' <button type="button" class="nx-link" data-nxpl="' + esc(anSel + "|" + c.j) + '">ver %</button>' : "") + "</li>").join("") + "</ul>";
   const racha = t => (t.racha || []).map(r => '<b class="' + (r === "V" ? "v" : "") + '">' + r + "</b>").join("");
   const fila = (lab, a, b) => "<tr><th>" + lab + "</th><td>" + a + "</td><td>" + b + "</td></tr>";
@@ -447,7 +503,7 @@ function renderApp() {
       if (!p) h += '<div class="nx-sec"><h3>Partidos de hoy</h3><small>toca uno para ver el enfrentamiento' + (r >= 3 ? ", sus picks" : "") + " y las proyecciones</small></div><div class=\"nx-tiles\">" + PRO.partidos.map(tile).join("") + "</div>";
       else {
         const hh = p.h2h.length ? "Esta temporada: " + p.h2h.map(x => x.fecha + " " + (x.local ? p.local + " " + x.pts_local + "–" + x.pts_visit + " " + p.visitante : p.visitante + " " + x.pts_visit + "–" + x.pts_local + " " + p.local)).join(" · ") : "Primer enfrentamiento de la temporada";
-        h += '<p style="margin:0 0 14px"><button class="nx-btn ghost sm" type="button" data-nxback="1">← Todos los partidos</button></p><div class="nx-match">' + side(p[p.visitante], false) + side(p[p.local], true) + '<div class="nx-h2h">' + esc(hh) + "</div></div>";
+        h += '<p style="margin:0 0 14px"><button class="nx-btn ghost sm" type="button" data-nxback="1">← Todos los partidos</button></p><div class="nx-match">' + side(p[p.visitante], false) + side(p[p.local], true) + '<div class="nx-h2h">' + esc(hh) + "</div></div>" + pistaHTML(p);
         if (MVP) { const ks = MVP.partidos[p.id] || []; h += '<div class="nx-sec"><h3>⭐ Picks del partido</h3></div>' + (ks.length ? '<div class="nx-grid">' + ks.map((k, i) => card(k, i, p, false)).join("") + "</div>" : '<p class="nx-mu">Hoy el modelo no ve ventaja clara en este partido. No apostar también es una decisión.</p>'); }
         else h += lockHTML("Los picks de este partido están en MVP", "mvp", "Los picks recomendados del modelo para este partido, con motivos.");
         h += '<div class="nx-sec" style="margin-top:28px"><h3>📊 Proyecciones de los jugadores</h3><small>escribe una línea y tu cuota: si supera la justa, hay valor</small></div>' +
@@ -830,7 +886,7 @@ function introHTML() {
     "<details><summary>¿Me hacéis ganar dinero?</summary><p>No. Son estimaciones y opiniones; ningún pick es seguro. RiskTracker te ayuda a apostar con un plan y a ver tus números reales. Solo +18.</p></details></div></div>"; }
 
 /* ---------- eventos ---------- */
-const SEL = "[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan]";
+const SEL = "[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -866,6 +922,7 @@ function onClick(e) {
   else if (d.nxbankp) { const P = postById(d.nxbankp); if (P) apuntarLegs(P.data.legs.map(l => ({ ...l, o: l.o ? String(l.o) : "", p: null }))); }
   else if (d.nxdel) borrar(d.nxdel);
   else if (d.nxan) { anSel = d.nxan; renderApp(); }
+  else if (d.nxpst !== undefined) { pistaSt = +d.nxpst; const y = window.scrollY; renderApp(); window.scrollTo(0, y); }
   else if (d.nxedit !== undefined) { editOpen = d.nxedit === "1"; renderApp(); }
   else if (d.nxfotox) quitarFoto();
   else if (d.nxrep) denunciar("post", d.nxrep);
