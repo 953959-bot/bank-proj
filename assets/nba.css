@@ -470,3 +470,15 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-banco small{display:block;color:var(--nx-mu);font-size:11.5px}
 @media(max-width:600px){.nx-bancos{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.nx-lines *,.nx-pj{animation:none;opacity:1;stroke-dashoffset:0}}
+
+/* ===== v15: predicción del partido ===== */
+.nx-pred{background:radial-gradient(120% 140% at 50% 0,rgba(255,122,26,.14),transparent 60%),var(--nx-p);border:1px solid var(--nx-line);border-radius:18px;padding:16px;margin-bottom:14px;text-align:center}
+.nx-pred .sc{display:flex;justify-content:center;align-items:center;gap:14px;font-size:clamp(20px,4vw,30px);font-weight:900}
+.nx-pred .sc span{display:flex;align-items:center;gap:8px}.nx-pred .sc b{font-size:clamp(30px,6vw,48px)}
+.nx-pred .sc span::before{content:"";width:10px;height:28px;border-radius:4px;background:var(--c1)}
+.nx-pred .sc span:last-child{flex-direction:row-reverse}
+.nx-pred .sc i{font-style:normal;color:var(--nx-mu)}
+.nx-pred .pb{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px auto 6px;max-width:520px;background:rgba(255,255,255,.08)}
+.nx-pred .pb u{display:block;height:100%}
+.nx-pred small{color:var(--nx-mu);font-size:12.5px}
+.nx-best{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.3);font-size:14px;text-align:left}

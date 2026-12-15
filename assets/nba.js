@@ -20,7 +20,8 @@ const NOMBRE = { ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Net
   OKC: "Oklahoma City Thunder", ORL: "Orlando Magic", PHI: "Philadelphia 76ers", PHX: "Phoenix Suns", POR: "Portland Trail Blazers",
   SAC: "Sacramento Kings", SAS: "San Antonio Spurs", TOR: "Toronto Raptors", UTA: "Utah Jazz", WAS: "Washington Wizards" };
 const STATS_BASE = [["pts", "Puntos", 19.5], ["reb", "Rebotes", 5.5], ["ast", "Asistencias", 4.5], ["fg3m", "Triples", 1.5],
-  ["pra", "P+R+A", 29.5], ["pr", "P+R", 24.5], ["pa", "P+A", 24.5], ["ra", "R+A", 9.5]];
+  ["pra", "P+R+A", 29.5], ["pr", "P+R", 24.5], ["pa", "P+A", 24.5], ["ra", "R+A", 9.5],
+  ["stl", "Robos", 0.5], ["blk", "Tapones", 0.5], ["stk", "Robos+Tapones", 1.5]];
 const RANK = { "": 0, premium: 1, pro: 2, mvp: 3 };
 const BANK_T = ["home", "main", "history", "stats", "roi", "tools", "cal", "ladder"];
 const NIVELES = [[0, "Novato", "🌱"], [100, "Aficionado", "🏀"], [300, "Tipster", "🎯"], [750, "Pro", "⭐"], [1500, "Élite", "💎"], [3000, "Leyenda", "👑"]];
@@ -84,7 +85,7 @@ const findPick = key => { const [gid, pid, sk] = key.split("|");
   const ks = MVP ? (MVP.partidos[gid] || []) : (T3?.top3 || []).filter(k => k.partido === gid);
   return { k: ks.find(x => String(x.pid) === pid && x.statk === sk), p: gameOf(gid) }; };
 const pickKey = (k, p) => p.id + "|" + k.pid + "|" + k.statk;
-const statTxt = s => ({ "Puntos": "puntos", "Rebotes": "rebotes", "Asistencias": "asistencias", "Triples": "triples", "P+R+A": "puntos + rebotes + asistencias", "P+R": "puntos + rebotes", "P+A": "puntos + asistencias", "R+A": "rebotes + asistencias" }[s] || String(s).toLowerCase());
+const statTxt = s => ({ "Puntos": "puntos", "Rebotes": "rebotes", "Asistencias": "asistencias", "Triples": "triples", "P+R+A": "puntos + rebotes + asistencias", "P+R": "puntos + rebotes", "P+A": "puntos + asistencias", "R+A": "rebotes + asistencias", "Robos": "robos", "Tapones": "tapones", "R+T": "robos + tapones", "Robos+Tapones": "robos + tapones" }[s] || String(s).toLowerCase());
 const norm = x => String(x).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const ladoTxt = l => l === "MÁS" ? "Más" : "Menos";
 const legTxt = l => l.t === "libre" ? (l.d || "") + (l.ev ? " · " + l.ev : "") : l.j + " · " + ladoTxt(l.lado) + " de " + l.linea + " " + statTxt(l.st);
@@ -95,7 +96,8 @@ const plKey = (p, r) => p.id + "|" + r[0];
 const findPl = key => { const i = key.indexOf("|"), gid = key.slice(0, i), name = key.slice(i + 1), p = gameOf(gid); return p ? { p, r: plRows(p).find(r => r[0] === name) } : {}; };
 const hasProj = r => !!(PRO && r && r.length > 4);
 const pickOf = (gid, name, sk) => (MVP?.partidos[gid] || []).find(k => k.jugador === name && k.statk === sk);
-const FIAB_BAJA = { ast: 1, pa: 1 };
+const FIAB_BAJA = { ast: 1, pa: 1, blk: 1 };
+const nSt = () => PRO ? Math.min(PRO.stats.length, STATS_BASE.length) : STATS_BASE.length;
 const pcol = p => p >= .6 ? "var(--nx-g)" : p >= .5 ? "var(--nx-gold)" : "var(--nx-r)";
 function hace(ts) { const t = ts && ts.toDate ? ts.toDate().getTime() : Date.now(), m = Math.max(0, Math.round((Date.now() - t) / 6e4));
   return m < 1 ? "ahora" : m < 60 ? "hace " + m + " min" : m < 1440 ? "hace " + Math.round(m / 60) + " h" : new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "short" }); }
@@ -202,7 +204,7 @@ function distHTML(p, r, s) {
   return '<p class="nx-cap" style="margin:0 0 8px">Cómo de probable es cada resultado · <span style="color:var(--nx-g)">■</span> supera la línea ' + line + '</p><div class="nx-dist" role="img" aria-label="Distribución de la proyección">' +
     bins.map(x => '<div title="' + (x.a === x.b ? x.a : x.a + "–" + x.b) + ": " + (x.v * 100).toFixed(1) + '%"><u style="height:' + Math.max(x.v / mx * 100, 2) + "%;background:" + (x.a > line ? "var(--nx-g)" : "rgba(255,255,255,.16)") + '"></u><span>' + (x.a % (step > 1 ? step * 2 : (xs.length > 18 ? 2 : 1)) === 0 || x === bins[0] ? x.a : "") + "</span></div>").join("") + "</div>"; }
 function allStHTML(p, r) {
-  return STATS_BASE.map((st_, s) => { const line = lineOf(p, r, s), pr = hasProj(r) ? probs(r[4][s], line, s) : null, on = s === pStat;
+  return STATS_BASE.slice(0, nSt()).map((st_, s) => { const line = lineOf(p, r, s), pr = hasProj(r) ? probs(r[4][s], line, s) : null, on = s === pStat;
     return '<button type="button" class="nx-st' + (on ? " on" : "") + '" data-nxps="' + s + '" aria-pressed="' + on + '"><b>' + esc(st_[1]) + "</b><span>" + (pr ? "proy. " + r[4][s].toFixed(1) + " · " : "") + "línea " + line + "</span>" +
       (pr ? '<i style="color:' + pcol(pr.over) + '">Más ' + Math.round(pr.over * 100) + '%</i><i style="color:' + pcol(pr.under) + '">Menos ' + Math.round(pr.under * 100) + "%</i>" : '<i class="nx-mu">Más / Menos</i>') + "</button>"; }).join(""); }
 function playerHTML() {
@@ -210,7 +212,7 @@ function playerHTML() {
   const t = p[r[1]] || {}, rv = r[1] === p.local ? p.visitante : p.local, home = r[1] === p.local, s = pStat, [sk, nombre] = STATS_BASE[s], pj = hasProj(r), k = MVP ? pickOf(p.id, r[0], sk) : null;
   let h = '<div class="nx-plh big" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + esc(ini(r[0])) + "</div><div><h3>" + esc(r[0]) + "</h3><p>" + esc(t.nombre || r[1]) + " · " + (home ? "en casa contra " : "fuera contra ") + esc((p[rv] || {}).nombre || rv) + (empezado(p) ? " · ya ha empezado" : "") + "</p></div>" +
     (pj ? '<div class="nx-plf"><div><b>' + Math.round(r[2]) + "</b>min previstos</div><div><b>" + r[3] + "%</b>que juegue</div><div><b>" + r[4][0].toFixed(1) + "</b>puntos</div><div><b>" + r[4][1].toFixed(1) + "</b>rebotes</div><div><b>" + r[4][2].toFixed(1) + "</b>asistencias</div></div>" : "") + "</div>";
-  h += '<div class="nx-chips nx-chips-big" role="group" aria-label="Estadística">' + STATS_BASE.map((x, i) => '<button type="button" data-nxps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(x[1]) + "</button>").join("") + "</div>";
+  h += '<div class="nx-chips nx-chips-big" role="group" aria-label="Estadística">' + STATS_BASE.slice(0, nSt()).map((x, i) => '<button type="button" data-nxps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(x[1]) + "</button>").join("") + "</div>";
   h += '<div class="nx-big"><div class="nx-big-top">' + (pj ? '<div class="nx-proj"><span>Proyección de ' + esc(nombre.toLowerCase()) + "</span><b>" + r[4][s].toFixed(1) + "</b><small>8 de cada 10 noches, entre " + quant(r[4][s], s, .1) + " y " + quant(r[4][s], s, .9) + "</small>" +
       (k ? '<span class="nx-tag gold">⭐ Pick del modelo: ' + ladoTxt(k.lado).toLowerCase() + " de " + k.linea + "</span>" : "") + (FIAB_BAJA[sk] ? '<span class="nx-tag">el modelo falla más en esta estadística</span>' : "") + "</div>"
       : '<div class="nx-proj"><span>' + esc(nombre) + '</span><b style="font-size:40px">Tu pick</b><small>Elige la línea de tu casa y si crees que hará más o menos.</small><button class="nx-tag gold nx-tagbtn" type="button" data-nxv="planes">🔒 Proyección y % del modelo con Pro</button></div>') +
@@ -361,7 +363,7 @@ function perfilHTML() {
   return h + (vis.length ? '<div class="nx-posts">' + vis.map(postHTML).join("") + "</div>" : '<p class="nx-mu">Aún no ha publicado nada.</p>'); }
 
 /* ---------- 🏟️ la pista: quinteto probable, camisetas con dorsal y estadísticas (sin fotos ni logos) ---------- */
-const PISTA_ST = [[0, "Puntos"], [1, "Rebotes"], [2, "Asistencias"], [3, "Triples"], [4, "P+R+A"]];
+const PISTA_ST = [[0, "Puntos"], [1, "Rebotes"], [2, "Asistencias"], [3, "Triples"], [4, "P+R+A"], [8, "Robos"], [9, "Tapones"]];
 const SLOTS = { PG: [41, 50], SG: [31, 17], SF: [31, 83], PF: [17, 28], C: [11, 62] };   // % de la pista (mitad izquierda)
 function quinteto(p, T) {
   const rs = plRows(p).filter(r => r[1] === T && hasProj(r));
@@ -399,14 +401,14 @@ function pistaSVG(local, visit, vertical) {
 function pistaHTML(p) {
   if (!PRO) return "";
   const V = p.visitante, L = p.local, tV = { ...(p[V] || {}), tri: V }, tL = { ...(p[L] || {}), tri: L };
-  const vertical = window.matchMedia("(max-width:600px)").matches, si = PISTA_ST[pistaSt][0];
+  const vertical = window.matchMedia("(max-width:600px)").matches; if (PISTA_ST[pistaSt][0] >= PRO.stats.length) pistaSt = 0; const si = PISTA_ST[pistaSt][0];
   const chip = (r, t, slot, izq, i) => { if (!r) return ""; const [x, y] = SLOTS[slot], X = izq ? x : 100 - x, inf = r[5] || {}, d = inf.d || "";
     const left = vertical ? 100 - y : X, top = vertical ? X : y, ape = r[0].split(" ").slice(-1)[0];
     return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + r[4][si]) + '">' +
       '<span class="nx-pj-st">' + r[4][si].toFixed(1) + "</span>" + camiseta(t, !!d, d || ini(r[0])) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
   const qV = quinteto(p, V), qL = quinteto(p, L);
   let h = '<div class="nx-sec" style="margin-top:6px"><h3>🏟️ Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
-    '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
+    '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.filter(x => x[0] < PRO.stats.length).map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
     '<div class="nx-pista' + (vertical ? " v" : "") + '">' + pistaSVG(tL, tV, vertical) +
     Object.keys(SLOTS).map((sl, i) => chip(qV.slot[sl], tV, sl, true, i)).join("") + Object.keys(SLOTS).map((sl, i) => chip(qL.slot[sl], tL, sl, false, i + 5)).join("") +
     '<span class="nx-pista-eq a" style="--c1:' + esc(tV.c1) + '">' + esc(tV.nombre || V) + '</span><span class="nx-pista-eq b" style="--c1:' + esc(tL.c1) + '">' + esc(tL.nombre || L) + "</span></div>";
@@ -432,6 +434,12 @@ function analisisHTML() {
   const p = gameOf(anSel), A = AN.partidos[anSel], V = p.visitante, L = p.local, eV = A.equipos[V] || {}, eL = A.equipos[L] || {}, tV = p[V] || {}, tL = p[L] || {};
   let h = '<div class="nx-chips nx-an-games" role="group" aria-label="Partido">' + ids.map(id => { const g = gameOf(id); return '<button type="button" data-nxan="' + esc(id) + '" aria-pressed="' + (id === anSel) + '">' + esc(g.visitante + " @ " + g.local) + "</button>"; }).join("") + "</div>";
   h += '<div class="nx-an-head"><div style="--c1:' + esc(tV.c1) + '"><b>' + esc(tV.nombre || V) + "</b><small>" + esc(tV.record || "") + " · visitante</small></div><i>VS</i><div style=\"--c1:" + esc(tL.c1) + '"><b>' + esc(tL.nombre || L) + "</b><small>" + esc(tL.record || "") + " · local</small></div></div>";
+  if (A.pred) { const pr = A.pred, gl = pr.p_local >= 50;
+    h += '<div class="nx-pred"><div class="sc"><span style="--c1:' + esc(tV.c1) + '">' + esc(V) + " <b>" + pr.visit + '</b></span><i>–</i><span style="--c1:' + esc(tL.c1) + '"><b>' + pr.local + "</b> " + esc(L) + "</span></div>" +
+      '<div class="pb" role="img" aria-label="Probabilidad de ganar: ' + esc(L) + " " + pr.p_local + '%"><u style="width:' + (100 - pr.p_local) + "%;background:" + esc(tV.c1) + '"></u><u style="width:' + pr.p_local + "%;background:" + esc(tL.c1) + '"></u></div>' +
+      "<small>" + esc(V) + " " + (100 - pr.p_local) + " % · " + esc(L) + " " + pr.p_local + " % · diferencia " + (pr.dif > 0 ? esc(L) + " por " + pr.dif : esc(V) + " por " + Math.abs(pr.dif)) + " · total " + pr.total + " puntos · " + pr.posesiones + " posesiones</small>" +
+      (A.mejor ? '<div class="nx-best">🏆 <b>Mejor pick del partido:</b> ' + esc(A.mejor.jugador) + " · " + (A.mejor.lado === "MÁS" ? "más" : "menos") + " de " + A.mejor.linea + " " + esc(statTxt(A.mejor.stat)) + " · " + Math.round(A.mejor.prob * 100) + " % · rentable desde @" + Number(A.mejor.minima).toFixed(2) +
+        (A.mejor.cuota_casa_est ? " · la casa lo pagará sobre @" + Number(A.mejor.cuota_casa_est).toFixed(2) : "") + ' <button type="button" class="nx-link" data-nxpl="' + esc(anSel + "|" + A.mejor.jugador) + '">ver</button></div>' : "") + "</div>"; }
   h += pistaHTML(p);
   if (A.claves.length) h += '<div class="nx-sec"><h3>🔑 Claves del partido</h3><small>lo que más pesa esta noche</small></div><ul class="nx-claves">' + A.claves.map(c => "<li>" + esc(c.txt) + (c.j ? ' <button type="button" class="nx-link" data-nxpl="' + esc(anSel + "|" + c.j) + '">ver %</button>' : "") + "</li>").join("") + "</ul>";
   const racha = t => (t.racha || []).map(r => '<b class="' + (r === "V" ? "v" : "") + '">' + r + "</b>").join("");
@@ -442,25 +450,38 @@ function analisisHTML() {
     fila("Puntos a favor", val(eV, "pf", "pf_rk", true), val(eL, "pf", "pf_rk", true)) +
     fila("Puntos en contra", val(eV, "pc", "pc_rk", true), val(eL, "pc", "pc_rk", true)) +
     fila("Diferencia", val(eV, "neto", "neto_rk", true), val(eL, "neto", "neto_rk", true)) +
+    (eV.fgp !== undefined ? fila("% de tiro de campo", val(eV, "fgp", "fgp_rk", true, " %") + "<small>últ. 10: " + eV.fgp10 + " %</small>", val(eL, "fgp", "fgp_rk", true, " %") + "<small>últ. 10: " + eL.fgp10 + " %</small>") +
+      fila("% de triple", val(eV, "t3p", "t3p_rk", true, " %") + "<small>últ. 10: " + eV.t3p10 + " %</small>", val(eL, "t3p", "t3p_rk", true, " %") + "<small>últ. 10: " + eL.t3p10 + " %</small>") +
+      fila("% de tiro libre", val(eV, "tlp", "tlp_rk", true, " %"), val(eL, "tlp", "tlp_rk", true, " %")) +
+      fila("Tiro efectivo (eFG)", val(eV, "efg", "efg_rk", true, " %"), val(eL, "efg", "efg_rk", true, " %")) +
+      fila("Pérdidas por 100 jugadas", val(eV, "tovp", "tovp_rk", true), val(eL, "tovp", "tovp_rk", true)) +
+      fila("Rebote ofensivo", val(eV, "orbp", "orbp_rk", true, " %"), val(eL, "orbp", "orbp_rk", true, " %")) +
+      fila("Robos por partido", val(eV, "stl", "stl_rk", true), val(eL, "stl", "stl_rk", true)) +
+      fila("Tapones por partido", val(eV, "blk", "blk_rk", true), val(eL, "blk", "blk_rk", true)) +
+      fila("Tiro efectivo que deja al rival", val(eV, "o_efg", "o_efg_rk", true, " %"), val(eL, "o_efg", "o_efg_rk", true, " %")) +
+      fila("Pérdidas que provoca (por 100)", val(eV, "o_tovp", "o_tovp_rk", true), val(eL, "o_tovp", "o_tovp_rk", true)) : "") +
     fila("Ritmo (posesiones)", val(eV, "ritmo", "ritmo_rk", true) + "<small> últ. 5: " + (eV.ritmo5 ?? "—") + "</small>", val(eL, "ritmo", "ritmo_rk", true) + "<small> últ. 5: " + (eL.ritmo5 ?? "—") + "</small>") +
     fila("Triples metidos", val(eV, "t3_pro", "t3_pro_rk", true), val(eL, "t3_pro", "t3_pro_rk", true)) +
     fila("Triples que concede", val(eV, "t3_conc", "t3_conc_rk", false), val(eL, "t3_conc", "t3_conc_rk", false)) +
     (eV.t3p_conc !== undefined ? fila("% de triple del rival", val(eV, "t3p_conc", "t3p_conc_rk", false, " %"), val(eL, "t3p_conc", "t3p_conc_rk", false, " %")) : "") +
     (eV.nba_t3d !== undefined || eL.nba_t3d !== undefined ? fila("Defensa del triple (nba.com)", eV.nba_t3d === undefined ? "—" : (eV.nba_t3d > 0 ? "+" : "") + eV.nba_t3d + " pts de %" + rkB(eV.nba_t3d_rk, false), eL.nba_t3d === undefined ? "—" : (eL.nba_t3d > 0 ? "+" : "") + eL.nba_t3d + " pts de %" + rkB(eL.nba_t3d_rk, false)) : "") +
     ["G", "F", "C"].map(pos => fila("Concede a " + { G: "bases/escoltas", F: "aleros", C: "pívots" }[pos], eV.pos && eV.pos[pos] ? eV.pos[pos].pts36 + " pts/36 " + rkB(eV.pos[pos].rk, false) : "—", eL.pos && eL.pos[pos] ? eL.pos[pos].pts36 + " pts/36 " + rkB(eL.pos[pos].rk, false) : "—")).join("") +
+    (eV.juega || eL.juega ? fila("Cómo ataca (nba.com)", (eV.juega || []).map(x => esc(x.n) + " <b>" + x.frec + " %</b>").join("<br>") || "—", (eL.juega || []).map(x => esc(x.n) + " <b>" + x.frec + " %</b>").join("<br>") || "—") +
+      fila("Lo que peor defiende", (eV.sufre || []).map(x => esc(x.n) + " " + rkB(x.rk, false)).join("<br>") || "—", (eL.sufre || []).map(x => esc(x.n) + " " + rkB(x.rk, false)).join("<br>") || "—") : "") +
     fila("Bajas", esc((tV.bajas || []).join(", ") || "—"), esc((tL.bajas || []).join(", ") || "—")) + fila("Dudas", esc((tV.dudas || []).join(", ") || "—"), esc((tL.dudas || []).join(", ") || "—")) + "</tbody></table></div>";
   if ((eV.defensores || []).length || (eL.defensores || []).length) h += '<div class="nx-sec" style="margin-top:20px"><h3>🛡️ Mejores defensores del triple</h3><small>nba.com · % de triple que dejan al rival frente a lo normal</small></div><div class="nx-defs">' +
     [[V, eV], [L, eL]].map(([T, e]) => "<div><b>" + esc(T) + "</b>" + (e.defensores || []).map(d => "<span>" + esc(d.n) + ' <i class="' + (d.t3d < 0 ? "pos" : "neg") + '">' + (d.t3d > 0 ? "+" : "") + d.t3d + "</i><small>" + d.t3p + " % en " + d.t3a + " triples/partido</small></span>").join("") + "</div>").join("") + "</div>";
   else if (!AN.defensa_nba) h += '<p class="nx-fine">La defensa individual de nba.com aparecerá cuando tu Mac la suba (cada día a las 15:30).</p>';
   for (const T of [V, L]) {
     const js = A.jugadores.filter(j => j.t === T && (j.minp || 0) >= 14);
-    h += '<div class="nx-sec" style="margin-top:22px"><h3>' + esc((p[T] || {}).nombre || T) + "</h3><small>toca un jugador para ver el % de cada línea</small></div><div class=\"nx-tw\"><table class=\"nx-ptab nx-stack\"><thead><tr><th>Jugador</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Triples</th><th>Uso</th><th>Contexto</th></tr></thead><tbody>" +
+    h += '<div class="nx-sec" style="margin-top:22px"><h3>' + esc((p[T] || {}).nombre || T) + "</h3><small>toca un jugador para ver el % de cada línea</small></div><div class=\"nx-tw\"><table class=\"nx-ptab nx-stack\"><thead><tr><th>Jugador</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>Triples</th><th>Rob/Tap</th><th>% tiro</th><th>Uso</th><th>Contexto</th></tr></thead><tbody>" +
       js.map(j => { const sin = (j.sin || []).filter(x => x.n >= 3)[0], d = (j.defs || []).find(x => x.rival);
-        const ctx = [sin ? "⭐ sin " + esc(sin.estrella.split(" ").slice(-1)[0]) + ": " + (sin.pts > 0 ? "+" : "") + sin.pts + " pts" + (sin.fg3m ? ", " + (sin.fg3m > 0 ? "+" : "") + sin.fg3m + " T" : "") : "", d ? "🛡️ " + esc(d.n.split(" ").slice(-1)[0]) + " le defiende" : ""].filter(Boolean).join("<br>");
+        const es = (j.estilo || [])[0];
+        const ctx = [es ? "🏀 " + esc(es.n.split(" (")[0]) + " " + es.frec + " %" + (es.rk_rival ? " · rival " + es.rk_rival + "º" : "") : "", j.cs && j.cs.t3a >= 2 ? "🎯 tras recibir " + j.cs.t3a + " T (" + j.cs.t3p + " %)" : "", sin ? "⭐ sin " + esc(sin.estrella.split(" ").slice(-1)[0]) + ": " + (sin.pts > 0 ? "+" : "") + sin.pts + " pts" + (sin.fg3m ? ", " + (sin.fg3m > 0 ? "+" : "") + sin.fg3m + " T" : "") : "", d ? "🛡️ " + esc(d.n.split(" ").slice(-1)[0]) + " le defiende" : ""].filter(Boolean).join("<br>");
         const td = (l, x) => '<td data-l="' + l + '">' + x + "</td>";
         return "<tr>" + td("Jugador", '<button type="button" class="nx-link" data-nxpl="' + esc(anSel + "|" + j.n) + '"><b>' + esc(j.n) + "</b></button><small>" + esc(j.pos || "") + " · juega " + j.juega + "%</small>") + td("Min", (j.minp ?? "—") + "<small>" + (j.min10 ?? "") + " últ.10</small>") +
           td("Pts", (j.pts ?? "—") + "<small>" + (j.pts10 ?? "") + " últ.10</small>") + td("Reb", (j.reb ?? "—") + "<small>" + (j.reb10 ?? "") + "</small>") + td("Ast", (j.ast ?? "—") + "<small>" + (j.ast10 ?? "") + "</small>") +
-          td("Triples", (j.fg3m ?? "—") + (j.fg3a ? "/" + j.fg3a : "") + "<small>" + (j.t3p ? j.t3p + " %" : (j.fg3m10 ?? "") + " últ.10") + "</small>") + td("Uso", (j.uso ?? "—") + (j.uso ? " %" : "")) + td("Contexto", ctx || '<span class="nx-mu">—</span>') + "</tr>"; }).join("") + "</tbody></table></div>";
+          td("Triples", (j.fg3m ?? "—") + (j.fg3a ? "/" + j.fg3a : "") + "<small>" + (j.t3p ? j.t3p + " %" : (j.fg3m10 ?? "") + " últ.10") + "</small>") + td("Rob/Tap", (j.stl ?? "—") + " / " + (j.blk ?? "—")) + td("% tiro", (j.fgp ? j.fgp + " %" : "—") + (j.tlp ? "<small>TL " + j.tlp + " %</small>" : "")) + td("Uso", (j.uso ?? "—") + (j.uso ? " %" : "")) + td("Contexto", ctx || '<span class="nx-mu">—</span>') + "</tr>"; }).join("") + "</tbody></table></div>";
   }
   return h + '<p class="nx-fine">Uso = % de las jugadas de su equipo que acaba él (tiros, tiros libres y pérdidas). Ritmo = posesiones por partido. Datos de ESPN' + (AN.defensa_nba ? " y nba.com" : "") + ".</p>"; }
 
