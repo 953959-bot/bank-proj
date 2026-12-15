@@ -247,3 +247,24 @@ input[type=range]{width:100%;accent-color:var(--g);height:28px}
 .legs .row input{flex:1;height:44px;border-radius:10px;border:1.5px solid var(--bd);background:transparent;color:inherit;font:600 16px var(--b);padding:0 12px}
 .legs .row button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer;font-size:18px}
 @media (max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+
+/* Perfil verificado (portada) */
+.vf{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,64px);align-items:center}
+.vf-l{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.vf-l li{padding-left:28px;position:relative;color:#b4c0d2}
+.vf-l li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:#10b981;box-shadow:inset 0 0 0 4px #0d3b2e}
+.vf-l b{color:#eef2f7}
+.vf-card{background:#fff;color:#0b1220;border-radius:20px;padding:22px;box-shadow:0 30px 80px -20px #000a}
+.vf-top{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.vf-top b{display:block;font:700 20px var(--h)}.vf-top span{font-size:13.5px;color:#047857;font-weight:600}
+.vf-av{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#34d399,#059669);display:grid;place-items:center;font:700 24px var(--h);color:#04130d}
+.vf-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.vf-k div{background:#f3f6fa;border-radius:12px;padding:10px 12px}
+.vf-k small{display:block;font-size:12.5px;color:#5b6678}.vf-k b{font:700 22px var(--h)}.vf-k b.g{color:#059669}
+.vf-p{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #e2e8f0}
+.vf-p time{font-size:13.5px;color:#5b6678;font-weight:600}
+.vf-p b{display:block;font-size:15px}.vf-p span{font-size:13px;color:#5b6678}
+.vf-p em{font-style:normal;font-weight:700;font-size:13.5px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.vf-p em.w{background:#d1fae5;color:#047857}.vf-p em.l{background:#fee2e2;color:#b91c1c}.vf-p em.o{background:#fffbeb;color:#92400e}
+.vf-n{font-size:12.5px;color:#5b6678;margin:10px 0 0}
+@media (max-width:900px){.vf{grid-template-columns:minmax(0,1fr)}}

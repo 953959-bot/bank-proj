@@ -30,6 +30,9 @@ window.RT_CONFIG = {
     adsterraSocialBar: false // barra flotante de Adsterra: muy intrusiva, por defecto apagada
   },
 
+  /* Proyecto de Firebase (perfiles públicos verificados). No lo cambies salvo que cambies de proyecto. */
+  firebaseProject: "bank-proj-c4170",
+
   /* PLANES (Premium, Pro y MVP), cobrados con Stripe a través de la extensión
      "Run Payments with Stripe" de Firebase. Pega aquí los ID de precio de Stripe
      (empiezan por price_). Mientras estén vacíos, los botones de pago avisan de que

@@ -18,7 +18,8 @@
     <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
     <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="nav" aria-label="Principal">
-      <a href="./#simulador">Simulador</a>
+      <a href="calculadoras.html">Simulador</a>
+      <a href="ranking.html">Ranking</a>
       <a href="calculadoras.html">Calculadoras</a>
       <a href="guia.html">Guía</a>
       <a href="app.html">NBA Premium</a>
@@ -70,6 +71,9 @@
       <h2 id="comunidad">Normas de la comunidad</h2>
       <p>Al publicar se muestran a los demás usuarios tu nombre en la comunidad, la foto de tu cuenta de Google y tus picks. Puedes cambiar el nombre en tu perfil. Las publicaciones se pueden borrar durante los 10 primeros minutos; después quedan para que el ranking sea justo. Cada mañana se corrigen con las estadísticas oficiales; lo publicado con el partido ya empezado no cuenta.</p>
       <p>Los picks de otros usuarios son opiniones suyas, no de RiskTracker, y no son asesoramiento. Está prohibido publicar contenido ofensivo, engañoso, publicidad de casas de apuestas o de servicios de pago, y usar la comunidad si eres menor de 18 años. Podemos retirar publicaciones y cuentas que incumplan estas normas. Para avisar de un abuso, escribe al email de contacto.</p>
+      <p>Tu foto de perfil puede ser la de tu cuenta de Google o una que subas tú; las fotos subidas se revisan de forma automática y no se admiten desnudos ni contenido sexual. Puedes añadir tu usuario de X para que se vea en tu perfil. Los nombres y textos ofensivos, racistas o sexuales se bloquean al escribirlos y, además, se revisan cada día; lo que denuncien 3 o más usuarios se retira.</p>
+      <p>Los picks de la NBA se corrigen automáticamente con las estadísticas oficiales y son los únicos que cuentan para el ranking y los puntos (10 por acierto, más cuanto mayor sea la cuota). Los picks de otros deportes se muestran como "sin verificar". Los puntos y niveles no tienen valor económico ni se pueden canjear por dinero.</p>
+      <p><strong>Invitaciones.</strong> Cada usuario tiene un enlace para invitar. Por cada persona que se registre con él y tenga un plan de pago activo, quien invita recibe 300 puntos; por cada 3 invitados con plan activo, 1 mes de Premium gratis (si ya tiene Pro o MVP, se le cuentan pero no se le cambia el plan). Las invitaciones se calculan una vez al día. Podemos anular las conseguidas de forma fraudulenta (cuentas falsas o duplicadas).</p>
       <h3>Datos</h3>
       <p>Para gestionar la suscripción se usan tu cuenta de Google (Firebase Authentication) y Stripe como encargado del tratamiento de los pagos.</p>
 
@@ -79,6 +83,7 @@
       <ul>
         <li><strong>Sin cuenta:</strong> tus apuestas, movimientos y ajustes se guardan únicamente en el almacenamiento local de tu navegador (localStorage). No nos llegan.</li>
         <li><strong>Con cuenta de Google (opcional):</strong> tu nombre, email, foto de perfil e identificador de Google, y los datos de tu registro de apuestas, para sincronizarlos entre dispositivos. Se guardan en Google Firebase (Authentication y Cloud Firestore), y solo tu cuenta puede leerlos.</li>
+        <li><strong>Perfil público verificado (opcional):</strong> si lo activas, el nombre de perfil, el nombre visible, tu usuario de X y los picks que publiques (fecha, competición, evento, mercado, cuota, unidades, resultado y hora de registro) son visibles para cualquier persona. Si importas tu historial anterior, esas apuestas se publican marcadas como "importadas". Tu perfil puede aparecer en el ranking público de perfiles. No se publica tu email ni tu dinero. Para garantizar que el historial es fiable, los picks no se pueden borrar desde la app; si quieres eliminar tu perfil completo, escríbenos y lo borraremos.</li>
         <li><strong>Estadísticas y publicidad:</strong> solo si aceptas las cookies, datos técnicos de navegación (páginas vistas, dispositivo, ubicación aproximada) tratados por Google Analytics y por la red publicitaria activa (Adsterra o Google AdSense).</li>
       </ul>
       <h3>Para qué y con qué base legal</h3>
@@ -116,7 +121,7 @@
   <div class="wrap">
     <div class="foot-g">
       <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
-      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="app.html">NBA Premium</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
+      <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="app.html">Comunidad NBA</a></li><li><a href="ranking.html">Ranking</a></li></ul></div>
       <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#premium">Condiciones de Premium</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
     </div>
