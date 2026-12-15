@@ -99,7 +99,17 @@ body{
 }
 .nav-rect:hover{border-color:var(--bd2);transform:translateY(-1px)}
 .nav-rect.on{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
-.nav-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+/* iconos de línea propios (sprite al principio del body) */
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.ic.sm{width:14px;height:14px}
+.user-me{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.user-me img{flex:none}
+.user-txt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.user-txt b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-txt small{font-size:11px;color:var(--mu)}
+.util-row button{display:inline-flex;align-items:center;justify-content:center}
+.more-box button span .ic{width:24px;height:24px}
 .nav-badge{margin-left:auto;font-size:11px;padding:1px 6px;border-radius:99px;background:#00000018}
 .nav-rect.on .nav-badge{background:#ffffff24}
 .sidebar.collapsed .nav-rect{justify-content:center;padding:9px 0}
@@ -130,7 +140,8 @@ body{
   font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;white-space:nowrap;
 }
 .user-box{display:flex;align-items:center;justify-content:space-between;gap:5px;background:var(--pill);border:1px solid var(--bd);padding:5px 7px;border-radius:8px;font-size:11.5px}
-.user-box img{width:20px;height:20px;border-radius:50%;flex-shrink:0}
+.user-box img{width:26px;height:26px;border-radius:50%;flex-shrink:0;object-fit:cover}
+.user-box img:not([src]),.user-box img[src=""]{visibility:hidden;width:0}
 .util-row{display:flex;gap:5px}
 .util-row button{flex:1;background:var(--pill);color:var(--tx);border:1px solid var(--bd);padding:6px;font-size:12px;border-radius:8px}
 .sidebar.collapsed .util-row{flex-direction:column}
@@ -567,17 +578,18 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
   .util-row,.sidebar.collapsed .util-row{flex-direction:row;gap:5px}
   .util-row button{flex:none;padding:7px 10px;font-size:15px}
   .g-btn{width:auto;padding:7px 10px}
-  .g-btn .hide-col,.user-box #userName{display:none!important}
+  .g-btn .hide-col,.user-box #userName,.user-box .user-txt,.user-box #logoutBtn{display:none!important}
   .nav-group{position:fixed;left:0;right:0;bottom:0;z-index:70;margin:0;width:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .nav-rect,.sidebar.collapsed .nav-rect{position:relative;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 2px;font-size:10.5px;background:transparent;border:0;border-radius:12px;color:var(--mu);min-width:0;box-shadow:none}
   .nav-rect:hover{transform:none}
   .nav-rect .nav-ico{font-size:21px;width:auto;line-height:1}
+  .nav-rect .nav-ico .ic{width:23px;height:23px}
   .nav-rect .hide-col,.sidebar.collapsed .nav-rect .hide-col{display:block!important;font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap}
   .nav-rect.on{background:var(--pill);color:var(--tx);border:0}
   .nav-rect.sec,.nav-label,.nav-bank{display:none!important}
   .nav-sub,.nav-sub.closed{display:contents}
   .nav-rect.nav-more{display:flex}
-  .nav-rect[data-t=nba]{order:1}.nav-rect[data-t=history]{order:2}.nav-rect[data-t=main]{order:3}.nav-rect[data-t=stats]{order:4}.nav-rect.nav-more{order:5}
+  .nav-rect[data-t=hub]{order:1}.nav-rect[data-t=nba]{order:2}.nav-rect[data-t=main]{order:3}.nav-rect[data-t=cal]{order:4}.nav-rect.nav-more{order:5}
   .nav-badge,.sidebar.collapsed .nav-badge{display:block;position:absolute;top:2px;right:14%;font-size:9.5px;padding:0 5px}
   .nav-rect.hl,.nav-rect.hl.on{background:linear-gradient(135deg,#10b981,#059669);color:#fff;transform:translateY(-12px);box-shadow:0 6px 16px rgba(16,185,129,.45);border-radius:16px;margin:0 4px;outline:0}
   .more-sheet:not([hidden]){display:flex!important;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110;align-items:flex-end}
@@ -631,6 +643,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 <link rel="stylesheet" href="assets/nba.css">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.8 9.2V20h12.4V9.2"/><path d="M10 20v-5.2h4V20"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4v17.2"/><path d="M6 5.8c2.9 3.4 2.9 9 0 12.4M18 5.8c-2.9 3.4-2.9 9 0 12.4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.8" y="5.2" width="16.4" height="15" rx="2.6"/><path d="M3.8 10h16.4M8.2 3.4v3.4M15.8 3.4v3.4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01" stroke-width="2.6"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M5 7.6V7a2.4 2.4 0 0 1 2.4-2.4H17v3"/><rect x="4" y="7.6" width="16.5" height="12" rx="2.6"/><path d="M16 13.6h2.2"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.8"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.8"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="1.8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.6 6.5h.01M4.6 12h.01M4.6 17.5h.01" stroke-width="2.8"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l4 3.2 7.5-8"/><path d="M15.2 7.2h5.3v5.3"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4.2v15.6M7.5 19.8h9M5.5 7.4h13"/><path d="M5.5 7.4 2.8 13a2.8 2.8 0 0 0 5.4 0zM18.5 7.4 15.8 13a2.8 2.8 0 0 0 5.4 0z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5.2" y="3.4" width="13.6" height="17.2" rx="2.6"/><path d="M8.4 7.4h7.2"/><path d="M8.6 11.6h.01M12 11.6h.01M15.4 11.6h.01M8.6 15.4h.01M12 15.4h.01M15.4 15.4h.01" stroke-width="2.6"/></symbol><symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7.4 3.5v17M16.6 3.5v17M7.4 7.6h9.2M7.4 12h9.2M7.4 16.4h9.2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6.5h9M17.6 6.5H20M4 12h3.4M11.4 12H20M4 17.5h11M19.4 17.5H20"/><circle cx="15.4" cy="6.5" r="2.1"/><circle cx="9.4" cy="12" r="2.1"/><circle cx="17.4" cy="17.5" r="2.1"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.2h14a1.6 1.6 0 0 1 1.6 1.6v8.6a1.6 1.6 0 0 1-1.6 1.6H10l-4.6 3.6v-3.6H5a1.6 1.6 0 0 1-1.6-1.6V6.8A1.6 1.6 0 0 1 5 5.2z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.2h8v5.2a4 4 0 0 1-8 0z"/><path d="M8 6.2H5.2a3 3 0 0 0 3.1 3.9M16 6.2h2.8a3 3 0 0 1-3.1 3.9M12 13.4v3.4M8.4 20h7.2M9.6 16.8h4.8"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.6 4.6"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.4" y="11.4" width="3.2" height="5.6" rx="1"/><rect x="10.4" y="7.4" width="3.2" height="9.6" rx="1"/><rect x="15.4" y="4.2" width="3.2" height="12.8" rx="1"/></symbol><symbol id="i-court" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M12 5.5v13"/><circle cx="12" cy="12" r="2.6"/><path d="M3 9.4h2.8v5.2H3M21 9.4h-2.8v5.2H21"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="6.6" ry="2.8"/><path d="M5.4 6.6v5.2c0 1.5 3 2.8 6.6 2.8s6.6-1.3 6.6-2.8V6.6M5.4 11.8V17c0 1.5 3 2.8 6.6 2.8s6.6-1.3 6.6-2.8v-5.2"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.8 6A9.6 9.6 0 0 1 12 5.6c6 0 9.4 6.4 9.4 6.4a16 16 0 0 1-2.6 3.4M6.2 7.4A15.6 15.6 0 0 0 2.6 12S6 18.4 12 18.4a9 9 0 0 0 4-.9"/><path d="M10 10a2.8 2.8 0 0 0 4 4"/></symbol><symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.4 19.6 5 16l10.8-10.8a2.2 2.2 0 0 1 3.1 3.1L8 19.1z"/><path d="m14.2 6.8 3 3"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9.6 20H6.4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.2"/><path d="m15 16.4 4.4-4.4L15 7.6M19.4 12H9.4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.4 19 6v5.4c0 4.4-3 7.8-7 9.2-4-1.4-7-4.8-7-9.2V6z"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3.4 5.6 13.2h6l-1 7.4 7.8-10h-6z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.4"/><path d="M3 19.6a6 6 0 0 1 12 0"/><path d="M15.4 5.6a3.2 3.2 0 0 1 0 6.2M17.6 14.4a5.6 5.6 0 0 1 3.4 5.2"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 20.6c3.6 0 6-2.4 6-5.8 0-3.6-2.8-5.6-3.6-9.4-2.4 1.6-3.4 3.6-3.4 5.4-1-.6-1.6-1.8-1.8-3-1.8 1.8-3.2 4.2-3.2 7 0 3.4 2.4 5.8 6 5.8z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.6V5.4l10-2v12"/><circle cx="6.6" cy="17.6" r="2.4"/><circle cx="16.6" cy="15.4" r="2.4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><rect x="3.4" y="6.6" width="17.2" height="12.8" rx="2.6"/><path d="M8.6 6.6 10 4.4h4l1.4 2.2"/><circle cx="12" cy="13" r="3.4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.6" width="14" height="9.6" rx="2.2"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13.4 6.4 19 12l-5.6 5.6"/></symbol></svg>
 
 <div class="shell">
   <!-- ============ PANEL IZQUIERDO COMPACTO Y PLEGABLE ============ -->
@@ -638,7 +651,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     <div>
       <div class="side-top">
         <div class="brand">
-          <a href="./" title="Ir a la web de RiskTracker" style="display:flex"><img src="assets/logo.svg" alt="RiskTracker" width="28" height="28" style="width:28px;height:28px;flex-shrink:0"></a>
+          <a href="./" id="brandHome" title="Inicio" style="display:flex"><img src="assets/logo.svg" alt="RiskTracker" width="28" height="28" style="width:28px;height:28px;flex-shrink:0"></a>
           <div class="brand-txt">
             <span class="brand-name">RiskTracker</span>
             <span class="brand-sub">NBA · picks y bank</span>
@@ -649,55 +662,21 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 
       <!-- Rectángulos compactos de navegación -->
       <div class="nav-group" id="sideNav">
-        <button class="nav-rect on nba-nav" data-t="nba" title="NBA: picks, jugadores y comunidad">
-          <span class="nav-ico">🏀</span>
-          <span class="hide-col">NBA</span>
-        </button>
-        <button class="nav-rect nav-bank" id="navBank" type="button" aria-expanded="false" aria-controls="navBankSub" title="Mi bank">
-          <span class="nav-ico">💼</span>
-          <span class="hide-col">Mi bank</span>
-          <span class="nav-caret hide-col" aria-hidden="true">▸</span>
-        </button>
+        <button class="nav-rect on" data-t="hub" title="Inicio"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span><span class="hide-col">Inicio</span></button>
+        <button class="nav-rect nba-nav" data-t="nba" title="NBA: picks, análisis y comunidad"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg></span><span class="hide-col">NBA</span></button>
+        <button class="nav-rect" data-t="cal" title="Calendario de tu bank"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="hide-col">Calendario</span></button>
+        <button class="nav-rect nav-bank" id="navBank" type="button" aria-expanded="false" aria-controls="navBankSub" title="Mi bank"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span><span class="hide-col">Mi bank</span><span class="nav-caret hide-col" aria-hidden="true">▸</span></button>
         <div class="nav-sub" id="navBankSub">
-        <button class="nav-rect sec" data-t="home" title="Resumen de mi bank">
-          <span class="nav-ico">💼</span>
-          <span class="hide-col">Resumen</span>
-        </button>
-        <button class="nav-rect hl" data-t="main" title="Nueva apuesta">
-          <span class="nav-ico">🎯</span>
-          <span class="hide-col">Apostar</span>
-        </button>
-        <button class="nav-rect" data-t="history" title="Historial">
-          <span class="nav-ico">📋</span>
-          <span class="hide-col">Historial</span>
-          <span class="nav-badge" id="navCount">0</span>
-        </button>
-        <button class="nav-rect" data-t="stats" title="Estadísticas">
-          <span class="nav-ico">📈</span>
-          <span class="hide-col">Números</span>
-        </button>
-        <button class="nav-rect sec" data-t="roi" title="Gestión de ROI">
-          <span class="nav-ico">⚖️</span>
-          <span class="hide-col">Gestión de ROI</span>
-        </button>
-        <button class="nav-rect sec" data-t="tools" title="Herramientas">
-          <span class="nav-ico">🧮</span>
-          <span class="hide-col">Herramientas</span>
-        </button>
-        <button class="nav-rect sec" data-t="cal" title="Bank calendar">
-          <span class="nav-ico">🗓️</span>
-          <span class="hide-col">Bank calendar</span>
-        </button>
-        <button class="nav-rect sec" data-t="ladder" title="Escalera progresiva">
-          <span class="nav-ico">🪜</span>
-          <span class="hide-col">Escalera</span>
-        </button>
+        <button class="nav-rect sec" data-t="home" title="Resumen de mi bank"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="hide-col">Resumen</span></button>
+        <button class="nav-rect hl" data-t="main" title="Nueva apuesta"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span class="hide-col">Apostar</span></button>
+        <button class="nav-rect sec" data-t="history" title="Historial"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="hide-col">Historial</span><span class="nav-badge" id="navCount">0</span></button>
+        <button class="nav-rect sec" data-t="stats" title="Números"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></span><span class="hide-col">Números</span></button>
+        <button class="nav-rect sec" data-t="roi" title="Gestión de ROI"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span><span class="hide-col">Gestión de ROI</span></button>
+        <button class="nav-rect sec" data-t="tools" title="Herramientas"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></span><span class="hide-col">Herramientas</span></button>
+        <button class="nav-rect sec" data-t="ladder" title="Escalera progresiva"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg></span><span class="hide-col">Escalera</span></button>
         </div>
-        <button class="nav-rect sec" data-t="cfg" title="Ajustes y juego responsable">
-          <span class="nav-ico">⚙️</span>
-          <span class="hide-col">Ajustes</span>
-        </button>
-        <button class="nav-rect nav-more" id="navMore" type="button"><span class="nav-ico">☰</span><span class="hide-col">Más</span></button>
+        <button class="nav-rect sec" data-t="cfg" title="Ajustes, cuenta y juego responsable"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><span class="hide-col">Ajustes</span></button>
+        <button class="nav-rect nav-more" id="navMore" type="button"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span><span class="hide-col">Más</span></button>
       </div>
     </div>
 
@@ -705,8 +684,8 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     <div class="side-bottom">
       <div class="social-box">
         <div class="social-head">
-          <span>🌐 Redes</span>
-          <button class="s ghost" id="editSocialsBtn" style="padding:1px 6px;font-size:10px" title="Configurar enlaces">✏️</button>
+          <span style="display:flex;align-items:center;gap:5px"><svg class="ic sm" aria-hidden="true"><use href="#i-globe"/></svg> Redes</span>
+          <button class="s ghost" id="editSocialsBtn" style="padding:2px 6px;font-size:10px;display:flex" title="Configurar enlaces" aria-label="Configurar enlaces"><svg class="ic sm" aria-hidden="true"><use href="#i-pen"/></svg></button>
         </div>
         <div class="social-links" id="socialLinksBox">
           <!-- Se rellena dinámicamente -->
@@ -719,18 +698,18 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
       </button>
 
       <div class="user-box" id="userChip" hidden>
-        <div style="display:flex;align-items:center;gap:6px;min-width:0">
+        <button type="button" id="userMe" class="user-me" title="Tu perfil y tu cuenta">
           <img id="userAvatar" alt="">
-          <span class="hide-col" id="userName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-        </div>
-        <button class="s ghost hide-col" id="logoutBtn" style="padding:2px 6px">Salir</button>
+          <span class="hide-col user-txt"><b id="userName"></b><small id="userPlan">Gratis</small></span>
+        </button>
+        <button class="s ghost hide-col" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión" style="padding:4px 6px;display:inline-flex"><svg class="ic sm" aria-hidden="true"><use href="#i-logout"/></svg></button>
       </div>
 
       <div class="util-row">
-          <button id="moneyBtn" title="Ingresar / retirar dinero">💰</button>
+          <button id="moneyBtn" title="Ingresar / retirar dinero" aria-label="Ingresar o retirar dinero"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg></button>
         <button id="unitBtn" title="Ver en euros o en unidades">€</button>
-        <button id="privacyBtn" title="Ocultar / mostrar dinero">👁️</button>
-        <button id="themeBtn" title="Modo claro / oscuro">🌓</button>
+        <button id="privacyBtn" title="Ocultar / mostrar dinero" aria-label="Ocultar o mostrar dinero"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <button id="themeBtn" title="Modo claro / oscuro" aria-label="Modo claro u oscuro"><svg class="ic" aria-hidden="true"><use href="#i-contrast"/></svg></button>
       </div>
     </div>
   </aside>
@@ -801,7 +780,8 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
       </section>
 
       <!-- ============ NBA PREMIUM (assets/nba.js) ============ -->
-      <section id="t-nba">
+      <section id="t-hub"><div id="hubApp"></div></section>
+      <section id="t-nba" hidden>
         <div id="nbaApp"></div>
       </section>
 
@@ -1258,12 +1238,13 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 </div>
 <div class="more-sheet" id="moreSheet" hidden>
   <div class="more-box">
-    <button data-t="home"><span>💼</span>Mi bank</button>
-    <button data-t="roi"><span>⚖️</span>Gestión ROI</button>
-    <button data-t="tools"><span>🧰</span>Herramientas</button>
-    <button data-t="cal"><span>📅</span>Calendario</button>
-    <button data-t="ladder"><span>🪜</span>Escalera</button>
-    <button data-t="cfg"><span>⚙️</span>Ajustes</button>
+    <button data-t="home"><span><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span>Resumen</button>
+    <button data-t="history"><span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>Historial</button>
+    <button data-t="stats"><span><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></span>Números</button>
+    <button data-t="roi"><span><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span>Gestión ROI</button>
+    <button data-t="tools"><span><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></span>Herramientas</button>
+    <button data-t="ladder"><span><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg></span>Escalera</button>
+    <button data-t="cfg"><span><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>Ajustes</button>
   </div>
 </div>
 <div class="modal" id="spModal" hidden>
@@ -1381,7 +1362,7 @@ try{
 
 if(S.theme)document.documentElement.dataset.theme=S.theme;
 
-let tab="nba",per="all",hFilter="all";
+let tab="hub",per="all",hFilter="all";
 let undoSnapshot=null,undoTimer=null;
 let fbAuth=null,fbDb=null,currentUser=null,unsubDoc=null,isRemoteUpdate=false;
 
@@ -1485,11 +1466,11 @@ function renderSocials(){
 
   box.innerHTML=`
     <a class="soc-pill" href="${escH(tkHref)}" ${tk?'target="_blank" rel="noopener"':'onclick="event.preventDefault();document.getElementById(\'editSocialsBtn\').click()"'} title="TikTok">
-      <div>🎵 <span>TikTok</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><svg class="ic sm" aria-hidden="true"><use href="#i-music"/></svg> <span>TikTok</span></div>
       <span class="soc-status ${tk?"live":""}">${tk?"Activo":"Vincular"}</span>
     </a>
     <a class="soc-pill" href="${escH(igHref)}" ${ig?'target="_blank" rel="noopener"':'onclick="event.preventDefault();document.getElementById(\'editSocialsBtn\').click()"'} title="Instagram">
-      <div>📸 <span>Instagram</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><svg class="ic sm" aria-hidden="true"><use href="#i-camera"/></svg> <span>Instagram</span></div>
       <span class="soc-status ${ig?"live":""}">${ig?"Activo":"Pronto"}</span>
     </a>
   `;
@@ -1533,7 +1514,7 @@ async function initFirebase(){
         $("googleLoginBtn").hidden=true;
         $("userChip").hidden=false;
         $("userName").textContent=user.displayName||user.email;
-        $("userAvatar").src=user.photoURL||"";
+        if(user.photoURL)$("userAvatar").src=user.photoURL;else $("userAvatar").removeAttribute("src");
 
         const ref=doc(fbDb,"users",user.uid,"bank","main");
         const snap=await getDoc(ref);
@@ -1755,12 +1736,13 @@ function render(){
   applySidebarState();
   if(window.nbaRender)window.nbaRender();
   renderSocials();
-  $("privacyBtn").textContent=S.hideMoney?"🙈":"👁️";
+  $("privacyBtn").innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-'+(S.hideMoney?"eyeoff":"eye")+'"/></svg>';
   $("unitBtn").textContent=S.unitMode?"u":"€";$("unitBtn").title=S.unitMode?`Viendo en unidades (1u = ${rawEur(UV())}). Pulsa para ver en euros`:"Viendo en euros. Pulsa para ver en unidades";
   /* la NBA es la portada: se ve aunque no se haya empezado el bank */
-  $("welcomeView").hidden=!!S.started||tab==="nba";
-  $("topBanner").hidden=!S.started||tab==="nba";
-  $("appView").hidden=!S.started&&tab!=="nba";
+  const portada=tab==="nba"||tab==="hub";   /* Inicio y NBA se ven aunque no se haya empezado el bank */
+  $("welcomeView").hidden=!!S.started||portada;
+  $("topBanner").hidden=!S.started||portada;
+  $("appView").hidden=!S.started&&!portada;
   if(!S.started)return;
 
   const c=calc();
@@ -1780,7 +1762,7 @@ function render(){
 /* ---------- Banner Superior ---------- */
 function rBanner(c){
   const goal=num(S.goalAmount);
-  $("topBanner").hidden=goal<=0||tab==="nba";
+  $("topBanner").hidden=goal<=0||tab==="nba"||tab==="hub";
   if(goal<=0)return;
 
   const cur=rnd(c.global+c.lock+c.lockFb);
@@ -3065,8 +3047,8 @@ $("calBody").onchange=e=>{if(e.target.id==="calSel"){calM=e.target.value;render(
 function showTab(t){
   tab=t;
   document.querySelectorAll("#sideNav .nav-rect").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  $("navMore").classList.toggle("on",["home","roi","tools","cal","ladder","cfg"].includes(t));$("moreSheet").hidden=true;window.scrollTo(0,0);
-  ["home","main","history","stats","nba","roi","tools","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
+  $("navMore").classList.toggle("on",["home","history","stats","roi","tools","ladder","cfg"].includes(t));$("moreSheet").hidden=true;window.scrollTo(0,0);
+  ["hub","home","main","history","stats","nba","roi","tools","cal","ladder","cfg"].forEach(k=>$("t-"+k).hidden=k!==t);
   render();
 }
 document.querySelectorAll("#sideNav .nav-rect[data-t]").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
@@ -3561,11 +3543,17 @@ $("impFile").onchange=e=>{
 window.RT_APP={get S(){return S},get fbAuth(){return fbAuth},get fbDb(){return fbDb},get user(){return currentUser},
   get tab(){return tab},showTab,login:triggerGoogleLogin,render:()=>render(),
   setLegs:legs=>{newLegs=legs.map(l=>Object.assign(newLeg("🏀 Baloncesto"),l));renderLegs();legsAuto()},
+  /* resumen del bank para la pantalla de Inicio: mes actual día a día, bank y apuestas abiertas */
+  mes:()=>{const c=calc(),ym=today().slice(0,7),by={};let tot=0,nb=0,abiertas=0;
+    c.rows.forEach(r=>{if(r.type!=="bet")return;if(r.net===null)abiertas++;if((r.date||"").slice(0,7)!==ym)return;
+      const d=by[r.date]||(by[r.date]={n:0,net:0,closed:0});d.n++;nb++;if(r.net!==null){d.closed++;d.net=rnd(d.net+r.net);tot=rnd(tot+r.net)}});
+    return{ym,by,tot,nb,abiertas,bank:c.global,hoy:today(),txt:v=>sg(v),eur:v=>eur(v)}},
   ladder:()=>{ladMetaSave();return{L:ladCalc(),M:S.ladMeta||{}}},save:()=>save(),newId:()=>newId(),sports:()=>LEG_SPORTS.slice()};
 
 {
   const qt=new URLSearchParams(location.search).get("tab");
-  if(qt&&$("t-"+qt)&&(S.started||qt==="nba"))showTab(qt);else showTab("nba");
+  if(qt&&$("t-"+qt)&&(S.started||qt==="nba"||qt==="hub"))showTab(qt);else showTab("hub");
+  $("brandHome").onclick=e=>{e.preventDefault();showTab("hub")};
 }
 initFirebase();
 </script>
