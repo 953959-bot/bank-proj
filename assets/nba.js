@@ -525,7 +525,10 @@ function analisisHTML(solo) {
     if (A.pred) { const pr = A.pred;
       h += '<div class="nx-pred"><div class="sc"><span style="--c1:' + esc(tV.c1) + '">' + esc(V) + " <b>" + pr.visit + '</b></span><i>–</i><span style="--c1:' + esc(tL.c1) + '"><b>' + pr.local + "</b> " + esc(L) + "</span></div>" +
         '<div class="pb" role="img" aria-label="Probabilidad de ganar: ' + esc(L) + " " + pr.p_local + '%"><u style="width:' + (100 - pr.p_local) + "%;background:" + esc(tV.c1) + '"></u><u style="width:' + pr.p_local + "%;background:" + esc(tL.c1) + '"></u></div>' +
-        "<small>" + esc(V) + " " + (100 - pr.p_local) + " % · " + esc(L) + " " + pr.p_local + " % · diferencia " + (pr.dif > 0 ? esc(L) + " por " + pr.dif : esc(V) + " por " + Math.abs(pr.dif)) + " · total " + pr.total + " · " + pr.posesiones + " posesiones</small></div>"; }
+        "<small>" + esc(V) + " " + (100 - pr.p_local) + " % · " + esc(L) + " " + pr.p_local + " % · diferencia " + (pr.dif > 0 ? esc(L) + " por " + pr.dif : esc(V) + " por " + Math.abs(pr.dif)) + " · total " + pr.total + " · " + pr.posesiones + " posesiones</small>" +
+        (MATCH?.partidos?.[p.id]?.factores?.length ? '<p class="nx-pred-f">' + IC("spark", "sm") + " " + MATCH.partidos[p.id].factores.filter(f => f.pts && f.k !== "nivel" && f.k !== "casa").slice(0, 3).map(f => esc(f.eq + " " + f.txt)).join(" · ") +
+          ' <button type="button" class="nx-link" data-nxv="match">Millie Match →</button></p>' : "") + "</div>"; }
+    if (!MATCH) loadMatch();
     h += '<div class="nx-an-res">';
     if (A.mejor) h += '<div class="nx-best">' + IC("trophy") + '<div><b>Mejor pick del partido</b><span>' + esc(A.mejor.jugador) + " · " + (A.mejor.lado === "MÁS" ? "más" : "menos") + " de " + A.mejor.linea + " " + esc(statTxt(A.mejor.stat)) + "</span><small>" + Math.round(A.mejor.prob * 100) + " % · rentable desde @" + Number(A.mejor.minima).toFixed(2) + (A.mejor.cuota_casa_est ? " · la casa lo pagará sobre @" + Number(A.mejor.cuota_casa_est).toFixed(2) : "") + '</small></div><button type="button" class="nx-btn sm" data-nxpl="' + esc(anSel + "|" + A.mejor.jugador) + '">Ver</button></div>';
     h += '<div class="nx-bajas"><div><b>' + esc(V) + "</b> " + (tV.bajas?.length ? "sin " + esc(tV.bajas.join(", ")) : "sin bajas") + (tV.dudas?.length ? " · duda " + esc(tV.dudas.join(", ")) : "") + "</div><div><b>" + esc(L) + "</b> " + (tL.bajas?.length ? "sin " + esc(tL.bajas.join(", ")) : "sin bajas") + (tL.dudas?.length ? " · duda " + esc(tL.dudas.join(", ")) : "") + "</div></div></div>";
@@ -600,6 +603,7 @@ function renderApp() {
   else if (view === "noticias") h += noticiasHTML();
   else if (view === "admin") h += isAdm() ? adminHTML() : "";
   else if (view === "directo") h += directoHTML();
+  else if (view === "match") h += matchHTML();
   else if (view === "planes") h += '<div class="nx-sec"><h3>Planes</h3><small>' + (role ? "tu plan: " + planName(role) : user ? "elige el tuyo" : "entra con Google desde la barra lateral y elige tu plan") + "</small></div>" + plansHTML();
   else if (view === "resultados") h += r < 1 ? lockHTML("Resultados del modelo en Premium", "premium", "El histórico de aciertos del modelo, día a día y por estadística.") : resultsHTML();
   else if (view === "jugadores") {
@@ -628,8 +632,12 @@ function renderApp() {
 }
 /* Comunidad va aparte en el menú: es la misma app, pero con su propia entrada */
 function nbaNavSync() {
-  const com = APP.tab === "nba" && grupoDe(view) === "com", n = document.querySelector('#sideNav [data-t="nba"]'), c = $("navComu");
-  if (n) n.classList.toggle("on", APP.tab === "nba" && !com); if (c) c.classList.toggle("on", com); }
+  const com = APP.tab === "nba" && grupoDe(view) === "com", mt = APP.tab === "nba" && view === "match", pl = APP.tab === "nba" && view === "planes";
+  const n = document.querySelector('#sideNav [data-t="nba"]'), c = $("navComu");
+  if (n) n.classList.toggle("on", APP.tab === "nba" && !com && !mt && !pl); if (c) c.classList.toggle("on", com);
+  $("navMatch")?.classList.toggle("on", mt); $("navPlanes")?.classList.toggle("on", pl); }
+for (const [id, v] of [["navMatch", "match"], ["navPlanes", "planes"], ["moreMatch", "match"], ["morePlanes", "planes"]])
+  $(id)?.addEventListener("click", () => { NAV.length = 0; msg = ""; view = v; if ($("moreSheet")) $("moreSheet").hidden = true; openNba(); if (APP.tab === "nba") renderApp(); appEl?.scrollIntoView({ block: "start" }); });
 window.nbaNavSync = nbaNavSync;
 if ($("navComu")) $("navComu").addEventListener("click", () => { NAV.length = 0; msg = ""; view = ULTSUB.com || "feed"; if (view === "perfil" && !user) view = "feed"; if (view === "feed") loadPosts(); openNba(); if (APP.tab === "nba") renderApp(); });
 { const n = document.querySelector('#sideNav [data-t="nba"]'); if (n) n.addEventListener("click", () => { if (grupoDe(view) === "com") { NAV.length = 0; msg = ""; view = ultNba; renderApp(); } }); }
@@ -1177,9 +1185,9 @@ async function exportarFoto(legs, cuota) {
 }
 
 /* ---------- NBA en 4 pestañas: Hoy · Análisis · Comunidad · Resultados ---------- */
-const GRUPOS = [["hoy", "Hoy", "court", ["hoy", "picks", "directo"]], ["an", "Análisis", "bars", ["jugadores", "combi"]], ["com", "Comunidad", "chat", ["feed", "ranking"]], ["res", "Resultados", "check", ["resultados", "noticias"]]];
-const SUBTXT = { perfil: "Mi perfil", hoy: "Partidos", picks: "Picks", directo: "En directo", jugadores: "Jugadores", combi: "Combinada", feed: "Publicaciones", ranking: "Ranking", resultados: "Del modelo", noticias: "Noticias" };
-const SUBIC = { perfil: "user", hoy: "court", picks: "star", directo: "live", jugadores: "search", combi: "target", feed: "chat", ranking: "trophy", resultados: "check", noticias: "news" };
+const GRUPOS = [["hoy", "Hoy", "court", ["hoy", "match", "picks", "directo"]], ["an", "Análisis", "bars", ["jugadores", "combi"]], ["com", "Comunidad", "chat", ["feed", "ranking"]], ["res", "Resultados", "check", ["resultados", "noticias"]]];
+const SUBTXT = { match: "Millie Match", perfil: "Mi perfil", hoy: "Partidos", picks: "Picks", directo: "En directo", jugadores: "Jugadores", combi: "Combinada", feed: "Publicaciones", ranking: "Ranking", resultados: "Del modelo", noticias: "Noticias" };
+const SUBIC = { match: "spark", perfil: "user", hoy: "court", picks: "star", directo: "live", jugadores: "search", combi: "target", feed: "chat", ranking: "trophy", resultados: "check", noticias: "news" };
 const ULTSUB = {};
 const grupoDe = v => v === "partido" ? "hoy" : v === "perfil" ? "com" : v === "admin" ? "admin" : (GRUPOS.find(g => g[3].includes(v)) || [""])[0];
 function renderKeep() {   // repinta sin perder la posición ni lo que se está escribiendo
@@ -1215,6 +1223,76 @@ function hoyHTML() {
   h += "</div>";
   if (r < 2) h += '<p class="nx-fine" style="margin-top:12px">Con <button class="nx-link" type="button" data-nxv="planes">Pro</button> cada partido trae marcador previsto, cara a cara, pista y proyecciones de todos los jugadores.</p>';
   return h; }
+
+/* ---------- Millie Match: cómo va a quedar cada partido, sus factores y "Millie vs Tú" ---------- */
+let MATCH = null, MHIST = null, MRANK = null, MVT = {}, mmAt = "", mmMas = new Set();
+async function loadMatch(force) {
+  const f = META?.fecha || fecha(); if (!force && mmAt === f) return; mmAt = f;
+  try { const F = await fs(), [a, b, c] = await Promise.all([F.getDoc(F.doc(APP.fbDb, "match", f)), F.getDoc(F.doc(APP.fbDb, "match", "historial")), F.getDoc(F.doc(APP.fbDb, "mvt_rank", "actual"))]);
+    MATCH = a.exists() ? JSON.parse(a.data().data) : { partidos: {} }; MHIST = b.exists() ? b.data() : null; MRANK = c.exists() ? c.data() : null;
+    MVT = {}; if (user) { const s = await F.getDocs(F.query(F.collection(APP.fbDb, "mvt"), F.where("uid", "==", user.uid), F.where("fecha", "==", f)));
+      s.docs.forEach(d => { const x = d.data(); MVT[x.gid] = x; }); }
+  } catch (e) { console.error(e); MATCH = MATCH || { partidos: {} }; }
+  if (APP.tab === "nba") renderApp(); else if (APP.tab === "hub") renderHub(); }
+const MMIC = { b2b: "battery", "3en4": "battery", prorroga: "clock", km: "plane", huso: "clock", altitud: "mountain", descanso: "battery", nivel: "bars", casa: "home", racha: "flame" };
+const pctTxt = (g, n) => n ? Math.round(g / n * 100) + " %" : "—";
+function mmCard(p, x) {
+  const V = p.visitante, L = p.local, a = p[V] || {}, b = p[L] || {}, pl = x.p_local, fav = pl >= 50 ? L : V, pf = Math.max(pl, 100 - pl), r2 = rk() >= 2;
+  const res = MATCH.resultado?.[p.id], g = LIVE[String(p.id)], fin = res || (g && g.estado === "post" ? { real: [g.eq[L], g.eq[V]], ok: (Number(g.eq[L]) > Number(g.eq[V])) === (pl >= 50) } : null);
+  const emp = empezado(p), mio = MVT[p.id]?.w, miEq = mio ? (mio === "L" ? L : V) : "";
+  const fac = (x.factores || []).filter(f => f.k !== "casa" || true), verMas = mmMas.has(p.id), lista = verMas ? fac : fac.slice(0, 4);
+  let h = '<article class="mm" style="--ca:' + esc(a.c1 || "#ff7a1a") + ";--cb:" + esc(b.c1 || "#ff7a1a") + '">' +
+    '<div class="mm-sb"><div class="t"><i>' + esc(V) + "</i><small>" + esc(a.nombre || V) + '</small></div><div class="s">' +
+    (r2 || fin ? "<b>" + (fin ? esc(fin.real[1]) : x.pts_visit) + "</b><span>–</span><b>" + (fin ? esc(fin.real[0]) : x.pts_local) + "</b>" : '<b class="lk">' + IC("lock", "sm") + "</b>") +
+    "<em>" + (fin ? "final" : r2 ? "previsto por Millie" : "marcador con Pro") + '</em></div><div class="t"><i>' + esc(L) + "</i><small>" + esc(b.nombre || L) + "</small></div></div>" +
+    (fin ? '<p class="mm-stamp ' + (fin.ok ? "ok" : "ko") + '">' + (fin.ok ? "✓ Millie acertó el ganador" : "✗ Millie falló el ganador") + (r2 ? " · había previsto " + x.pts_visit + "–" + x.pts_local : "") + "</p>" : "") +
+    '<div class="mm-win"><div class="bar" role="img" aria-label="' + esc(V) + " " + (100 - pl) + " %, " + esc(L) + " " + pl + ' %"><u style="width:' + (100 - pl) + '%"></u><s style="width:' + pl + '%"></s></div>' +
+    '<div class="lbl"><span>' + esc(V) + " <b>" + (100 - pl) + ' %</b></span><span class="c ' + esc(x.conf) + '">confianza ' + esc(x.conf) + "</span><span><b>" + pl + " %</b> " + esc(L) + "</span></div></div>" +
+    '<p class="mm-say">' + IC("spark", "sm") + "<span>Millie ve ganar a <b>" + esc(NOMBRE[fav] || fav) + "</b> (" + pf + " %)" + (r2 ? " por " + Math.abs(x.dif).toFixed(1).replace(".", ",") + " pts · total " + String(x.total).replace(".", ",") : "") + ".</span></p>";
+  if (r2) h += '<ul class="mm-fac">' + lista.map(f => { const tm = p[f.eq] || {};
+      return '<li style="--c1:' + esc(tm.c1 || "#ff7a1a") + '"><span class="ic-b">' + IC(MMIC[f.k] || "info", "sm") + '</span><span class="tx"><b>' + esc(f.eq) + "</b> " + esc(f.txt) + "</span>" +
+        (f.pts ? '<em class="' + (f.pts > 0 ? "pos" : "neg") + '">' + (f.pts > 0 ? "+" : "−") + Math.abs(f.pts).toFixed(1).replace(".", ",") + "</em>" : '<em class="nt">info</em>') + "</li>"; }).join("") + "</ul>" +
+      (fac.length > 4 ? '<button type="button" class="nx-link mm-mas" data-nxmmmas="' + esc(p.id) + '">' + (verMas ? "Ver menos" : "Ver los " + fac.length + " factores") + "</button>" : "");
+  else h += '<p class="mm-lock">' + IC("lock", "sm") + '<span>Marcador previsto y los factores (viajes, altitud, cansancio, nivel) con <button type="button" class="nx-link" data-nxv="planes">Pro</button>.</span></p>';
+  h += '<div class="mm-vs"><span class="q">' + (mio ? (emp || fin ? "Elegiste" : "Tu elección") : emp || fin ? "Cerrado" : "¿Quién gana?") + "</span>" +
+    [V, L].map((t, i) => { const w = i ? "L" : "V", on = mio === w;
+      return '<button type="button" class="mm-b' + (on ? " on" : "") + '" data-nxmvt="' + esc(p.id + "|" + w) + '"' + (emp || fin ? " disabled" : "") + ' aria-pressed="' + on + '">' + esc(t) + "</button>"; }).join("") +
+    (mio ? '<span class="v ' + (miEq === fav ? "con" : "contra") + '">' + (miEq === fav ? "vas con Millie" : "vas contra Millie") + "</span>" : "") +
+    (mio && MVT[p.id]?.r ? '<span class="r ' + MVT[p.id].r + '">' + (MVT[p.id].r === "G" ? "✓ acertaste" : MVT[p.id].r === "P" ? "✗ fallaste" : "no cuenta") + "</span>" : "") + "</div>";
+  return h + "</article>"; }
+function matchHTML() {
+  if (!MATCH || mmAt !== (META?.fecha || fecha())) { loadMatch(); return '<p class="nx-mu">Cargando Millie Match…</p>'; }
+  const gs = games(), H = MHIST, pr = H?.prueba, vi = H?.vivo;
+  let h = '<header class="mm-hero"><div class="mm-logo" aria-hidden="true">' + IC("spark") + '</div><div><h3>Millie Match</h3><p>Cómo cree Millie que va a quedar cada partido de esta noche: con el nivel de cada equipo, la pista, los viajes, los husos horarios, la altitud y el cansancio.</p></div></header>';
+  h += '<div class="mm-kpis">' + (vi && vi.n ? '<div><b>' + pctTxt(vi.g, vi.n) + "</b><span>ganadores acertados en directo · " + vi.g + " de " + vi.n + "</span></div>" : "") +
+    (pr && pr.n ? '<div><b>' + pctTxt(pr.g, pr.n) + "</b><span>en la prueba con la temporada · " + pr.g + " de " + pr.n + " sin mirar el futuro</span></div>" : "") +
+    (MRANK?.millie?.n ? '<div><b>' + MRANK.millie.g + "/" + MRANK.millie.n + "</b><span>Millie esta semana · ¿la ganas?</span></div>" : "") + "</div>";
+  const ps = gs.filter(p => MATCH.partidos?.[p.id]);
+  if (!ps.length) h += '<p class="nx-mu">Millie publica sus predicciones cada tarde, cuando salen los picks.</p>';
+  else h += '<div class="mm-grid">' + ps.map(p => mmCard(p, MATCH.partidos[p.id])).join("") + "</div>";
+  h += '<div class="nx-sec" style="margin-top:24px"><h3>Millie vs Tú</h3><small>elige ganador antes del salto · se corrige solo cada mañana</small></div>';
+  const us = MRANK?.usuarios || [];
+  if (!user) h += '<p class="nx-mu">Entra con Google para jugar contra Millie.</p>';
+  if (us.length) { const m = MRANK.millie || { g: 0, n: 0 };
+    h += '<ol class="mm-rank">' + us.slice(0, 10).map((u, i) => '<li class="' + (user && u.uid === user.uid ? "yo" : "") + '"><span class="n">' + (i + 1) + "</span><b>" + esc(u.nombre || "Usuario") + "</b><em>" + u.g + "/" + u.n + "</em>" +
+      (m.n && u.n ? '<i class="' + (u.g / u.n > m.g / m.n ? "pos" : "neg") + '">' + (u.g / u.n > m.g / m.n ? "gana a Millie" : "por debajo de Millie") + "</i>" : "") + "</li>").join("") + "</ol>"; }
+  else h += '<p class="nx-fine">Aún no hay ranking esta semana: elige ganadores esta noche y mañana aparecerás aquí.</p>';
+  return h + '<p class="nx-fine" style="margin-top:14px">Predicciones estadísticas, no garantizan nada. El contexto (viajes, altitud, cansancio) pesa lo que dicen los datos de la temporada, y Millie lo reajusta cada día.</p>'; }
+async function mvtElegir(gid, w) {
+  if (!user) { msg = "Entra con Google para jugar contra Millie."; renderKeep(); return; }
+  const p = gameOf(gid); if (!p || empezado(p)) return;
+  const f = META?.fecha || fecha(), prev = MVT[gid]; MVT[gid] = { ...(prev || {}), gid, w, uid: user.uid, fecha: f }; renderKeep();
+  try { const F = await fs(); await F.setDoc(F.doc(APP.fbDb, "mvt", f + "_" + gid + "_" + user.uid), { uid: user.uid, fecha: f, gid: String(gid), w, creado: F.serverTimestamp() }); }
+  catch (e) { console.error(e); if (prev) MVT[gid] = prev; else delete MVT[gid]; msg = "No se pudo guardar tu elección." + (String(e?.code || e).includes("permission") ? " Faltan las reglas nuevas de Firebase." : ""); renderKeep(); } }
+function mmMini() {   // tarjeta de Inicio
+  if (!MATCH) { loadMatch(); return ""; }
+  const ps = games().filter(p => MATCH.partidos?.[p.id]); if (!ps.length) return "";
+  const igual = ps.slice().sort((a, b) => Math.abs(MATCH.partidos[a.id].p_local - 50) - Math.abs(MATCH.partidos[b.id].p_local - 50))[0], x = MATCH.partidos[igual.id];
+  const pend = user ? ps.filter(p => !MVT[p.id] && !empezado(p)).length : 0, vi = MHIST?.vivo;
+  return '<section class="hb-card hb-mm"><div class="hb-h">' + IC("spark") + "<h3>Millie Match</h3><small>" + (vi?.n ? "acierta " + pctTxt(vi.g, vi.n) : "") + "</small></div>" +
+    '<p class="hb-mm-k">Partido más igualado</p><div class="hb-mm-g"><span class="hb-tm" style="--c1:' + esc(igual[igual.visitante]?.c1) + '">' + esc(igual.visitante) + "</span><b>" + (100 - x.p_local) + " % – " + x.p_local + ' %</b><span class="hb-tm" style="--c1:' + esc(igual[igual.local]?.c1) + '">' + esc(igual.local) + "</span></div>" +
+    (pend ? '<p class="nx-fine" style="margin:8px 0 0">Te quedan <b>' + pend + "</b> partido" + (pend > 1 ? "s" : "") + " por elegir contra Millie.</p>" : "") +
+    '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="match">Jugar contra Millie →</button></div></section>'; }
 
 /* ---------- Jugador de la noche: el pick con más valor del modelo (nº 1 del Top 3) ---------- */
 function jnHTML(donde) {
@@ -1689,6 +1767,16 @@ function avisoPlanHTML(donde) {
   return '<div class="nx-aviso' + (x.d <= 7 ? " urg" : "") + '" role="status"><span class="t">' + txt + (x.d <= 7 ? " Tus picks guardados, tu perfil y tu bank se quedan." : "") + "</span>" +
     '<button type="button" class="nx-btn ' + (x.d <= 7 ? "gold" : "ghost") + ' sm" data-nxv="planes">Ver planes</button>' +
     (x.d > 7 && donde !== "cfg" ? '<button type="button" class="nx-x" data-nxaviso="' + k + '" aria-label="Ocultar aviso hasta mañana">✕</button>' : "") + "</div>"; }
+function anocheHTML() {   // cómo le fue a Millie la última jornada: Top 3 del modelo y Millie Match
+  const d = HIST?.ultimos?.[0], mm = MHIST?.ultimos || [], fm = mm.length ? mm[mm.length - 1].fecha : "", mmd = mm.filter(x => x.fecha === fm);
+  if (!d && !mmd.length) return "";
+  const ic = r => r === "G" ? '<b class="pos">✓</b>' : r === "P" ? '<b class="neg">✗</b>' : "<b>–</b>";
+  let h = '<section class="hb-card hb-anoche"><div class="hb-h">' + IC("check") + "<h3>Anoche</h3><small>" + esc(fechaLarga(d?.fecha || fm)) + "</small></div>";
+  if (d) { const t3 = d.picks.filter(e => e.t);
+    h += '<p class="hb-mm-k">Top 3 del modelo · <span class="' + (d.top3.g * 2 >= d.top3.n ? "pos" : "neg") + '">' + d.top3.g + " de " + d.top3.n + "</span></p>" +
+      '<ul class="hb-an">' + t3.map(e => "<li>" + ic(e.r) + "<span>" + esc(e.j) + " " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + "</span><small>" + (e.v === null || e.v === undefined ? "no jugó" : "hizo " + e.v) + "</small></li>").join("") + "</ul>"; }
+  if (mmd.length) h += '<p class="hb-mm-k" style="margin-top:10px">Millie Match · <span class="' + (mmd.filter(x => x.ok).length * 2 >= mmd.length ? "pos" : "neg") + '">' + mmd.filter(x => x.ok).length + " de " + mmd.length + " ganadores</span></p>";
+  return h + '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="resultados">Ver resultados →</button></div></section>'; }
 function hubHTML() {
   const r = rk(), gs = games(), f = fecha(), S = APP.S || {};
   const rr = user ? rkUser(user.uid) : null, lv = nivel(rr?.pts || 0);
@@ -1708,6 +1796,7 @@ function hubHTML() {
     return '<li><button type="button" ' + (r >= 2 ? 'data-nxhan="' + esc(p.id) + '"' : 'data-nxv="partidos"') + '><span class="hb-tm" style="--c1:' + esc(a.c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="hb-tm" style="--c1:' + esc(b.c1) + '">' + esc(p.local) + "</span>" +
       "<small>" + (pr ? pr.visit + "–" + pr.local : esc(horaEs(p.hora))) + "</small></button></li>"; }).join("") + "</ul>" + (gs.length > 8 ? '<p class="nx-fine">y ' + (gs.length - 8) + " más</p>" : "");
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="' + (r >= 2 ? "analisis" : "partidos") + '">' + (r >= 2 ? "Ver análisis" : "Ver partidos") + " →</button></div></section>";
+  h += mmMini();
   /* Calendario */
   h += '<section class="hb-card hb-calc"><div class="hb-h">' + IC("cal") + "<h3>Calendario</h3><small>" + (S.started ? "bank: <b>" + esc(eurTxt()) + "</b>" : "") + "</small></div>" +
     (S.started ? calMini() : '<p class="nx-mu">Cuando empieces tu bank verás aquí cada día del mes en verde o rojo.</p>') +
@@ -1719,6 +1808,7 @@ function hubHTML() {
   else if (!top.length) h += '<p class="nx-mu">' + (loading ? "Cargando…" : "Los picks salen cada tarde.") + "</p>";
   else h += '<ul class="hb-picks">' + top.slice(0, 3).map(k => "<li><b>" + esc(k.jugador) + "</b><span>" + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + "</span><em>" + Math.round(k.prob * 100) + " %</em></li>").join("") + '</ul><div class="hb-foot"><button type="button" class="nx-link" data-nxv="picks">Ver picks →</button></div>';
   h += "</section>";
+  h += anocheHTML();
   /* Comunidad */
   h += '<section class="hb-card"><div class="hb-h">' + IC("chat") + "<h3>Comunidad</h3><small>" + (RK?.usuarios?.length ? RK.usuarios.length + " tipsters" : "") + "</small></div>";
   const ps = (POSTS || []).slice(0, 3);
@@ -1729,7 +1819,7 @@ function hubHTML() {
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="feed">Ir a la comunidad →</button><button type="button" class="nx-link" data-nxv="ranking">Ranking</button></div></section>';
   h += "</div>";
   /* accesos */
-  const acc = [["live", "En directo", "v", "directo"], ["news", "Noticias", "v", "noticias"], ["ball", "Picks", "v", "picks"], ["bars", "Análisis", "v", "analisis"], ["trophy", "Ranking", "v", "ranking"], ["wallet", "Mi bank", "tab", "home"]];
+  const acc = [["live", "En directo", "v", "directo"], ["spark", "Millie Match", "v", "match"], ["news", "Noticias", "v", "noticias"], ["ball", "Picks", "v", "picks"], ["trophy", "Ranking", "v", "ranking"], ["wallet", "Mi bank", "tab", "home"]];
   h += '<nav class="hb-acc" aria-label="Accesos rápidos">' + acc.map(([i, t, k, v]) => '<button type="button" data-nx' + k + '="' + v + '">' + IC(i) + "<span>" + t + "</span></button>").join("") + "</nav>";
   return h + "</div>";
 }
@@ -1746,7 +1836,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
+const SEL = "[data-nxmvt],[data-nxmmmas],[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -1771,6 +1861,8 @@ function onClick(e) {
   else if (d.nxslip) { slipOpen = !slipOpen; renderApp(); }
   else if (d.nxlad) ladAccion(d.nxlad);
   else if (d.nxgordo) gordoShow();
+  else if (d.nxmvt) { const [gid, w] = d.nxmvt.split("|"); mvtElegir(gid, w); }
+  else if (d.nxmmmas) { mmMas.has(d.nxmmmas) ? mmMas.delete(d.nxmmmas) : mmMas.add(d.nxmmmas); renderKeep(); }
   else if (d.nxjn) { NAV.length = 0; anSel = d.nxjn; view = "partido"; anEq = ""; anTab = FT_OK().includes("picks") ? "picks" : "resumen"; openNba(); renderApp(); appEl.scrollIntoView({ block: "start" }); }
   else if (d.nxaviso) { try { localStorage.setItem(d.nxaviso, "1"); } catch (er) {} renderHub(); renderApp(); }
   else if (d.nxladl) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_) { const [i, dd] = d.nxladl.split("|").map(Number), L = S_.L;
