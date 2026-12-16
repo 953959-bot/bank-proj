@@ -1134,14 +1134,20 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           </div>
         </details>
         <details class="acc" id="limCard" open>
-          <summary>🛑 Límites diarios</summary>
+          <summary>Juego responsable: límites y pausa</summary>
           <div class="acc-body">
             <p class="tl-note" style="margin:0 0 10px">Decide tus topes antes de empezar el día, con la cabeza fría. Si los alcanzas, la app te avisa antes de apuntar otra apuesta. 0 = sin límite.</p>
             <div class="grid">
-              <div><label style="font-size:12px;color:var(--mu)">Pérdida máxima al día (€)</label><input id="limLoss" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
-              <div><label style="font-size:12px;color:var(--mu)">Apuestas máximas al día</label><input id="limBets" type="number" inputmode="numeric" min="0" step="1" style="width:100%"></div>
-              <div><label style="font-size:12px;color:var(--mu)">Dinero jugado máximo al día (€)</label><input id="limStake" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Pérdida máx. al día (€)</label><input id="limLoss" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Apuestas máx. al día</label><input id="limBets" type="number" inputmode="numeric" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Jugado máx. al día (€)</label><input id="limStake" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Jugado máx. en 7 días (€)</label><input id="limWStake" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
+              <div><label style="font-size:12px;color:var(--mu)">Pérdida máx. en 7 días (€)</label><input id="limWLoss" type="number" inputmode="decimal" min="0" step="1" style="width:100%"></div>
             </div>
+            <p class="tl-note" id="limPendTxt" style="margin:10px 0 0"></p>
+            <p class="tl-note" style="margin:10px 0 0">Bajar un límite es inmediato. Subirlo o quitarlo tarda 24 horas, para que no se decida en caliente.</p>
+            <div id="pausaBox" style="margin-top:16px"></div>
+            <p class="tl-note" style="margin:12px 0 0">Si sientes que el juego te está costando más de lo que quieres, en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> tienes ayuda gratuita y también puedes pedir la autoexclusión de todas las casas en el RGIAJ.</p>
           </div>
         </details>
         <details class="acc" id="instCard">
@@ -2353,12 +2359,28 @@ function dayAgg(rows){
   });
   return by;
 }
-const LIM=()=>Object.assign({dayLoss:0,dayBets:0,dayStake:0},S.limits||{});
+const LIM=()=>{const L=Object.assign({dayLoss:0,dayBets:0,dayStake:0,weekStake:0,weekLoss:0},S.limits||{}),P=S.limPend||{};let cambio=false;
+  for(const[k,x]of Object.entries(P)){if(x&&Date.now()-x.at>=864e5){L[k]=x.v;S.limits=Object.assign({},S.limits||{},{[k]:x.v});delete P[k];cambio=true}}
+  if(cambio){S.limPend=P;setTimeout(()=>save(),0)}return L};
+/* subir o quitar un límite tarda 24 h; bajarlo es inmediato (se decide en frío) */
+function setLim(k,v){const L=LIM(),cur=L[k]||0,afloja=cur>0&&(v===0||v>cur);S.limPend=Object.assign({},S.limPend||{});
+  if(afloja){S.limPend[k]={v,at:Date.now()};alert("Tu límite cambiará dentro de 24 horas. Bajarlo sí es inmediato.")}else{delete S.limPend[k];S.limits=Object.assign(LIM(),{[k]:v})}save();render()}
+const fmtD=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("es-ES",{day:"numeric",month:"long"})};
+const pausaHasta=()=>S.pausa&&S.pausa>today()?S.pausa:"";
+function weekAgg(rows){let n=0,staked=0,net=0;const d0=ago(6);rows.forEach(r=>{if(r.type!=="bet"||(r.date||"")<d0)return;n++;if(!r.isFb&&r.b.res!=="v")staked+=r.stake;if(r.net!==null)net+=r.net});return{n,staked:rnd(staked),net:rnd(net)}}
+/* aviso de racha: varias pérdidas seguidas y una apuesta más alta de lo normal */
+function rachaMsg(c,stake){const cl=c.rows.filter(r=>r.type==="bet"&&r.net!==null&&!r.isFb&&r.b.res!=="v");if(cl.length<5)return"";
+  let p=0;for(let i=cl.length-1;i>=0&&cl[i].net<0;i--)p++;if(p<3)return"";
+  const ult=cl.slice(-10),med=ult.reduce((a,r)=>a+r.stake,0)/ult.length;
+  return stake>med*1.5?`Llevas ${p} apuestas perdidas seguidas y esta es de ${eur(stake)}, bastante más de lo que sueles jugar (unos ${eur(rnd(med))}). Subir la cantidad para recuperar suele salir mal.`:""}
 function limitMsgs(c,extraStake){
   const L=LIM(),t=dayAgg(c.rows)[today()]||{n:0,staked:0,net:0},m=[];
   if(L.dayLoss>0&&-t.net>=L.dayLoss)m.push(`Hoy ya has perdido ${eur(-t.net)} y tu límite es ${eur(L.dayLoss)}.`);
   if(L.dayBets>0&&t.n>=L.dayBets)m.push(`Hoy ya llevas ${t.n} apuestas y tu límite es ${L.dayBets}.`);
   if(L.dayStake>0&&t.staked+extraStake>L.dayStake+0.005)m.push(`Con esta apuesta jugarías ${eur(rnd(t.staked+extraStake))} hoy y tu límite es ${eur(L.dayStake)}.`);
+  const w=weekAgg(c.rows);
+  if(L.weekLoss>0&&-w.net>=L.weekLoss)m.push(`En los últimos 7 días has perdido ${eur(-w.net)} y tu límite es ${eur(L.weekLoss)}.`);
+  if(L.weekStake>0&&w.staked+extraStake>L.weekStake+0.005)m.push(`Con esta apuesta jugarías ${eur(rnd(w.staked+extraStake))} en 7 días y tu límite es ${eur(L.weekStake)}.`);
   return m;
 }
 function todayCard(c){
@@ -2653,10 +2675,11 @@ function ladAdd(){
   const L=ladCalc(),c=calc();if(!L.ok)return;
   const tot=rnd(L.stakes.reduce((a,x)=>a+x,0));
   if(tot>c.bank+0.005){alert(`No tienes bank líquido suficiente: la escalera necesita ${rawEur(tot)} y tienes ${rawEur(c.bank)}.`);return}
+  if(pausaHasta()){alert("Tienes una pausa activa hasta el "+fmtD(pausaHasta())+". No se pueden apuntar apuestas hasta entonces.");return}
   ladMetaSave();
   const M=S.ladMeta,lm=limitMsgs(c,tot);
   const lines=L.steps.map((st,i)=>`· ${st.label||"Línea "+(i+1)} @${L.odds[i].toFixed(2).replace(".",",")} → ${rawEur(L.stakes[i])}`).join("\n");
-  if(!confirm(`Vas a apuntar ${L.steps.length} apuestas por ${rawEur(tot)}${M.ev?` en "${M.ev}"`:""}:\n\n${lines}${lm.length?"\n\n🛑 "+lm.join("\n"):""}\n\n¿Apuntar la escalera?`))return;
+  if(!confirm(`Vas a apuntar ${L.steps.length} apuestas por ${rawEur(tot)}${M.ev?` en "${M.ev}"`:""}:\n\n${lines}${lm.length?"\n\nAtención, límites: "+lm.join("\n"):""}\n\n¿Apuntar la escalera?`))return;
   pushUndo();
   const lid=newId(),pubOn=PUB().on&&PUB().ok;
   L.steps.forEach((st,i)=>{
@@ -2670,7 +2693,11 @@ function rCfg(){
   rPub();
   $("unitVal").value=num(S.unitVal)||0;$("unitMode").checked=!!S.unitMode;
   $("unitInfo").textContent=`Ahora 1u = ${rawEur(UV())}${num(S.unitVal)>0?" (valor fijo)":" (1 % de tu bank inicial)"}. Un stake del ${S.refPct} % de tu bank inicial son ${uNum(num(S.bank0)*S.refPct/100/UV())}u. Fija un valor si quieres que la unidad no cambie aunque cambies el bank inicial.`;
-  const L=LIM();$("limLoss").value=L.dayLoss||0;$("limBets").value=L.dayBets||0;$("limStake").value=L.dayStake||0;
+  const L=LIM();$("limLoss").value=L.dayLoss||0;$("limBets").value=L.dayBets||0;$("limStake").value=L.dayStake||0;$("limWStake").value=L.weekStake||0;$("limWLoss").value=L.weekLoss||0;
+  {const nom={dayLoss:"pérdida al día",dayBets:"apuestas al día",dayStake:"dinero al día",weekStake:"dinero en 7 días",weekLoss:"pérdida en 7 días"},P=Object.entries(S.limPend||{});
+   $("limPendTxt").textContent=P.length?"Cambios pendientes: "+P.map(([k,x])=>nom[k]+" → "+(x.v||"sin límite")+" (en "+Math.max(1,Math.ceil((x.at+864e5-Date.now())/36e5))+" h)").join(" · "):"";
+   const ph=pausaHasta();$("pausaBox").innerHTML=ph?`<div class="limrow over"><span>Pausa activa hasta el <b>${fmtD(ph)}</b>. No se puede quitar antes.</span></div>`:
+   `<label style="font-size:12px;color:var(--mu)">Tomarme un descanso (no podrás apuntar apuestas)</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" data-pausa="1">1 día</button><button type="button" class="btn" data-pausa="7">7 días</button><button type="button" class="btn" data-pausa="30">30 días</button></div>`}
   $("cfgGoalTitle").value=S.goalTitle||"";
   $("cfgGoalAmt").value=S.goalAmount||0;
   $("cfgTiktok").value=(S.socials&&S.socials.tiktok)||"";
@@ -3391,8 +3418,11 @@ $("add").onclick=()=>{
   const mm=stakeMult(sport,comp,c);
   const stake=custom>0?rnd(custom):(isFb?fbStake(fO,avail,c.fbTarget):rnd(avail*Math.min(1,pctFor(fO)*mm.m)));
   if(stake<=0||stake>avail)return;
+  if(pausaHasta()){alert("Tienes una pausa activa hasta el "+fmtD(pausaHasta())+". No se pueden apuntar apuestas hasta entonces.");return}
   const lm=limitMsgs(c,isFb?0:stake);
-  if(lm.length&&!confirm("🛑 Has llegado a tu límite diario.\n\n"+lm.join("\n")+"\n\n¿Seguro que quieres apuntar esta apuesta igualmente?"))return;
+  if(lm.length&&!confirm("Has llegado a uno de tus límites.\n\n"+lm.join("\n")+"\n\n¿Seguro que quieres apuntar esta apuesta igualmente?"))return;
+  const rm=isFb?"":rachaMsg(c,stake);
+  if(rm&&!confirm(rm+"\n\n¿Quieres apuntarla igualmente?"))return;
 
   pushUndo();
   const prIn=num($("nProb").value);
@@ -3530,7 +3560,9 @@ $("pubBody").addEventListener("click",e=>{
 $("pubBody").addEventListener("change",e=>{if(e.target.id==="pubOn"){S.pub=Object.assign(PUB(),{on:e.target.checked});save();render()}});
 $("unitVal").addEventListener("change",e=>{S.unitVal=Math.max(0,rnd(num(e.target.value)));save();render()});
 $("unitMode").addEventListener("change",e=>{S.unitMode=e.target.checked;save();render()});
-[["limLoss","dayLoss"],["limBets","dayBets"],["limStake","dayStake"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S.limits=Object.assign(LIM(),{[k]:Math.max(0,rnd(num(e.target.value)))});save();render()}));
+[["limLoss","dayLoss"],["limBets","dayBets"],["limStake","dayStake"],["limWStake","weekStake"],["limWLoss","weekLoss"]].forEach(([id,k])=>$(id).addEventListener("change",e=>setLim(k,Math.max(0,rnd(num(e.target.value))))));
+$("pausaBox").addEventListener("click",e=>{const b=e.target.closest("[data-pausa]");if(!b)return;const n=+b.dataset.pausa,h=ymd(new Date(Date.now()+n*864e5));
+  if(!confirm(`Durante ${n===1?"1 día":n+" días"} no podrás apuntar apuestas en la app y no se puede deshacer antes de tiempo. ¿Empezar la pausa?`))return;S.pausa=h;save();render()});
 $("dayStats").onclick=e=>{const tr=e.target.closest("tr[data-day]");if(!tr)return;calDay=tr.dataset.day;calM=calDay.slice(0,7);showTab("cal")};
 [["cBase","refPct"],["cMin","refMin"],["cMax","refMax"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{S[k]=Math.max(0.01,num(e.target.value));save();render()}));
 $("tiers").onchange=e=>{const t=e.target;if(!t.dataset.k)return;S.tiers[+t.dataset.i][t.dataset.k]=Math.max(0,num(t.value));save();render()};
