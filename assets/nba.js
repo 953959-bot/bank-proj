@@ -85,7 +85,7 @@ function probs(mu, line, s) { const [, , phi, ca, cb] = PRO.stats[s]; const k = 
 function quant(mu, s, q) { const pm = pmfs(mu, PRO.stats[s][2], 200); let c = 0; for (let i = 0; i < pm.length; i++) { c += pm[i]; if (c >= q) return i; } return 200; }
 function grantFin(g) { if (!g) return null; if (g.hasta) return g.hasta.toDate ? g.hasta.toDate() : new Date(g.hasta); return g.dias ? new Date(g.desde.toDate().getTime() + g.dias * 864e5) : null; }
 function grantVigente(g) { if (!g || !g.plan) return ""; const f = grantFin(g); return !f || Date.now() < f.getTime() ? g.plan : ""; }
-function grantHasta(g) { const f = grantFin(g); return f ? f.toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" }) : ""; }
+function grantHasta(g) { const f = grantFin(g); return f ? new Date(f.getTime() - 1).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" }) + " incluido" : ""; }
 const games = () => PRO ? PRO.partidos : GM;
 const gameOf = id => games().find(x => x.id === id);
 const empezado = p => !!(p && p.hora && Date.now() >= Date.parse(p.hora));
@@ -579,6 +579,7 @@ function renderApp() {
   if (!COM) h += '<nav class="nx-tabs nx-tabs4" role="tablist" aria-label="Secciones NBA">' + GRUPOS.filter(g => g[0] !== "com").map(([k, t, i]) => '<button type="button" role="tab" data-nxg="' + k + '" aria-selected="' + (g_ === k) + '">' + IC(i) + "<span>" + t + "</span></button>").join("") +
     (isAdm() ? '<button type="button" role="tab" data-nxv="admin" aria-selected="' + (view === "admin") + '">' + IC("shield") + "<span>Admin</span></button>" : "") + "</nav>";
   h += '<div class="nx-body">';
+  { const x = diasPlan(); if (x && x.d <= 7) h += avisoPlanHTML("nba"); }
   const G_ = GRUPOS.find(x => x[0] === g_);
   if (G_) h += '<nav class="nx-subnav" aria-label="' + G_[1] + '">' + G_[3].concat(COM && user ? ["perfil"] : []).map(v => { const on = view === v || (v === "hoy" && view === "partido") || (v === "perfil" && view === "perfil" && perfilUid === user?.uid) || (v === "feed" && view === "perfil" && perfilUid !== user?.uid);
     return '<button type="button" data-nxv="' + v + '"' + (on ? ' aria-current="page"' : "") + ">" + IC(SUBIC[v], "sm") + "<span>" + SUBTXT[v] + "</span>" + ((v === "picks" || v === "resultados") && r < 1 ? IC("lock", "sm") : "") + "</button>"; }).join("") + "</nav>";
@@ -650,7 +651,7 @@ function renderCfg() {
   if (!user) h += '<p class="tl-note" style="margin:0">Entra con tu cuenta de Google: es la misma para la NBA, la comunidad, tu plan y tu bank.</p><p style="margin:0"><button class="nx-btn" type="button" data-nxlogin="1">Entrar con Google</button></p>';
   else {
     let txt = "<b>Tu plan:</b> " + planName(role);
-    if (role && !stripeRole && grant) txt += " (código " + esc(grant.codigo) + (grant.dias || grant.hasta ? ", hasta el " + grantHasta(grant) : ", para siempre") + ")";
+    if (role && !stripeRole && grant) txt += " (código " + esc(grant.codigo) + (grant.dias || grant.hasta ? ", hasta el " + grantHasta(grant) + (diasPlan() ? " · quedan " + diasPlan().d + " días" : "") : ", para siempre") + ")";
     h += '<p style="margin:0">' + txt + "</p>";
     if (role !== "mvp") h += '<form class="nb-code" id="nbCodeForm"><label for="nbCodeIn" style="font-size:13px;color:var(--mu)">¿Tienes un código?</label><input id="nbCodeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TU-CODIGO" maxlength="40"><button class="nx-btn" type="submit">Canjear</button></form>';
     h += '<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><button class="nx-btn" type="button" data-nxopen="1">Abrir NBA</button>' + (stripeRole ? '<button class="nx-btn ghost" type="button" data-nxportal="1">Gestionar suscripción</button>' : "") +
@@ -904,7 +905,7 @@ async function redeem(e) {
     b.update(ref, { usados: F.increment(1) });
     await b.commit();
     await refreshRole(false); await loadData();
-    msgCfg = "¡Código canjeado! Ya tienes " + planName(c.plan) + (c.hasta ? " hasta el " + c.hasta.toDate().toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" }) + "." : c.dias ? " durante " + c.dias + " días." : " para siempre.");
+    msgCfg = "¡Código canjeado! Ya tienes " + planName(c.plan) + (c.hasta ? " hasta el " + new Date(c.hasta.toDate().getTime() - 1).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long" }) + " incluido." : c.dias ? " durante " + c.dias + " días." : " para siempre.");
     msg = ""; renderAll();
   } catch (err) { console.error(err); say(String(err && (err.code || err.message) || "").includes("permission") ? "No se pudo canjear: Firebase no lo permite todavía. Hay que pegar las reglas nuevas en Firebase (reglas-firebase-nuevas.txt)." : "No se pudo canjear el código. Comprueba que está bien escrito."); }
 }
@@ -1595,6 +1596,23 @@ function calMini() {
   return '<div class="hb-cal" aria-label="Calendario de ' + MESES[mo - 1] + '">' + g + "</div>" +
     '<div class="hb-calf"><span>' + MESES[mo - 1].replace(/^./, c => c.toUpperCase()) + ": <b class=\"" + (m.tot > 0 ? "pos" : m.tot < 0 ? "neg" : "") + '">' + m.txt(m.tot) + "</b></span><span>" + m.nb + " apuestas" + (m.abiertas ? " · " + m.abiertas + " abiertas" : "") + "</span></div>";
 }
+/* Aviso de cuántos días le quedan del plan regalado con un código */
+function diasPlan() {
+  if (!user || !grant || isAdm()) return null; const gp = grantVigente(grant), f = grantFin(grant);
+  if (!gp || !f || role !== gp) return null;
+  const ult = new Date(f.getTime() - 1), d = Math.max(1, Math.ceil((f.getTime() - Date.now()) / 864e5));
+  return { plan: gp, d, ult }; }
+function avisoPlanHTML(donde) {
+  const x = diasPlan(); if (!x) return "";
+  const k = "rt-aviso-" + user.uid + "-" + fecha();
+  if (x.d > 7 && donde !== "cfg") { try { if (localStorage.getItem(k)) return ""; } catch (e) {} }
+  const fin = x.ult.toLocaleDateString("es-ES", { day: "numeric", month: "long" }), pn = planName(x.plan);
+  const txt = x.d <= 1 ? "<b>Hoy es tu último día de " + pn + ".</b> Mañana pasas a Gratis."
+    : x.d <= 7 ? "<b>Te quedan " + x.d + " días de " + pn + "</b> (hasta el " + fin + " incluido). Después pasas a Gratis."
+    : "🎁 <b>" + pn + " gratis con tu código:</b> te quedan " + x.d + " días (hasta el " + fin + " incluido).";
+  return '<div class="nx-aviso' + (x.d <= 7 ? " urg" : "") + '" role="status"><span class="t">' + txt + (x.d <= 7 ? " Tus picks guardados, tu perfil y tu bank se quedan." : "") + "</span>" +
+    '<button type="button" class="nx-btn ' + (x.d <= 7 ? "gold" : "ghost") + ' sm" data-nxv="planes">Ver planes</button>' +
+    (x.d > 7 && donde !== "cfg" ? '<button type="button" class="nx-x" data-nxaviso="' + k + '" aria-label="Ocultar aviso hasta mañana">✕</button>' : "") + "</div>"; }
 function hubHTML() {
   const r = rk(), gs = games(), f = fecha(), S = APP.S || {};
   const rr = user ? rkUser(user.uid) : null, lv = nivel(rr?.pts || 0);
@@ -1602,8 +1620,9 @@ function hubHTML() {
   const hora = new Date().getHours(), saludo = hora < 6 ? "Buenas noches" : hora < 14 ? "Buenos días" : hora < 21 ? "Buenas tardes" : "Buenas noches";
   let h = '<div class="hb">';
   h += '<header class="hb-top">' + (user ? uav(PERFIL?.nombre || user.displayName, PERFIL?.foto || user.photoURL, "hb-av", user.uid) : '<span class="hb-logo">' + IC("ball") + "</span>") +
-    '<div class="hb-hi"><h2>' + (user ? saludo + ", " + esc(nom) : "Road to Milli") + "</h2><p>" + (user ? '<span class="nx-plan ' + role + '">' + planName(role) + "</span> " + lv.n[1] + " · " + (rr?.pts || 0) + " pts" : "Picks NBA, análisis, comunidad y tu bank en una sola cuenta") + "</p></div>" +
+    '<div class="hb-hi"><h2>' + (user ? saludo + ", " + esc(nom) : "Millie Picks") + "</h2><p>" + (user ? '<span class="nx-plan ' + role + '">' + planName(role) + "</span> " + lv.n[1] + " · " + (rr?.pts || 0) + " pts" : "Picks NBA, análisis, comunidad y tu bank en una sola cuenta") + "</p></div>" +
     (user ? '<button type="button" class="nx-btn ghost sm" data-nxuser="' + esc(user.uid) + '">' + IC("user") + " Mi perfil</button>" : '<button type="button" class="nx-btn" data-nxlogin="1">Entrar con Google</button>') + "</header>";
+  h += avisoPlanHTML("hub");
   if (!user) h += '<p class="hb-note">Con tu cuenta de Google entras a todo: tus picks, la comunidad, tu plan y tu bank, en cualquier dispositivo.</p>';
   h += '<div class="hb-grid">';
   /* Esta noche */
@@ -1651,7 +1670,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
+const SEL = "[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -1675,6 +1694,7 @@ function onClick(e) {
   else if (d.nxadd) { const a = d.nxadd.split("|"), lado = a.pop(), s = +a.pop(), leg = legFromSearch(a.join("|"), s, lado); if (leg) toggleLeg(leg); }
   else if (d.nxslip) { slipOpen = !slipOpen; renderApp(); }
   else if (d.nxlad) ladAccion(d.nxlad);
+  else if (d.nxaviso) { try { localStorage.setItem(d.nxaviso, "1"); } catch (er) {} renderHub(); renderApp(); }
   else if (d.nxladl) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_) { const [i, dd] = d.nxladl.split("|").map(Number), L = S_.L;
       const nv = Math.max(.5, L[i] + dd); if ((i === 0 || nv > L[i - 1]) && (i === L.length - 1 || nv < L[i + 1])) { L[i] = nv; renderKeep(); } } }
   else if (d.nxladx !== undefined) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_ && S_.L.length > 2) { S_.L.splice(+d.nxladx, 1); renderKeep(); } }
