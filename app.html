@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Comunidad de picks NBA con ranking de tipsters, picks de un modelo estadístico y gestión de bankroll. Solo +18.">
-<title>App · RiskTracker</title>
+<title>App · Millie Picks</title>
 <link rel="canonical" href="https://953959-bot.github.io/bank-proj/app.html">
-<meta property="og:title" content="RiskTracker · Tu gestor de bank">
+<meta property="og:title" content="Millie Picks · Picks NBA con modelo">
 <meta property="og:description" content="Publica tus picks NBA, sigue a los que más aciertan y gestiona tu bank.">
 <meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0a1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RiskTracker">
+<meta name="apple-mobile-web-app-title" content="Millie Picks">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -651,10 +651,10 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     <div>
       <div class="side-top">
         <div class="brand">
-          <a href="./" id="brandHome" title="Inicio" style="display:flex"><img src="assets/logo.svg" alt="RiskTracker" width="28" height="28" style="width:28px;height:28px;flex-shrink:0"></a>
+          <a href="./" id="brandHome" title="Inicio" style="display:flex"><img src="assets/logo.svg" alt="Millie Picks" width="28" height="28" style="width:28px;height:28px;flex-shrink:0"></a>
           <div class="brand-txt">
-            <span class="brand-name">RiskTracker</span>
-            <span class="brand-sub">NBA · picks y bank</span>
+            <span class="brand-name">Millie Picks</span>
+            <span class="brand-sub">picks NBA · bank</span>
           </div>
         </div>
         <button class="col-btn" id="collapseBtn" title="Plegar / desplegar menú">◀</button>
@@ -770,7 +770,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
         <svg style="width:15px;height:15px" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
         Cargar mi cuenta con Google
       </button>
-      <p class="rg-note">🔞 Solo para mayores de 18 años. RiskTracker te ayuda a controlar tu dinero, no garantiza ganancias: por el margen que cobran las casas, a largo plazo la mayoría de apostadores pierde. Apuesta solo lo que puedas permitirte perder. Si sientes que el juego se te va de las manos, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>.</p>
+      <p class="rg-note">🔞 Solo para mayores de 18 años. Millie Picks te ayuda a controlar tu dinero, no garantiza ganancias: por el margen que cobran las casas, a largo plazo la mayoría de apostadores pierde. Apuesta solo lo que puedas permitirte perder. Si sientes que el juego se te va de las manos, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>.</p>
     </section>
 
     <div class="container" id="appView" hidden>
@@ -1272,7 +1272,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     var el=document.getElementById('instBody');if(!el)return;
     var h='';
     if(isStandalone())h='<p>✅ Ya estás usando la app instalada.</p>';
-    else if(window.__bip)h='<p>Añade RiskTracker a tu pantalla de inicio: se abre a pantalla completa, con su icono y también sin conexión.</p><button class="s" id="instBtn">📲 Instalar ahora</button>';
+    else if(window.__bip)h='<p>Añade Millie Picks a tu pantalla de inicio: se abre a pantalla completa, con su icono y también sin conexión.</p><button class="s" id="instBtn">📲 Instalar ahora</button>';
     else if(isIOS())h='<p>En iPhone o iPad (Safari): pulsa <b>Compartir</b> ⬆️ y después <b>Añadir a pantalla de inicio</b>.</p>';
     else h='<p>En Chrome o Edge: menú ⋮ → <b>Instalar app</b> (en el móvil, <b>Añadir a pantalla de inicio</b>).</p>';
     h+='<p>'+(swReady?'✅ Lista para funcionar sin conexión.':(('serviceWorker' in navigator)?'⏳ Preparando el modo sin conexión… (solo funciona desde la web https)':'Este navegador no permite el modo sin conexión.'))+'</p>';
@@ -1296,6 +1296,16 @@ const FB_V="https://www.gstatic.com/firebasejs/11.6.0/";
 let initializeApp,getApps,deleteApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,getFirestore,doc,setDoc,getDoc,onSnapshot,updateDoc,serverTimestamp;
 
 const K="risktracker-v1";
+/* Cada cuenta de Google guarda su bank en su propia clave (K:uid). Sin cuenta se usa K.
+   Así dos cuentas en el mismo ordenador no ven ni mezclan sus datos. */
+let KU=K;
+function kSave(){try{localStorage.setItem(KU,JSON.stringify(S))}catch(e){}}
+function normS(r){const o=Object.assign(JSON.parse(JSON.stringify(DEF)),r||{});
+  if(o.bets&&o.bets.length>0)o.started=true;
+  if(!Array.isArray(o.ladder)||!o.ladder.length)o.ladder=JSON.parse(JSON.stringify(DEF.ladder));
+  if(!o.socials)o.socials={tiktok:"",insta:""};
+  return o}
+function leerLocal(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 const SPORTS=["⚽ Fútbol","🎾 Tenis","🏀 Baloncesto","🏎️ Motor / F1","🥊 Combate / MMA","🎮 eSports","🎲 Combinada / Otro"];
 
 /* ---------- Competiciones (bandera = país de la liga) ---------- */
@@ -1516,11 +1526,19 @@ async function initFirebase(){
         $("userName").textContent=user.displayName||user.email;
         if(user.photoURL)$("userAvatar").src=user.photoURL;else $("userAvatar").removeAttribute("src");
 
+        // su propio bank: la copia local de ESTA cuenta (nunca la de otra)
+        KU=K+":"+user.uid;
+        const local=leerLocal(KU), owner=(()=>{try{return localStorage.getItem(K+":owner")}catch(e){return null}})();
+        const anon=owner?null:(leerLocal(K)||leerLocal("bank65-v2"));   // datos de antes de tener cuentas separadas
+        S=normS(local);
         const ref=doc(fbDb,"users",user.uid,"bank","main");
         const snap=await getDoc(ref);
-        if(!snap.exists()&&(S.bets.length||S.started)){
+        if(!snap.exists()&&!local&&anon&&((anon.bets||[]).length||anon.started)){
+          S=normS(anon);      // la primera cuenta que entra en este ordenador se queda con lo que había apuntado sin cuenta
           await setDoc(ref,S);
         }
+        if(anon){try{localStorage.setItem(K+":owner",user.uid);localStorage.setItem(K+":copia",JSON.stringify(anon));localStorage.removeItem(K);localStorage.removeItem("bank65-v2")}catch(e){}}
+        kSave();render();
 
         unsubDoc=onSnapshot(ref,docSnap=>{
           if(!docSnap.exists())return;
@@ -1530,7 +1548,7 @@ async function initFirebase(){
             S=Object.assign(JSON.parse(JSON.stringify(DEF)),remote);
             if(S.bets&&S.bets.length>0)S.started=true;
             if(S.theme)document.documentElement.dataset.theme=S.theme;
-            try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+            kSave()
             render();
             isRemoteUpdate=false;
           }
@@ -1539,6 +1557,7 @@ async function initFirebase(){
       }else{
         $("googleLoginBtn").hidden=false;
         $("userChip").hidden=true;
+        if(KU!==K){KU=K;S=normS(leerLocal(K));render()}   // al salir no se queda a la vista el bank de la cuenta anterior
       }
       if(tab==="cfg")render();
     });
@@ -1548,7 +1567,7 @@ async function initFirebase(){
 async function save(){
   if(isRemoteUpdate)return;
   S.updatedAt=Date.now();
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  kSave()
   if(currentUser&&fbDb){
     try{await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S)}catch(err){console.error(err)}
     syncPicks();
@@ -1784,8 +1803,8 @@ $("shareXBtn").onclick=()=>{
   const prof=rnd(c.bank+c.lock+c.wd-S.bank0-c.dep),base=S.bank0+c.dep,g=base>0?prof/base*100:0;
   const stk=closed.filter(r=>!r.isFb&&r.b.res!=="v").reduce((a,r)=>a+r.stake,0),roi=stk?closed.reduce((a,r)=>a+r.net,0)/stk*100:0;
   const t=closed.length
-    ?`Llevo ${closed.length} apuestas registradas con RiskTracker: ${g>=0?"+":""}${g.toFixed(1)} % de bank y ${roi>=0?"+":""}${roi.toFixed(1)} % de ROI, arriesgando el ${S.refPct} % por apuesta.`
-    :`Empiezo a llevar mi bank en serio con RiskTracker: stake del ${S.refPct} % y todas las apuestas apuntadas.`;
+    ?`Llevo ${closed.length} apuestas registradas con Millie Picks: ${g>=0?"+":""}${g.toFixed(1)} % de bank y ${roi>=0?"+":""}${roi.toFixed(1)} % de ROI, arriesgando el ${S.refPct} % por apuesta.`
+    :`Empiezo a llevar mi bank en serio con Millie Picks: stake del ${S.refPct} % y todas las apuestas apuntadas.`;
   if(window.rtShareX)window.rtShareX(t,siteUrl());
 };
 
@@ -1815,18 +1834,18 @@ $("shareCardBtn").onclick=async()=>{
   ctx.roundRect(80,260,920,1360,36);
   ctx.fill();ctx.stroke();
 
-  /* Logo RiskTracker (mismo dibujo que assets/logo.svg) */
-  ctx.save();ctx.translate(140,330);ctx.scale(72/64,72/64);
-  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.roundRect(0,0,64,64,16);ctx.fill();
-  const lg=ctx.createLinearGradient(0,0,64,64);lg.addColorStop(0,"#34d399");lg.addColorStop(1,"#059669");
-  ctx.fillStyle=lg;ctx.fill(new Path2D("M32 9 L51 16.5 V31 C51 43.5 43 51.5 32 56 C21 51.5 13 43.5 13 31 V16.5 Z"));
-  ctx.strokeStyle="#0a1220";ctx.lineWidth=4.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke(new Path2D("M21 38 L28 31 L33.5 36 L43.5 25"));
-  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.arc(43.5,25,3.6,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  /* Logo Millie Picks (mismo dibujo que assets/logo.svg) */
+  ctx.save();ctx.translate(140,330);ctx.scale(72/512,72/512);
+  const bgL=ctx.createLinearGradient(0,0,512,512);bgL.addColorStop(0,"#1b2440");bgL.addColorStop(1,"#0b0f1a");
+  ctx.fillStyle=bgL;ctx.beginPath();ctx.roundRect(0,0,512,512,116);ctx.fill();
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=46;ctx.strokeStyle="#f3f5fa";
+  ctx.stroke(new Path2D("M118 360V160l92 112 46-56"));ctx.stroke(new Path2D("M394 360V250"));
+  const ckL=ctx.createLinearGradient(256,272,422,124);ckL.addColorStop(0,"#22c55e");ckL.addColorStop(1,"#a3e635");
+  ctx.strokeStyle=ckL;ctx.stroke(new Path2D("M256 216l46 56 120-148"));ctx.restore();
 
   ctx.fillStyle="#f1f5f9";
   ctx.font="700 40px system-ui,-apple-system,sans-serif";
-  ctx.fillText("RiskTracker",232,380);
+  ctx.fillText("Millie Picks",232,380);
 
   ctx.fillStyle="#94a3b8";
   ctx.font="500 26px system-ui,-apple-system,sans-serif";
@@ -2181,7 +2200,7 @@ async function syncPicks(){
   }catch(err){console.error("syncPicks",err)}
   if(changed){
     S.updatedAt=Date.now();
-    try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+    kSave()
     try{await setDoc(doc(fbDb,"users",currentUser.uid,"bank","main"),S)}catch(e){}
     render();
   }
@@ -2230,7 +2249,7 @@ async function importHistory(){
   list.forEach(r=>{if(!r.b.id)r.b.id=newId();r.b.pub="i"});
   importDone=0;
   const el=$("pubMsg");if(el)el.textContent="Importando…";
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  kSave()
   await syncPicks();
   while(syncing||syncAgain)await new Promise(r=>setTimeout(r,300));
   if($("pubMsg"))$("pubMsg").textContent=`✅ Historial importado: ${importDone} apuestas.`;
@@ -2247,12 +2266,13 @@ function daySummary(d){
 }
 function fitText(ctx,t,max){t=String(t||"");if(ctx.measureText(t).width<=max)return t;while(t.length>1&&ctx.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
 function drawLogo(ctx,x,y,sz){
-  ctx.save();ctx.translate(x,y);ctx.scale(sz/64,sz/64);
-  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.roundRect(0,0,64,64,16);ctx.fill();
-  const lg=ctx.createLinearGradient(0,0,64,64);lg.addColorStop(0,"#34d399");lg.addColorStop(1,"#059669");
-  ctx.fillStyle=lg;ctx.fill(new Path2D("M32 9 L51 16.5 V31 C51 43.5 43 51.5 32 56 C21 51.5 13 43.5 13 31 V16.5 Z"));
-  ctx.strokeStyle="#0a1220";ctx.lineWidth=4.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke(new Path2D("M21 38 L28 31 L33.5 36 L43.5 25"));
-  ctx.fillStyle="#0a1220";ctx.beginPath();ctx.arc(43.5,25,3.6,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.scale(sz/512,sz/512);
+  const bgL=ctx.createLinearGradient(0,0,512,512);bgL.addColorStop(0,"#1b2440");bgL.addColorStop(1,"#0b0f1a");
+  ctx.fillStyle=bgL;ctx.beginPath();ctx.roundRect(0,0,512,512,116);ctx.fill();
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=46;ctx.strokeStyle="#f3f5fa";
+  ctx.stroke(new Path2D("M118 360V160l92 112 46-56"));ctx.stroke(new Path2D("M394 360V250"));
+  const ckL=ctx.createLinearGradient(256,272,422,124);ckL.addColorStop(0,"#22c55e");ckL.addColorStop(1,"#a3e635");
+  ctx.strokeStyle=ckL;ctx.stroke(new Path2D("M256 216l46 56 120-148"));ctx.restore();
 }
 function dayCard(d){
   const D=daySummary(d),P=PUB(),W=1080,H=1350,F="system-ui,-apple-system,Segoe UI,sans-serif";
@@ -2260,7 +2280,7 @@ function dayCard(d){
   x.fillStyle="#0a1220";x.fillRect(0,0,W,H);
   const gl=x.createRadialGradient(W,H,0,W,H,900);gl.addColorStop(0,"rgba(16,185,129,.22)");gl.addColorStop(1,"rgba(16,185,129,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
   drawLogo(x,72,64,64);
-  x.fillStyle="#eef2f7";x.font=`700 34px ${F}`;x.fillText("RiskTracker",152,108);
+  x.fillStyle="#eef2f7";x.font=`700 34px ${F}`;x.fillText("Millie Picks",152,108);
   x.fillStyle="#9aa7bb";x.font=`500 28px ${F}`;x.textAlign="right";
   x.fillText(new Date(d+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}),W-72,106);x.textAlign="left";
   x.fillStyle="#34d399";x.font=`700 26px ${F}`;x.fillText("RESULTADO DEL DÍA"+(P.x?"  ·  @"+P.x:""),72,210);
@@ -2292,7 +2312,7 @@ function dayCard(d){
   x.fillText(String(D.mn),700,by+108);
   x.fillStyle="#9aa7bb";x.font=`500 22px ${F}`;x.fillText("unidades",72,by+140);x.fillText("yield",390,by+140);x.fillText("picks cerrados",700,by+140);
   x.fillStyle="#b4c0d2";x.font=`600 24px ${F}`;
-  x.fillText(fitText(x,P.ok?"🔒 Registro verificado: "+profileUrl(P.handle).replace(/^https?:\/\//,""):"Registrado con RiskTracker · "+siteBase().replace(/^https?:\/\//,"").replace(/\/$/,""),W-144),72,H-62);
+  x.fillText(fitText(x,P.ok?"🔒 Registro verificado: "+profileUrl(P.handle).replace(/^https?:\/\//,""):"Registrado con Millie Picks · "+siteBase().replace(/^https?:\/\//,"").replace(/\/$/,""),W-144),72,H-62);
   x.fillStyle="#64748b";x.font=`500 20px ${F}`;x.fillText((num(S.unitVal)>0?"Stake en unidades fijas":"1u = 1 % del bank inicial")+" · +18 · Juega con responsabilidad · jugarbien.es",72,H-28);
   cv.toBlob(async blob=>{
     const file=new File([blob],`risktracker-${d}.png`,{type:"image/png"});
@@ -2302,7 +2322,7 @@ function dayCard(d){
 }
 function dayShareX(d){
   const D=daySummary(d),P=PUB();
-  const t=`Resultado del ${fdate(d)}: ${fu(D.u)} (${D.w}V · ${D.l}R${D.open?` · ${D.open} en juego`:""}). Mes: ${fu(D.mu)}, yield ${(D.my>=0?"+":"")+D.my.toFixed(1).replace(".",",")} %.\n${P.ok?"Todos mis picks, registrados con hora y sin borrar ninguno 👇":"Registro de apuestas con RiskTracker 👇"}`;
+  const t=`Resultado del ${fdate(d)}: ${fu(D.u)} (${D.w}V · ${D.l}R${D.open?` · ${D.open} en juego`:""}). Mes: ${fu(D.mu)}, yield ${(D.my>=0?"+":"")+D.my.toFixed(1).replace(".",",")} %.\n${P.ok?"Todos mis picks, registrados con hora y sin borrar ninguno 👇":"Registro de apuestas con Millie Picks 👇"}`;
   if(window.rtShareX)window.rtShareX(t,P.ok?profileUrl(P.handle):siteBase());
 }
 
@@ -3493,7 +3513,7 @@ $("pubBody").addEventListener("click",e=>{
   else if(a==="save")saveProfile();
   else if(a==="import")importHistory();
   else if(a==="copy"){navigator.clipboard&&navigator.clipboard.writeText(profileUrl(P.handle)).then(()=>{$("pubMsg").textContent="Enlace copiado."}).catch(()=>{$("pubMsg").textContent=profileUrl(P.handle)})}
-  else if(a==="x"&&window.rtShareX)window.rtShareX("Todos mis picks, con hora de registro y sin borrar ninguno. Verificado con RiskTracker 👇",profileUrl(P.handle));
+  else if(a==="x"&&window.rtShareX)window.rtShareX("Todos mis picks, con hora de registro y sin borrar ninguno. Verificado con Millie Picks 👇",profileUrl(P.handle));
 });
 $("pubBody").addEventListener("change",e=>{if(e.target.id==="pubOn"){S.pub=Object.assign(PUB(),{on:e.target.checked});save();render()}});
 $("unitVal").addEventListener("change",e=>{S.unitVal=Math.max(0,rnd(num(e.target.value)));save();render()});

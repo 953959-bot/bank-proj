@@ -1,23 +1,68 @@
 {
   "id": "./",
-  "name": "RiskTracker · Gestión de bank",
-  "short_name": "RiskTracker",
-  "description": "Calcula cuánto apostar, apunta tus apuestas y mira tus números reales. Solo +18.",
+  "name": "Millie Picks · Picks NBA",
+  "short_name": "Millie Picks",
+  "description": "Picks NBA con modelo, análisis de cada partido, comunidad de tipsters y tu bank. Solo +18.",
   "lang": "es",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a1220",
-  "theme_color": "#0a1220",
-  "categories": ["finance", "sports", "utilities"],
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "categories": [
+    "sports",
+    "utilities"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Apuntar apuesta", "url": "./app.html?tab=main", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Estadísticas", "url": "./app.html?tab=stats", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Calculadoras", "url": "./calculadoras.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Picks de hoy",
+      "url": "./app.html?tab=nba",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Apuntar apuesta",
+      "url": "./app.html?tab=main",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Calendario",
+      "url": "./app.html?tab=cal",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

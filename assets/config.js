@@ -1,5 +1,5 @@
 /* =====================================================================
-   RiskTracker · CONFIGURACIÓN
+   Millie Picks · CONFIGURACIÓN
    Este es el ÚNICO archivo que tienes que tocar para personalizar la web.
    Deja un campo vacío ("") y lo que depende de él se oculta solo.
    ===================================================================== */
@@ -41,9 +41,9 @@ window.RT_CONFIG = {
        Pro     → + análisis, buscador con % y SIN anuncios
        MVP     → + todos los picks */
   premium: {
-    premiumPrice: "",        // price_... del producto "RiskTracker Premium"
-    proPrice: "",            // price_... del producto "RiskTracker Pro"
-    mvpPrice: "",            // price_... del producto "RiskTracker MVP"
+    premiumPrice: "",        // price_... del producto "Millie Picks Premium"
+    proPrice: "",            // price_... del producto "Millie Picks Pro"
+    mvpPrice: "",            // price_... del producto "Millie Picks MVP"
     premiumLabel: "2,99 €",  // precios que se muestran en la web
     proLabel: "5,99 €",
     mvpLabel: "9,99 €",

@@ -1,4 +1,4 @@
-/* RiskTracker NBA — la portada de la app
+/* Millie Picks NBA — la portada de la app
    Pestañas: Comunidad (feed) · Ranking · Picks · Partidos · Jugadores · Resultados.
    Planes (de menos a más):
      Gratis   → comunidad: ver el feed y el ranking, publicar picks y combinadas, seguir a gente.
@@ -74,8 +74,9 @@ const ini = n => String(n || "?").split(" ").filter(w => /^[A-Za-zÁÉÍÓÚÑ]/
 const planName = r => isAdm() ? "Admin" : ({ mvp: "MVP", pro: "Pro", premium: "Premium" })[r] || "Gratis";
 const pct = b => b && b.n ? Math.round(b.pct * 100) + "%" : "—";
 const fecha = () => PRO?.fecha || META?.fecha || "";
-function loadMem() { try { mem = JSON.parse(localStorage.getItem("rt-nba-" + fecha()) || "{}"); } catch (e) { mem = {}; } }
-function saveMem() { try { localStorage.setItem("rt-nba-" + fecha(), JSON.stringify(mem)); } catch (e) {} }
+const cuentaK = () => (user ? user.uid + "-" : "");   // líneas y boleto de cada cuenta por separado
+function loadMem() { try { mem = JSON.parse(localStorage.getItem("rt-nba-" + cuentaK() + fecha()) || "{}"); } catch (e) { mem = {}; } }
+function saveMem() { try { localStorage.setItem("rt-nba-" + cuentaK() + fecha(), JSON.stringify(mem)); } catch (e) {} }
 function pmfs(mu, phi, k) { const n = Math.max(mu, .1) / (phi - 1), p = 1 / phi; let f = Math.exp(n * Math.log(p)); const a = [f]; for (let x = 0; x < k; x++) { f = f * (x + n) / (x + 1) * (1 - p); a.push(f); } return a; }
 function probs(mu, line, s) { const [, , phi, ca, cb] = PRO.stats[s]; const k = Math.floor(line), pm = pmfs(mu, phi, k + 1); let cdf = 0; for (let i = 0; i <= k; i++) cdf += pm[i];
   const raw = Math.min(Math.max(1 - cdf, 1e-4), 1 - 1e-4), push = Math.abs(line - Math.round(line)) < 1e-9 ? pm[Math.round(line)] : 0;
@@ -122,8 +123,8 @@ function parseMeta() {
 }
 
 /* ---------- boleto (combinada) ---------- */
-function loadSlip() { try { slip = JSON.parse(localStorage.getItem("rt-nba-slip-" + fecha()) || "[]"); } catch (e) { slip = []; } }
-function saveSlip() { try { localStorage.setItem("rt-nba-slip-" + fecha(), JSON.stringify(slip)); } catch (e) {} }
+function loadSlip() { try { slip = JSON.parse(localStorage.getItem("rt-nba-slip-" + cuentaK() + fecha()) || "[]"); } catch (e) { slip = []; } }
+function saveSlip() { try { localStorage.setItem("rt-nba-slip-" + cuentaK() + fecha(), JSON.stringify(slip)); } catch (e) {} }
 const legId = (gid, j, sk, lado) => gid + "|" + j + "|" + sk + "|" + lado;
 const legOn = (id, linea) => slip.some(l => l.id === id && (linea === undefined || l.linea === linea));
 function toggleLeg(leg, quiet) {
@@ -252,10 +253,13 @@ const cuotasLinea = k => (k.cuotas || []).filter(c => c.linea === k.linea && c.l
 function oddsInfo(k) {   // sin cuotas de casas: la mínima a partir de la cual el pick tiene valor
   return '<div class="nx-odds nx-min"><span class="c">💡 Rentable desde <b>@' + k.minima.toFixed(2) + '</b></span><span>Si tu casa paga más, tiene valor · justa ' + k.justa.toFixed(2) + "</span></div>"; }
 function card(k, i, p, showGame) { const t = p[k.equipo] || {}, key = pickKey(k, p), on = legOn(legFromPick(k, p).id, k.linea);
-  const ab = WHY.has(key);
-  return '<article class="nx-pick' + (ab ? " open" : "") + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
+  const ab = WHY.has(key), est = k.estado;
+  const estH = est === "confirmado" ? '<p class="nx-est-p ok">' + IC("check", "sm") + " Confirmado " + (k.con_tit ? "con los titulares" : "con el último parte") + (k.prob_def ? " · ahora " + Math.round(k.prob_def * 100) + " %" : "") + "</p>"
+    : est === "retirado" ? '<p class="nx-est-p ko">' + IC("lock", "sm") + " Retirado antes del partido: " + esc(k.motivo || "") + ". No cuenta en el histórico.</p>"
+    : est === "nuevo" ? '<p class="nx-est-p nw">' + IC("bolt", "sm") + " Nuevo " + (k.con_tit ? "con los titulares" : "con el último parte") + "</p>" : "";
+  return '<article class="nx-pick' + (ab ? " open" : "") + (est === "retirado" ? " retirado" : "") + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
     '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
-    '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
+    estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
     '<div class="nx-facts"><div><b>' + k.proy + "</b>proyección</div><div><b>" + k.temp + "</b>media temporada</div><div><b>" + Math.round(k.prob_casa * 100) + "%</b>casa (estimada)</div></div>" +
     oddsInfo(k) +
     '<div class="nx-acts"><button class="nx-btn" type="button" data-nxbet="' + esc(key) + '">➕ Apuntar en mi bank</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "✓ En tu boleto" : "🎲 Al boleto") + '</button><button class="nx-btn ghost sm" type="button" data-nxwhy="1" aria-expanded="' + ab + '">' + IC("bars", "sm") + (ab ? " Ocultar" : " Análisis") + "</button>" + (showGame && rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxgo="' + esc(p.id) + '">Partido →</button>' : "") + "</div>" +
@@ -336,7 +340,8 @@ function resultsHTML() {
   if (!HIST || !HIST.dias) return '<div class="nx-kpi"><b style="font-size:20px">El histórico empieza hoy</b><span>Cada mañana se corrigen los picks de la noche anterior con las estadísticas oficiales. Aciertos y fallos, todos públicos.</span></div>';
   const cr = HIST.cuotas_reales || {}, u = HIST.ultimos || [];
   let h = '<div class="nx-kpis"><div class="nx-kpi g"><b>' + pct(HIST.top3) + "</b><span>Top 3 de la noche · " + HIST.top3.g + " de " + HIST.top3.n + '</span></div><div class="nx-kpi"><b>' + pct(HIST.todos) + "</b><span>todos los picks · " + HIST.todos.g + " de " + HIST.todos.n + "</span></div>" +
-    '<div class="nx-kpi"><b>' + HIST.dias + "</b><span>días corregidos · desde el " + esc(fechaCorta(HIST.desde)) + "</span></div>" + (cr.n ? '<div class="nx-kpi"><b>' + (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%</b><span>ROI con cuota real · " + cr.n + " picks</span></div>" : "") + "</div>";
+    '<div class="nx-kpi"><b>' + HIST.dias + "</b><span>días corregidos · desde el " + esc(fechaCorta(HIST.desde)) + "</span></div>" + (cr.n ? '<div class="nx-kpi"><b>' + (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%</b><span>ROI con cuota real · " + cr.n + " picks</span></div>" : "") +
+    (HIST.clv && HIST.clv.n ? '<div class="nx-kpi' + (HIST.clv.favor >= .5 ? " g" : "") + '"><b>' + Math.round(HIST.clv.favor * 100) + "%</b><span>con la línea de la casa a favor al cierre · " + HIST.clv.n + " picks del Top 3</span></div>" : "") + "</div>";
   const days = u.slice().reverse();
   h += '<div class="nx-sec" style="margin-top:22px"><h3>Últimos días</h3><small>altura = acierto del día</small></div><div class="nx-days" role="img" aria-label="Acierto por día">' + days.map(d => { const p = d.n ? d.g / d.n : 0;
     return '<div><b style="color:var(--nx-ink)">' + d.g + "/" + d.n + '</b><u style="height:' + Math.max(p * 80, 4) + "px;background:" + (p >= .55 ? "var(--nx-g)" : p >= .45 ? "var(--nx-gold)" : "var(--nx-r)") + '"></u>' + esc(fechaCorta(d.fecha)) + "</div>"; }).join("") + "</div>";
@@ -702,7 +707,10 @@ async function loadPerfil(uid) {
   } catch (e) { console.error(e); perfilPosts = []; }
   if (view === "perfil" && perfilUid === uid) renderApp(); }
 window.nbaAuth = async u => {
-  user = u; loading = !!u; authDone = !u; renderAll();
+  const cambio = (user && user.uid) !== (u && u.uid);
+  user = u; loading = !!u; authDone = !u;
+  if (cambio) { loadSlip(); loadMem(); WHY.clear(); cbSim = null; PERFIL = null; VERIF = VERIF || new Set(); POSTS = null; }   // nada de la cuenta anterior
+  renderAll();
   await loadMeta(); await refreshRole(false);
   if (u && !role && new URLSearchParams(location.search).get("pago") === "ok") {
     msg = "Pago recibido. Activando tu plan…"; loading = false; renderAll();
@@ -722,7 +730,7 @@ function mayorOk() {
   return new Promise(res => {
     const old = $("nxEdad"); if (old) old.remove();
     const box = document.createElement("div"); box.id = "nxEdad"; box.className = "nx-fotobox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nxEdadT");
-    box.innerHTML = '<form class="in nx-edad"><div class="hd"><b id="nxEdadT">Solo para mayores de 18 años</b></div><p>RiskTracker trata sobre apuestas deportivas. Para publicar en la comunidad, editar tu perfil o activar un plan tienes que ser mayor de edad.</p>' +
+    box.innerHTML = '<form class="in nx-edad"><div class="hd"><b id="nxEdadT">Solo para mayores de 18 años</b></div><p>Millie Picks trata sobre apuestas deportivas. Para publicar en la comunidad, editar tu perfil o activar un plan tienes que ser mayor de edad.</p>' +
       '<label class="ck"><input type="checkbox" id="nxEdadCk" required><span>Confirmo que tengo <b>18 años o más</b>.</span></label><p class="nx-fine">Si las apuestas te están causando problemas, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>.</p>' +
       '<div class="nx-acts"><button type="submit" class="nx-btn" id="nxEdadOk" disabled>Confirmar</button><button type="button" class="nx-btn ghost" data-edad="no">Ahora no</button></div></form>';
     document.body.appendChild(box);
@@ -989,7 +997,7 @@ async function denunciar(tipo, obj) {
   catch (e) { msg = "No se pudo enviar la denuncia."; } renderApp(); }
 function compartirX(P) {
   const t = P.tipo === "escalera" ? "🪜 Mi escalera" : P.legs.length > 1 ? "🎲 Mi combinada" : "🎯 Mi pick";
-  const txt = t + (P.cuota ? " @" + Number(P.cuota).toFixed(2) : "") + "\n" + P.legs.map(l => "· " + legTxt(l) + (l.o ? " @" + Number(l.o).toFixed(2) : "")).join("\n") + "\n\nSígueme en RiskTracker 👇";
+  const txt = t + (P.cuota ? " @" + Number(P.cuota).toFixed(2) : "") + "\n" + P.legs.map(l => "· " + legTxt(l) + (l.o ? " @" + Number(l.o).toFixed(2) : "")).join("\n") + "\n\nSígueme en Millie Picks 👇";
   const url = location.origin + location.pathname + "?u=" + encodeURIComponent(P.uid) + (P.uid ? "&ref=" + encodeURIComponent(P.uid) : "");
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt) + "&url=" + encodeURIComponent(url), "_blank", "noopener"); }
 async function cargarAfil() { if (!user) return; try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "afiliados", user.uid)); AFIL = d.exists() ? d.data() : { invitados: 0, suscritos: 0, meses: 0 }; } catch (e) { AFIL = { invitados: 0, suscritos: 0, meses: 0 }; } }
@@ -1008,7 +1016,7 @@ function introHTML() {
     "<details><summary>¿Es gratis?</summary><p>La comunidad (ver y publicar picks, seguir a gente, el ranking) es gratis. El bank completo y los picks del modelo están en Premium, Pro y MVP.</p></details>" +
     "<details><summary>¿Cómo se verifican los picks?</summary><p>Cada pick NBA se guarda con la hora del servidor y no se puede publicar con el partido empezado. Cada mañana se corrige con las estadísticas oficiales. Pasados 10 minutos ya no se puede borrar.</p></details>" +
     "<details><summary>¿Y los picks de otros deportes?</summary><p>Se pueden publicar, pero salen como <i>sin verificar</i> y no cuentan para el ranking ni para los puntos.</p></details>" +
-    "<details><summary>¿Me hacéis ganar dinero?</summary><p>No. Son estimaciones y opiniones; ningún pick es seguro. RiskTracker te ayuda a apostar con un plan y a ver tus números reales. Solo +18.</p></details></div></div>"; }
+    "<details><summary>¿Me hacéis ganar dinero?</summary><p>No. Son estimaciones y opiniones; ningún pick es seguro. Millie Picks te ayuda a apostar con un plan y a ver tus números reales. Solo +18.</p></details></div></div>"; }
 
 /* ---------- eventos ---------- */
 /* ---------- Administrador: verificados ---------- */
@@ -1112,7 +1120,7 @@ function dibujar(D, cuota) {
     m.fillStyle = "#93a0b8"; m.font = "400 28px " + F; wrap(m, d.por.join(" "), W - 2 * P - 68).forEach((t, k) => m.fillText(t, P + 34, y + 300 + k * 38));
     y += h - ex[i] + 22; });
   m.fillStyle = "#26314a"; m.fillRect(P, H - 130, W - 2 * P, 2);
-  m.fillStyle = "#f3f5fa"; m.font = "800 30px " + F; m.fillText("RiskTracker · Road to Milli", P, H - 78);
+  m.fillStyle = "#f3f5fa"; m.font = "800 30px " + F; m.fillText("Millie Picks", P, H - 78);
   m.fillStyle = "#93a0b8"; m.font = "500 22px " + F; m.fillText("Barras: últimos 10 partidos · línea discontinua = la línea del pick", P, H - 42);
   m.textAlign = "right"; m.fillText("+18 · Juega con responsabilidad", W - P, H - 78); m.textAlign = "left";
   return c; }
@@ -1582,7 +1590,7 @@ function onClick(e) {
   else if (d.nxrepu) denunciar("perfil", d.nxrepu);
   else if (d.nxshare) { const P = postById(d.nxshare); if (P) compartirX(P.data); }
   else if (d.nxcopyinv) { const i = $("nxInv"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } t.textContent = "¡Copiado!"; setTimeout(() => { t.textContent = "Copiar"; }, 1500); }
-  else if (d.nxxinv) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en RiskTracker: comunidad de picks NBA verificados, ranking y gestión de bank. Únete 👇") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
+  else if (d.nxxinv) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en Millie Picks: comunidad de picks NBA verificados, ranking y gestión de bank. Únete 👇") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
   else if (d.nxcfg) { APP.showTab("cfg"); cfg.open = true; cfg.scrollIntoView({ block: "start" }); }
   else if (d.nxopen) openNba();
   else if (d.nxlogin) APP.login();

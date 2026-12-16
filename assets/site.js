@@ -1,4 +1,4 @@
-/* RiskTracker · código compartido por todas las páginas (también la app)
+/* Millie Picks · código compartido por todas las páginas (también la app)
    - Banner de cookies: anuncios y Analytics SOLO si el visitante acepta.
    - Rellena enlaces de X, donaciones y newsletter desde config.js (o los oculta).
    - Menú móvil, año del pie, botón "Continuar en mi app" para quien ya la usa.

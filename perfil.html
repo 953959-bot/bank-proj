@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perfil verificado · RiskTracker</title>
+<title>Perfil verificado · Millie Picks</title>
 <meta name="description" content="Historial de picks verificado: cada apuesta registrada con la hora del servidor, sin poder borrarla ni editarla. Yield, unidades y resultados día a día.">
 <meta name="theme-color" content="#0a1220">
-<meta property="og:type" content="profile"><meta property="og:site_name" content="RiskTracker"><meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Perfil verificado en RiskTracker">
+<meta property="og:type" content="profile"><meta property="og:site_name" content="Millie Picks"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Perfil verificado en Millie Picks">
 <meta property="og:description" content="Todos los picks, con hora de registro y sin borrar ninguno. Yield y unidades, día a día.">
 <meta property="og:image" content="https://953959-bot.github.io/bank-proj/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -55,7 +55,7 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a>
+    <a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">Millie Picks</a>
     <button class="nav-t" type="button" data-nav-toggle aria-label="Menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav class="nav" aria-label="Principal">
       <a href="ranking.html">Ranking</a>
@@ -71,7 +71,7 @@
   <div class="wrap" id="head">
     <div class="crumbs"><a href="./">Inicio</a> › Perfil verificado</div>
     <h1>Perfil verificado</h1>
-    <p class="lead">Busca a un tipster por su nombre de perfil en RiskTracker.</p>
+    <p class="lead">Busca a un tipster por su nombre de perfil en Millie Picks.</p>
     <form class="search" id="find"><input id="findIn" placeholder="nombre del perfil" autocomplete="off" aria-label="Nombre del perfil"><button class="btn" type="submit">Ver</button></form>
   </div>
 </section>
@@ -98,12 +98,12 @@
 <footer class="foot">
   <div class="wrap">
     <div class="foot-g">
-      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RiskTracker</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
+      <div><a class="logo" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">Millie Picks</a><p>Gestión de bankroll honesta para apostar con cabeza. Hecho en España.</p><a data-link="x" href="#" data-x-handle>Síguenos en X</a></div>
       <div><h4>Producto</h4><ul><li><a href="app.html">Abrir la app</a></li><li><a href="calculadoras.html">Calculadoras</a></li><li><a href="./#simulador">Simulador</a></li></ul></div>
       <div><h4>Aprende</h4><ul><li><a href="guia.html">Guía de bankroll</a></li><li><a href="guia.html#kelly">Criterio de Kelly</a></li><li><a href="guia.html#combinadas">Combinadas</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li><li><button type="button" class="linkbtn" data-cookies>Cambiar cookies</button></li></ul></div>
     </div>
-    <div class="rg"><b class="age">+18</b><p style="margin:0">Los resultados pasados no garantizan resultados futuros. Los perfiles muestran el historial que publica cada usuario; RiskTracker no da pronósticos ni recomienda apostar. Juega con responsabilidad. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> RiskTracker</p></div>
+    <div class="rg"><b class="age">+18</b><p style="margin:0">Los resultados pasados no garantizan resultados futuros. Los perfiles muestran el historial que publica cada usuario; Millie Picks no da pronósticos ni recomienda apostar. Juega con responsabilidad. ¿Necesitas ayuda? <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · <a href="https://www.ordenacionjuego.es" target="_blank" rel="noopener">Autoexclusión (RGIAJ)</a><br>© <span data-year>2026</span> Millie Picks</p></div>
   </div>
 </footer>
 
@@ -148,7 +148,7 @@ async function load(){
 
 function render(P,picks){
   const name=P.name||P.handle;
-  document.title=`${name} · Perfil verificado · RiskTracker`;
+  document.title=`${name} · Perfil verificado · Millie Picks`;
   const closed=picks.filter(p=>p.res),sk=p=>p.imported?(p.date||"")+"T00":(p.settledAt||p.createdAt),settled=closed.slice().sort((a,b)=>sk(a)<sk(b)?-1:1);
   const w=closed.filter(p=>p.resUnits>0).length,l=closed.filter(p=>p.resUnits<0).length;
   const net=closed.reduce((a,p)=>a+(p.resUnits||0),0),staked=closed.filter(p=>p.res!=="v").reduce((a,p)=>a+(p.units||0),0);
@@ -157,7 +157,7 @@ function render(P,picks){
   const since=picks.reduce((m,p)=>{const d=p.imported?p.date+"T12:00:00":p.createdAt;return !m||d<m?d:m},"")||P.createdAt;
   $("head").innerHTML=`<div class="crumbs"><a href="./">Inicio</a> › Perfil verificado</div>
     <div class="pf-h"><div class="pf-av" aria-hidden="true">${esc((name||"?").charAt(0).toUpperCase())}</div>
-    <div><h1>${esc(name)}</h1><div class="pf-meta"><span class="seal">🔒 Historial verificado</span><span>@${esc(P.handle)} en RiskTracker</span>${P.x?`<a href="https://x.com/${encodeURIComponent(P.x)}" target="_blank" rel="noopener">𝕏 @${esc(P.x)}</a>`:""}${since?`<span>Desde ${new Date(since).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</span>`:""}</div></div></div>`;
+    <div><h1>${esc(name)}</h1><div class="pf-meta"><span class="seal">🔒 Historial verificado</span><span>@${esc(P.handle)} en Millie Picks</span>${P.x?`<a href="https://x.com/${encodeURIComponent(P.x)}" target="_blank" rel="noopener">𝕏 @${esc(P.x)}</a>`:""}${since?`<span>Desde ${new Date(since).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</span>`:""}</div></div></div>`;
   const k=(t,v,c)=>`<div><small>${t}</small><b class="${c||""}">${v}</b></div>`;
   const imp=closed.filter(p=>p.imported).length,ver=closed.length-imp;
   let html=(imp?`<p class="note" style="margin:0 0 14px">🔒 <b>${ver}</b> picks verificados con hora del servidor · 📥 <b>${imp}</b> importados del historial anterior (sin hora de registro verificada). <a href="ranking.html">Ver ranking</a></p>`:`<p class="note" style="margin:0 0 14px">🔒 Todos los picks están verificados con hora del servidor. <a href="ranking.html">Ver ranking</a></p>`)+`<div class="kp6">`+

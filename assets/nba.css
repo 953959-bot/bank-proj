@@ -737,3 +737,11 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-edad .ck input{width:20px;height:20px;accent-color:#ff7a1a}
 .nx-edad a{color:#ffb067}
 .nx-edad .nx-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- picks definitivos ---------- */
+.nx-est-p{display:flex;align-items:center;gap:6px;margin:10px 0 0;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:700}
+.nx-est-p.ok{background:rgba(52,211,153,.1);color:#a7f3d0}
+.nx-est-p.ko{background:rgba(248,113,113,.12);color:#fecaca}
+.nx-est-p.nw{background:rgba(255,122,26,.12);color:#ffd2ad}
+.nx-pick.retirado{opacity:.6}
+.nx-pick.retirado .nx-acts [data-nxbet],.nx-pick.retirado .nx-acts [data-nxleg]{display:none}
