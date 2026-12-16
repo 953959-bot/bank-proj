@@ -661,3 +661,72 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-pa-cc li.g{border-left-color:var(--nx-g)}.nx-pa-cc li.r{border-left-color:var(--nx-r)}
 .nx-pick .nx-acts{flex-wrap:wrap}.nx-pick .nx-acts>[data-nxbet]{flex:1 0 100%}
 .nx-why .nx-pa-cc{padding:0!important;margin:0!important}.nx-why .nx-pa-cc li{list-style:none}.nx-why .nx-pa-cc li::before{display:none}
+
+/* ---------- NBA en 4 pestañas ---------- */
+.nx-tabs4{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}
+.nx-tabs4 button{justify-content:center}
+.nx-subnav{display:flex;gap:6px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.nx-subnav::-webkit-scrollbar{display:none}
+.nx-subnav button{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--nx-line);background:transparent;color:var(--nx-mu);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.nx-subnav button[aria-current=page]{background:var(--nx-ink);color:var(--nx-bg);border-color:var(--nx-ink)}
+.nx-subnav button[aria-current=page] .ic{color:var(--nx-or)}
+@media(max-width:600px){.nx-tabs4 button{flex-direction:column;gap:3px;font-size:11.5px;padding:8px 2px}.nx-tabs4 button .ic{width:20px;height:20px}}
+
+/* ---------- Hoy ---------- */
+.nx-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.nx-game{display:flex;flex-direction:column;gap:8px;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--nx-line);background:var(--nx-p);color:var(--nx-ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.nx-game:hover{border-color:var(--nx-or);transform:translateY(-1px)}
+.nx-game .tm{display:flex;align-items:center;gap:10px}
+.nx-game .tm>i{font-style:normal;display:grid;place-items:center;width:44px;height:30px;border-radius:9px;background:var(--c1);color:#fff;font-size:12px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);flex:none}
+.nx-game .tm>span{flex:1;display:flex;flex-direction:column;font-weight:700;font-size:15px;min-width:0}
+.nx-game .tm small{color:var(--nx-mu);font-size:12px;font-weight:500}
+.nx-game .tm>b{font-size:22px}
+.nx-game .ft{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--nx-line);font-size:12.5px;color:var(--nx-mu)}
+.nx-game .ft>span{display:inline-flex;align-items:center;gap:4px;background:var(--nx-p2);border-radius:99px;padding:3px 10px}
+.nx-game .ft .pk{color:var(--nx-gold)}
+.nx-live-t{display:inline-flex;align-items:center;gap:6px;color:var(--nx-ink)}
+
+/* ---------- Ficha de partido ---------- */
+.nx-fh{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:0 0 12px}
+.nx-fh .tm{background:var(--nx-p);border:1px solid var(--nx-line);border-left:5px solid var(--c1);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.nx-fh .tm.r{border-left:1px solid var(--nx-line);border-right:5px solid var(--c1);text-align:right}
+.nx-fh .tm b{font-size:17px}.nx-fh .tm small{color:var(--nx-mu);font-size:12px}
+.nx-fh .mid{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:110px}
+.nx-fh .mid .sc{font-size:30px;font-weight:800;display:flex;gap:8px}.nx-fh .mid .sc i{font-style:normal;color:var(--nx-mu)}
+.nx-fh .mid small{color:var(--nx-mu);font-size:12px}
+.nx-subtabs .nx-dot{margin-left:2px}
+.nx-box th{text-align:left}
+@media(max-width:600px){.nx-fh{grid-template-columns:1fr 1fr}.nx-fh .mid{grid-column:1/-1;grid-row:1}.nx-fh .tm b{font-size:14px}}
+
+/* ---------- Ficha de jugador: temporada ---------- */
+.nx-hits{margin-left:auto;align-self:center;font-size:13px;color:var(--nx-mu)}
+.nx-hits .pos{color:var(--nx-g)}
+.nx-hist{gap:3px;margin:6px 0 14px}
+.nx-hist em{font-size:10.5px}
+.nx-hist small{font-size:9.5px;white-space:nowrap;overflow:hidden;max-width:100%}
+.nx-splits td,.nx-splits th{white-space:nowrap}
+.nx-splits tr.hoy th,.nx-splits tr.hoy td{background:rgba(255,122,26,.08)}
+.nx-splits .pos{color:var(--nx-g);font-weight:800}.nx-splits .neg{color:var(--nx-r);font-weight:800}
+.nx-mins{display:flex;align-items:center;gap:14px;margin-top:12px;background:var(--nx-p);border:1px solid var(--nx-line);border-radius:14px;padding:12px 14px}
+.nx-mins>div:first-child{flex:1;display:flex;flex-direction:column}
+.nx-mins small{color:var(--nx-mu);font-size:12.5px}.nx-mins .pos{color:var(--nx-g)}.nx-mins .neg{color:var(--nx-r)}
+.nx-mins .sp{display:flex;align-items:flex-end;gap:3px;height:38px;width:150px}
+.nx-mins .sp u{flex:1;background:var(--nx-or);border-radius:3px 3px 1px 1px;opacity:.8}
+
+/* ---------- Combinada ---------- */
+.nx-cb{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;background:var(--nx-p);border:1px solid var(--nx-line);border-radius:18px;padding:16px}
+.nx-cb-main{display:flex;align-items:center;gap:16px}
+.nx-cb-main .tx{display:flex;flex-direction:column}
+.nx-cb-main .tx span{color:var(--nx-mu);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.nx-cb-main .tx strong{font-size:40px;line-height:1.05}
+.nx-cb-main .tx small{color:var(--nx-mu);font-size:13px}
+.nx-cb-main .pos{color:var(--nx-g)}.nx-cb-main .neg{color:var(--nx-r)}
+.nx-cb-odds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nx-cb-odds>div{background:var(--nx-p2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.nx-cb-odds small{color:var(--nx-mu);font-size:12px}.nx-cb-odds b{font-size:20px}
+.nx-cb-odds .pos{color:var(--nx-g)}.nx-cb-odds .neg{color:var(--nx-r)}
+.nx-cb-odds input{background:var(--nx-p3);border:1px solid var(--nx-line);border-radius:8px;color:var(--nx-ink);font:inherit;font-size:18px;font-weight:700;padding:4px 8px;width:100%}
+.nx-cb-legs{margin-top:14px}
+@media(max-width:700px){.nx-cb{grid-template-columns:1fr}.nx-cb-main .tx strong{font-size:32px}}
+.nx-hist span{height:96px!important}
+@media(max-width:700px){.nx-subtabs button span{display:inline!important;font-size:11px}.nx-subtabs button{flex:0 0 auto!important;flex-direction:column;gap:2px;min-height:52px;padding:0 12px!important}.nx-subtabs button .ic+.ic,.nx-subtabs button span+.ic{position:absolute;margin:-30px 0 0 26px;width:11px;height:11px}.nx-subtabs button{position:relative}}
