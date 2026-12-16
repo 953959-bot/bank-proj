@@ -153,11 +153,21 @@ function slipCalc() {
   const all = slip.length > 0 && slip.every(l => parseFloat(l.o) > 1), oT = all ? slip.reduce((a, l) => a * parseFloat(l.o), 1) : 0;
   const pA = all && known ? slip.reduce((a, l) => a * (0.5 * l.p + 0.5 / (parseFloat(l.o) * 1.05)), 1) : 0;
   return { pM, known, all, oT, pA, ev: all && known ? pA * oT - 1 : null }; }
-function slipWarn() {
+function slipWarn() {   // solo avisa cuando dos selecciones están ligadas de verdad (mismos números o correlación clara)
   if (slip.some(l => l.lad)) return [];
-  const w = [], cnt = f => slip.reduce((m, l) => (m[f(l)] = (m[f(l)] || 0) + 1, m), {});
-  if (Object.values(cnt(l => l.gid + l.j)).some(n => n > 1)) w.push("Hay varias selecciones del <b>mismo jugador</b>: van muy ligadas entre sí, así que la probabilidad real no es la multiplicación.");
-  else if (Object.values(cnt(l => l.gid)).some(n => n > 1)) w.push("Hay selecciones del <b>mismo partido</b>: pueden estar algo ligadas (ritmo, prórroga, paliza).");
+  const w = [], nba = slip.filter(l => l.t !== "libre" && l.gid && l.sk), tx = l => esc(l.j.split(" ").slice(-1)[0]) + " " + esc(statTxt(l.st || "")).toLowerCase();
+  let falta = false;
+  for (let i = 0; i < nba.length; i++) for (let k = i + 1; k < nba.length; k++) {
+    const a = nba[i], b = nba[k]; if (String(a.gid) !== String(b.gid)) continue;
+    const ca = COMB[a.sk] || [a.sk], cb = COMB[b.sk] || [b.sk], mismo = a.j === b.j && a.eq === b.eq;
+    if (mismo && (a.sk === b.sk || ca.some(x => cb.includes(x)))) {
+      w.push("<b>" + tx(a) + "</b> y <b>" + tx(b) + "</b> cuentan los mismos números" + (a.sk === b.sk ? "" : " (una incluye a la otra)") + ": van casi juntas, así que no multipliques sus probabilidades."); continue; }
+    if (!LOGS[a.gid]) { falta = true; continue; }
+    const r = rhoPar(a, b).r, ef = r * (a.lado === b.lado ? 1 : -1);
+    if (Math.abs(r) < 0.3) continue;   // asistencias + robos, puntos de dos rivales…: casi independientes, sin aviso
+    w.push("<b>" + tx(a) + "</b> y <b>" + tx(b) + "</b> suelen ir " + (r > 0 ? "a la par" : "al revés") + " (correlación " + r.toFixed(2).replace(".", ",") + "): " +
+      (ef > 0 ? "si sale una, es más fácil que salga la otra. La combinada es algo más probable que multiplicar." : "si sale una, cuesta más que salga la otra. La combinada es menos probable de lo que parece.")); }
+  if (falta) { const gs = [...new Set(nba.map(l => String(l.gid)))].filter(g => !LOGS[g]); Promise.all(gs.map(loadLog)).then(() => { if (slipOpen) renderKeep(); }); }
   if (slip.length > 4) w.push("Con más de 4 selecciones la probabilidad cae mucho: cada pata extra multiplica el riesgo.");
   return w; }
 function slipBar() { const c = slipCalc();
