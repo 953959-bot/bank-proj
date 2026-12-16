@@ -1015,3 +1015,18 @@ body:has(#t-hub:not([hidden])) footer a,body:has(#t-nba:not([hidden])) footer a{
 }
 @media(max-width:400px){.nx-hist small{font-size:8px;letter-spacing:-.03em;overflow:visible}.nx-hist{gap:2px}}
 @media(min-width:821px){.sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#26314a transparent}}
+/* Última hora */
+.uh{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(248,113,113,.12),rgba(248,113,113,.03));border:1px solid rgba(248,113,113,.35)}
+.uh-k{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-family:var(--nx-cond);font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fca5a5}
+.uh-dot{width:9px;height:9px;border-radius:50%;background:#f87171;box-shadow:0 0 0 0 rgba(248,113,113,.6);animation:uhP 1.6s infinite}
+@keyframes uhP{70%{box-shadow:0 0 0 8px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+@media (prefers-reduced-motion:reduce){.uh-dot{animation:none}}
+.uh ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.uh li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;line-height:1.4}
+.uh time{flex:none;font-weight:800;color:var(--nx-mu);font-size:12px}
+.uh li span{flex:1;min-width:12em}
+/* Así de lista es Millie */
+.apr-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px}
+.apr-list li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:11px;background:var(--nx-p);border:1px solid var(--nx-line);font-size:13.5px}
+.apr-list span{flex:1;min-width:9em}.apr-list b{font-family:var(--nx-cond);font-size:17px}.apr-list small{color:var(--nx-mu);font-size:11.5px;flex-basis:100%}
+.apr-list .pos{color:var(--nx-g)}.apr-list .neg{color:var(--nx-r)}

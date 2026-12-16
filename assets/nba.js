@@ -573,6 +573,9 @@ function analisisHTML(solo) {
     else h += '<p class="nx-mu">La defensa individual de nba.com aparecerá cuando tu Mac la suba (cada día a las 15:30).</p>';
     const emp = A.jugadores.filter(j => (j.defs || []).some(d => d.rival) && (j.pts || 0) >= 12).slice(0, 8);
     if (emp.length) h += '<div class="nx-sec" style="margin-top:18px"><h3>Quién defiende a quién</h3><small>esta temporada, entre estos dos equipos</small></div><ul class="nx-claves">' + emp.map(j => { const d = j.defs.find(x => x.rival); return "<li><b>" + esc(j.n) + "</b> ← " + esc(d.n) + '<span class="nx-mu"> · ' + d.pts + " pts y " + d.t3 + " en triples en " + d.pos + " posesiones</span></li>"; }).join("") + "</ul>";
+    const emh = A.jugadores.filter(j => (j.defs_hist || []).length && (j.pts || 0) >= 10).slice(0, 8);
+    if (emh.length) h += '<div class="nx-sec" style="margin-top:18px"><h3>Cara a cara de otras temporadas</h3><small>quién de este rival le ha defendido en las 3 anteriores</small></div><ul class="nx-claves">' +
+      emh.map(j => { const d = j.defs_hist[0]; return "<li><b>" + esc(j.n) + "</b> ← " + esc(d.n) + '<span class="nx-mu"> · ' + d.pts + " pts en " + Math.round(d.pos) + " posesiones" + (d.p100 != null ? " (" + d.p100 + " por cada 100)" : "") + " · triples " + esc(d.t3) + "</span></li>"; }).join("") + "</ul>";
   }
   return h + '<p class="nx-fine">Datos de ESPN' + (AN.defensa_nba ? " y nba.com" : "") + ". Uso = % de las jugadas de su equipo que acaba él. Ritmo = posesiones por partido.</p>"; }
 
@@ -595,7 +598,7 @@ function renderApp() {
   { const x = diasPlan(); if (x && x.d <= 7) h += avisoPlanHTML("nba"); }
   const G_ = GRUPOS.find(x => x[0] === g_);
   if (G_) h += '<nav class="nx-subnav" aria-label="' + G_[1] + '">' + G_[3].concat(COM && user ? ["perfil"] : []).map(v => { const on = view === v || (v === "hoy" && view === "partido") || (v === "perfil" && view === "perfil" && perfilUid === user?.uid) || (v === "feed" && view === "perfil" && perfilUid !== user?.uid);
-    return '<button type="button" data-nxv="' + v + '"' + (on ? ' aria-current="page"' : "") + ">" + IC(SUBIC[v], "sm") + "<span>" + SUBTXT[v] + "</span>" + ((v === "picks" || v === "resultados") && r < 1 ? IC("lock", "sm") : "") + "</button>"; }).join("") + "</nav>";
+    return '<button type="button" data-nxv="' + v + '"' + (on ? ' aria-current="page"' : "") + ">" + IC(SUBIC[v], "sm") + "<span>" + SUBTXT[v] + "</span>" + (v === "picks" && r < 1 ? IC("lock", "sm") : "") + "</button>"; }).join("") + "</nav>";
   if (view === "feed") h += feedHTML();
   else if (view === "ranking") h += rankingHTML();
   else if (view === "perfil") h += perfilHTML();
@@ -605,13 +608,14 @@ function renderApp() {
   else if (view === "directo") h += directoHTML();
   else if (view === "match") h += matchHTML();
   else if (view === "planes") h += '<div class="nx-sec"><h3>Planes</h3><small>' + (role ? "tu plan: " + planName(role) : user ? "elige el tuyo" : "entra con Google desde la barra lateral y elige tu plan") + "</small></div>" + plansHTML();
-  else if (view === "resultados") h += r < 1 ? lockHTML("Resultados del modelo en Premium", "premium", "El histórico de aciertos del modelo, día a día y por estadística.") : resultsHTML();
+  else if (view === "resultados") h += aciertoHTML() + (r < 1 ? lockHTML("El acierto día a día, en Premium", "premium", "El histórico de aciertos de los picks de Millie, día a día y por estadística.") : resultsHTML());
   else if (view === "jugadores") {
     h += '<div class="nx-search"><span aria-hidden="true">🔎</span><input id="nxQ" type="search" placeholder="Busca un jugador de esta noche: nombre o equipo" autocomplete="off" spellcheck="false" aria-label="Buscar jugador" value="' + esc(q) + '"></div>' +
       (r < 2 && !pSel ? '<p class="nx-fine" style="margin:-4px 0 12px">Elige jugador, estadística, línea y Más/Menos para montar tu pick y publicarlo. Con <button class="nx-link" type="button" data-nxv="planes">Pro</button> ves el % del modelo en cada línea.</p>' : "") +
       '<div id="nxQres"' + (pSel && !q ? " hidden" : "") + ">" + searchList() + '</div><div id="nxPl">' + playerHTML() + "</div>";
   }
   else if (view === "picks") {
+    h += jnHTML("nba");
     if (r < 1) h += lockHTML("Los 3 mejores picks de la noche están en Premium", "premium", "Uno por partido, donde el modelo ve más ventaja, con sus motivos.");
     else if (loading || (!T3 && !MVP)) h += '<p class="nx-mu">Cargando picks…</p>';
     else {
@@ -632,7 +636,7 @@ function renderApp() {
 }
 /* Comunidad va aparte en el menú: es la misma app, pero con su propia entrada */
 function nbaNavSync() {
-  const com = APP.tab === "nba" && grupoDe(view) === "com", mt = APP.tab === "nba" && view === "match", pl = APP.tab === "nba" && view === "planes";
+  const com = APP.tab === "nba" && grupoDe(view) === "com", mt = APP.tab === "nba" && grupoDe(view) === "millie", pl = APP.tab === "nba" && view === "planes";
   const n = document.querySelector('#sideNav [data-t="nba"]'), c = $("navComu");
   if (n) n.classList.toggle("on", APP.tab === "nba" && !com && !mt && !pl); if (c) c.classList.toggle("on", com);
   $("navMatch")?.classList.toggle("on", mt); $("navPlanes")?.classList.toggle("on", pl); }
@@ -1185,8 +1189,8 @@ async function exportarFoto(legs, cuota) {
 }
 
 /* ---------- NBA en 4 pestañas: Hoy · Análisis · Comunidad · Resultados ---------- */
-const GRUPOS = [["hoy", "Hoy", "court", ["hoy", "match", "picks", "directo"]], ["an", "Análisis", "bars", ["jugadores", "combi"]], ["com", "Comunidad", "chat", ["feed", "ranking"]], ["res", "Resultados", "check", ["resultados", "noticias"]]];
-const SUBTXT = { match: "Millie Match", perfil: "Mi perfil", hoy: "Partidos", picks: "Picks", directo: "En directo", jugadores: "Jugadores", combi: "Combinada", feed: "Publicaciones", ranking: "Ranking", resultados: "Del modelo", noticias: "Noticias" };
+const GRUPOS = [["hoy", "Hoy", "court", ["hoy", "directo", "noticias"]], ["millie", "Millie", "spark", ["match", "picks", "resultados"]], ["an", "Análisis", "bars", ["jugadores", "combi"]], ["com", "Comunidad", "chat", ["feed", "ranking"]]];
+const SUBTXT = { match: "Millie Match", perfil: "Mi perfil", hoy: "Partidos", picks: "Picks", directo: "En directo", jugadores: "Jugadores", combi: "Combinada", feed: "Publicaciones", ranking: "Ranking", resultados: "Su acierto", noticias: "Noticias" };
 const SUBIC = { match: "spark", perfil: "user", hoy: "court", picks: "star", directo: "live", jugadores: "search", combi: "target", feed: "chat", ranking: "trophy", resultados: "check", noticias: "news" };
 const ULTSUB = {};
 const grupoDe = v => v === "partido" ? "hoy" : v === "perfil" ? "com" : v === "admin" ? "admin" : (GRUPOS.find(g => g[3].includes(v)) || [""])[0];
@@ -1211,15 +1215,14 @@ function hoyHTML() {
   if (!NOT) loadNoticias();
   if (r >= 2 && !AN) loadAnalisis();
   if (!gs.length) return '<div class="nx-hello"><h3>Partidos de hoy</h3><p>' + (loading ? "Cargando…" : "Los partidos de esta noche aparecen cada tarde.") + "</p></div>";
-  let h = jnHTML("nba") + '<div class="nx-sec"><h3>Partidos de esta noche</h3><small>' + gs.length + " partido" + (gs.length > 1 ? "s" : "") + " · toca uno para verlo todo</small></div><div class=\"nx-games\">";
+  let h = ultimaHoraHTML() + '<div class="nx-sec"><h3>Partidos de esta noche</h3><small>' + gs.length + " partido" + (gs.length > 1 ? "s" : "") + " · toca uno para verlo todo</small></div><div class=\"nx-games\">";
   h += gs.map(p => { const V = p.visitante, L = p.local, a = p[V] || {}, b = p[L] || {}, g = LIVE[String(p.id)], pr = AN?.partidos?.[p.id]?.pred;
     const n = MVP ? (MVP.partidos[p.id] || []).length : 0, t3 = ((MVP || T3)?.top3 || []).some(k => k.partido === p.id), bj = bajasDe(p, V).b.length + bajasDe(p, L).b.length;
     const sc = g && g.estado !== "pre" ? [g.eq[V], g.eq[L]] : null;
     return '<button type="button" class="nx-game" style="--ca:' + esc(a.c1 || "#ff7a1a") + ";--cb:" + esc(b.c1 || "#ff7a1a") + '" data-nxgame="' + esc(p.id) + '" aria-label="' + esc((a.nombre || V) + " en " + (b.nombre || L)) + '">' +
       '<span class="tm" style="--c1:' + esc(a.c1) + '"><i>' + esc(V) + "</i><span>" + esc(a.nombre || V) + "<small>" + esc(a.record || "visitante") + "</small></span>" + (sc ? "<b>" + esc(sc[0]) + "</b>" : "") + "</span>" +
       '<span class="tm" style="--c1:' + esc(b.c1) + '"><i>' + esc(L) + "</i><span>" + esc(b.nombre || L) + "<small>" + esc(b.record || "local") + "</small></span>" + (sc ? "<b>" + esc(sc[1]) + "</b>" : "") + "</span>" +
-      '<span class="ft"><span>' + estadoTxt(p) + "</span>" + (pr ? "<span>Previsto " + pr.visit + "–" + pr.local + "</span>" : "") + (bj ? "<span>" + bj + " baja" + (bj > 1 ? "s" : "") + "</span>" : "") +
-      (n ? '<span class="pk">' + n + " pick" + (n > 1 ? "s" : "") + "</span>" : t3 ? '<span class="pk">' + IC("star", "sm") + " Top 3</span>" : "") + "</span></button>"; }).join("");
+      '<span class="ft"><span>' + estadoTxt(p) + "</span>" + (bj ? "<span>" + bj + " baja" + (bj > 1 ? "s" : "") + "</span>" : "") + "</span></button>"; }).join("");
   h += "</div>";
   if (r < 2) h += '<p class="nx-fine" style="margin-top:12px">Con <button class="nx-link" type="button" data-nxv="planes">Pro</button> cada partido trae marcador previsto, cara a cara, pista y proyecciones de todos los jugadores.</p>';
   return h; }
@@ -1263,7 +1266,7 @@ function mmCard(p, x) {
 function matchHTML() {
   if (!MATCH || mmAt !== (META?.fecha || fecha())) { loadMatch(); return '<p class="nx-mu">Cargando Millie Match…</p>'; }
   const gs = games(), H = MHIST, pr = H?.prueba, vi = H?.vivo;
-  let h = '<header class="mm-hero"><div class="mm-logo" aria-hidden="true">' + IC("spark") + '</div><div><h3>Millie Match</h3><p>Cómo cree Millie que va a quedar cada partido de esta noche: con el nivel de cada equipo, la pista, los viajes, los husos horarios, la altitud y el cansancio.</p></div></header>';
+  let h = ultimaHoraHTML() + '<header class="mm-hero"><div class="mm-logo" aria-hidden="true">' + IC("spark") + '</div><div><h3>Millie Match</h3><p>Cómo cree Millie que va a quedar cada partido de esta noche: con el nivel de cada equipo, la pista, los viajes, los husos horarios, la altitud y el cansancio.</p></div></header>';
   h += '<div class="mm-kpis">' + (vi && vi.n ? '<div><b>' + pctTxt(vi.g, vi.n) + "</b><span>ganadores acertados en directo · " + vi.g + " de " + vi.n + "</span></div>" : "") +
     (pr && pr.n ? '<div><b>' + pctTxt(pr.g, pr.n) + "</b><span>en la prueba con la temporada · " + pr.g + " de " + pr.n + " sin mirar el futuro</span></div>" : "") +
     (MRANK?.millie?.n ? '<div><b>' + MRANK.millie.g + "/" + MRANK.millie.n + "</b><span>Millie esta semana · ¿la ganas?</span></div>" : "") + "</div>";
@@ -1284,6 +1287,38 @@ async function mvtElegir(gid, w) {
   const f = META?.fecha || fecha(), prev = MVT[gid]; MVT[gid] = { ...(prev || {}), gid, w, uid: user.uid, fecha: f }; renderKeep();
   try { const F = await fs(); await F.setDoc(F.doc(APP.fbDb, "mvt", f + "_" + gid + "_" + user.uid), { uid: user.uid, fecha: f, gid: String(gid), w, creado: F.serverTimestamp() }); }
   catch (e) { console.error(e); if (prev) MVT[gid] = prev; else delete MVT[gid]; msg = "No se pudo guardar tu elección." + (String(e?.code || e).includes("permission") ? " Faltan las reglas nuevas de Firebase." : ""); renderKeep(); } }
+function ultimaHoraHTML() {   // cambios de última hora (bajas nuevas, picks cambiados) de los partidos de esta noche
+  if (!MATCH) { loadMatch(); return ""; }
+  const cs = (MATCH.cambios || []).filter(c => { const p = gameOf(c.gid); return p && !empezado(p); }).slice(-4).reverse();
+  if (!cs.length) return "";
+  return '<section class="uh" aria-label="Última hora"><p class="uh-k"><span class="uh-dot" aria-hidden="true"></span>Última hora</p><ul>' +
+    cs.map(c => "<li><time>" + esc(horaEs(c.f)) + "</time><span>" + esc(c.t) + "</span>" + (c.picks ? '<button type="button" class="nx-link" data-nxv="picks">ver picks</button>' : "") + "</li>").join("") + "</ul></section>"; }
+let APR = null, aprAt = 0;
+async function loadApr() { if (aprAt) return; aprAt = 1;
+  try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "millie", "aprendizaje")); APR = d.exists() ? JSON.parse(d.data().data) : {}; } catch (e) { APR = {}; }
+  if (APP.tab === "nba" && view === "resultados") renderKeep(); }
+const FNOM = { b2b: "2.º día seguido", "3en4": "3.er partido en 4 noches", prorroga: "prórroga la noche antes", km: "viaje (por cada 1.000 km)", huso: "cambio de hora (por huso)",
+  huso_este: "…si es hacia el este (extra)", altitud: "visitar Denver o Utah", altitud_b2b: "…y además 2.º día seguido", descanso: "2 o más días de descanso", bajas: "bajas (por cada punto que faltan)", polemica: "polémica en las noticias", rumores: "rumores de traspaso" };
+const SNOM = { pts: "Puntos", reb: "Rebotes", ast: "Asistencias", fg3m: "Triples", pra: "P+R+A", pr: "P+R", pa: "P+A", ra: "R+A", stl: "Robos", blk: "Tapones", stk: "Robos+Tapones" };
+function aciertoHTML() {   // "Así de lista es Millie": su acierto real y lo que ha aprendido (público)
+  if (!APR) loadApr(); if (!MATCH) loadMatch();
+  const vi = MHIST?.vivo, pr = MHIST?.prueba, t3 = HIST?.top3, A = APR || {};
+  let h = '<header class="mm-hero"><div class="mm-logo" aria-hidden="true">' + IC("spark") + '</div><div><h3>Así de lista es Millie</h3><p>Su acierto de verdad, sin maquillar, y lo que va aprendiendo. Todo lo que aprende se prueba antes con partidos pasados: si no mejora, no se usa.</p></div></header>';
+  h += '<div class="mm-kpis">' + (t3?.n ? "<div><b>" + pctTxt(t3.g, t3.n) + "</b><span>Top 3 de la noche · " + t3.g + " de " + t3.n + "</span></div>" : "") +
+    (HIST?.todos?.n ? "<div><b>" + pctTxt(HIST.todos.g, HIST.todos.n) + "</b><span>todos sus picks · " + HIST.todos.g + " de " + HIST.todos.n + "</span></div>" : "") +
+    (vi?.n ? "<div><b>" + pctTxt(vi.g, vi.n) + "</b><span>Millie Match en directo · " + vi.g + " de " + vi.n + " ganadores</span></div>" : pr?.n ? "<div><b>" + pctTxt(pr.g, pr.n) + "</b><span>Millie Match en la prueba con la temporada</span></div>" : "") + "</div>";
+  if (A.partidos) {
+    h += '<div class="nx-sec"><h3>Lo que ha aprendido</h3><small>con ' + A.partidos.toLocaleString("es-ES") + " partidos de " + esc((A.temporadas || []).join(", ")) + " · " + esc(fechaLarga((A.fecha || "").slice(0, 10))) + "</small></div>";
+    const cx = A.contexto;
+    if (cx?.factores) h += '<p class="nx-fine" style="margin:0 0 8px">Partidos · ' + (cx.adoptado ? '<b class="pos">en uso</b>: mejora el acierto de esta temporada' : "no mejora todavía en esta temporada, así que pesa lo mínimo") + '</p><ul class="apr-list">' +
+      Object.entries(cx.factores).filter(([k, v]) => v.casos > 0).map(([k, v]) => "<li><span>" + esc(FNOM[k] || k) + "</span><b class=\"" + (v.pts < 0 ? "neg" : "pos") + "\">" + (v.pts > 0 ? "+" : "−") + Math.abs(v.pts).toFixed(2).replace(".", ",") + " pts</b><small>± " + String(v.se).replace(".", ",") + " · " + v.casos + " casos</small></li>").join("") + "</ul>";
+    const jg = A.jugadores?.stats;
+    if (jg) h += '<p class="nx-fine" style="margin:14px 0 8px">Jugadores · cómo reparte minutos y tiros cuando falta alguien, cuánto varía cada estadística y lo fiables que son sus %:</p><ul class="apr-list">' +
+      Object.entries(jg).map(([s, v]) => "<li><span>" + esc(SNOM[s] || s) + "</span><b class=\"" + (v.adoptado ? "pos" : "") + "\">" + (v.adoptado ? "mejorado" : "igual") + "</b><small>error " + String(v.antes.mae).replace(".", ",") + " → " + String(v.despues.mae).replace(".", ",") + "</small></li>").join("") + "</ul>";
+  } else h += '<p class="nx-fine">Millie está descargando temporadas pasadas para aprender reglas generales (cansancio, viajes, bajas). Cuando termine, aquí verás lo que ha aprendido y si mejora.</p>';
+  const nt = A.noticias;
+  if (nt) h += '<p class="nx-fine" style="margin-top:12px">Noticias · ' + (nt.estado === "recogiendo" ? "lleva " + nt.dias + " días guardando titulares; con 21 medirá si la polémica o los rumores de traspaso cambian los partidos." : nt.estado === "medido" ? ["polemica", "rumores"].map(k => nt[k] ? (FNOM[k] + ": " + (nt[k].adoptado ? "cuenta" : "no se nota todavía")) : "").filter(Boolean).join(" · ") : "aún hay pocos casos para medirlo.") + "</p>";
+  return h + '<div class="nx-sec" style="margin-top:22px"><h3>Sus picks, día a día</h3></div>'; }
 function mmMini() {   // tarjeta de Inicio
   if (!MATCH) { loadMatch(); return ""; }
   const ps = games().filter(p => MATCH.partidos?.[p.id]); if (!ps.length) return "";
@@ -1819,7 +1854,7 @@ function hubHTML() {
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="feed">Ir a la comunidad →</button><button type="button" class="nx-link" data-nxv="ranking">Ranking</button></div></section>';
   h += "</div>";
   /* accesos */
-  const acc = [["live", "En directo", "v", "directo"], ["spark", "Millie Match", "v", "match"], ["news", "Noticias", "v", "noticias"], ["ball", "Picks", "v", "picks"], ["trophy", "Ranking", "v", "ranking"], ["wallet", "Mi bank", "tab", "home"]];
+  const acc = [["live", "En directo", "v", "directo"], ["spark", "Millie", "v", "match"], ["news", "Noticias", "v", "noticias"], ["ball", "Picks", "v", "picks"], ["trophy", "Ranking", "v", "ranking"], ["wallet", "Mi bank", "tab", "home"]];
   h += '<nav class="hb-acc" aria-label="Accesos rápidos">' + acc.map(([i, t, k, v]) => '<button type="button" data-nx' + k + '="' + v + '">' + IC(i) + "<span>" + t + "</span></button>").join("") + "</nav>";
   return h + "</div>";
 }

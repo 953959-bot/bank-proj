@@ -667,7 +667,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
         <p class="nav-label">NBA</p>
         <button class="nav-rect on" data-t="hub" title="Inicio"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span><span class="hide-col">Inicio</span></button>
         <button class="nav-rect nba-nav" data-t="nba" title="NBA: partidos, picks y análisis"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg></span><span class="hide-col">NBA</span></button>
-        <button class="nav-rect sec" id="navMatch" type="button" title="Millie Match: cómo cree Millie que quedará cada partido"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span><span class="hide-col">Millie Match</span></button>
+        <button class="nav-rect sec" id="navMatch" type="button" title="Millie: sus predicciones, sus picks y su acierto"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span><span class="hide-col">Millie</span></button>
         <button class="nav-rect" id="navComu" type="button" title="Comunidad: picks de la gente, ranking y perfiles"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="hide-col">Comunidad</span></button>
         <p class="nav-label">Mi bank</p>
         <button class="nav-rect" data-t="cal" title="Calendario de tu bank"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="hide-col">Calendario</span></button>
@@ -692,15 +692,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 
     <!-- Bloque inferior: Redes Sociales + Cuenta -->
     <div class="side-bottom">
-      <div class="social-box">
-        <div class="social-head">
-          <span style="display:flex;align-items:center;gap:5px"><svg class="ic sm" aria-hidden="true"><use href="#i-globe"/></svg> Redes</span>
-          <button class="s ghost" id="editSocialsBtn" style="padding:2px 6px;font-size:10px;display:flex" title="Configurar enlaces" aria-label="Configurar enlaces"><svg class="ic sm" aria-hidden="true"><use href="#i-pen"/></svg></button>
-        </div>
-        <div class="social-links" id="socialLinksBox">
-          <!-- Se rellena dinámicamente -->
-        </div>
-      </div>
+
 
       <button class="g-btn" id="googleLoginBtn" hidden title="Guardar en la nube con Google">
         <svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
@@ -1257,7 +1249,7 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     <button data-t="tools"><span><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></span>Herramientas</button>
     <button data-t="ladder"><span><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg></span>Escalera</button>
     <button data-t="cfg"><span><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>Ajustes</button>
-    <button id="moreMatch" type="button"><span><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span>Millie Match</button>
+    <button id="moreMatch" type="button"><span><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></span>Millie</button>
     <button id="morePlanes" type="button"><span><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>Planes</button>
     <a href="legal.html"><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span>Legal y ayuda</a>
   </div>
@@ -1482,7 +1474,7 @@ $("collapseBtn").onclick=()=>{
 };
 
 function renderSocials(){
-  const box=$("socialLinksBox");
+  const box=$("socialLinksBox"); if(!box)return;   /* la caja de redes del menú se quitó (16-dic) */
   const tk=(S.socials&&S.socials.tiktok||"").trim();
   const ig=(S.socials&&S.socials.insta||"").trim();
 
@@ -3090,7 +3082,7 @@ function showTab(t){
 }
 document.querySelectorAll("#sideNav .nav-rect[data-t]").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 $("goHistBtn").onclick=()=>showTab("history");
-$("editSocialsBtn").onclick=()=>showTab("cfg");
+if($("editSocialsBtn"))$("editSocialsBtn").onclick=()=>showTab("cfg");
 document.querySelectorAll("#per button").forEach(b=>b.onclick=()=>{per=b.dataset.p;render()});
 $("perMonth").onchange=e=>{per=e.target.value?"m:"+e.target.value:"all";render()};
 
