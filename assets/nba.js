@@ -575,10 +575,10 @@ function renderApp() {
     (COM ? '<div class="nx-stats"><div class="nx-stat"><b>' + (POSTS ? POSTS.filter(d => d.data.fecha === fecha()).length : "—") + '</b><span>picks publicados hoy</span></div><div class="nx-stat"><b>' + (RK?.usuarios?.length ?? "—") + '</b><span>tipsters en el ranking</span></div><div class="nx-stat hot"><b>✓</b><span>se corrigen solos</span></div></div></header>' :
     '<div class="nx-stats"><div class="nx-stat"><b>' + (META?.partidos ?? "—") + '</b><span>partidos</span></div><div class="nx-stat"><b>' + (META?.picks ?? "—") + '</b><span>picks del modelo</span></div>' +
     (HIST && HIST.dias ? '<div class="nx-stat hot"><b>' + pct(HIST.top3) + '</b><span>acierto Top 3</span></div>' : "") + (RK?.usuarios?.length ? '<div class="nx-stat"><b>' + RK.usuarios.length + "</b><span>tipsters en el ranking</span></div>" : "") + "</div></header>");
-  const g_ = grupoDe(view); if (g_ && g_ !== "admin") ULTSUB[g_] = view;
+  const g_ = grupoDe(view); if (COM && user && META) loadGordo(); if (g_ && g_ !== "admin") ULTSUB[g_] = view;
   if (!COM) h += '<nav class="nx-tabs nx-tabs4" role="tablist" aria-label="Secciones NBA">' + GRUPOS.filter(g => g[0] !== "com").map(([k, t, i]) => '<button type="button" role="tab" data-nxg="' + k + '" aria-selected="' + (g_ === k) + '">' + IC(i) + "<span>" + t + "</span></button>").join("") +
     (isAdm() ? '<button type="button" role="tab" data-nxv="admin" aria-selected="' + (view === "admin") + '">' + IC("shield") + "<span>Admin</span></button>" : "") + "</nav>";
-  h += '<div class="nx-body">';
+  h += '<div class="nx-body">' + (COM ? gordoMini() : "");
   { const x = diasPlan(); if (x && x.d <= 7) h += avisoPlanHTML("nba"); }
   const G_ = GRUPOS.find(x => x[0] === g_);
   if (G_) h += '<nav class="nx-subnav" aria-label="' + G_[1] + '">' + G_[3].concat(COM && user ? ["perfil"] : []).map(v => { const on = view === v || (v === "hoy" && view === "partido") || (v === "perfil" && view === "perfil" && perfilUid === user?.uid) || (v === "feed" && view === "perfil" && perfilUid !== user?.uid);
@@ -1193,11 +1193,11 @@ function hoyHTML() {
   if (!NOT) loadNoticias();
   if (r >= 2 && !AN) loadAnalisis();
   if (!gs.length) return '<div class="nx-hello"><h3>Partidos de hoy</h3><p>' + (loading ? "Cargando…" : "Los partidos de esta noche aparecen cada tarde.") + "</p></div>";
-  let h = '<div class="nx-sec"><h3>Partidos de esta noche</h3><small>' + gs.length + " partido" + (gs.length > 1 ? "s" : "") + " · toca uno para verlo todo</small></div><div class=\"nx-games\">";
+  let h = jnHTML("nba") + '<div class="nx-sec"><h3>Partidos de esta noche</h3><small>' + gs.length + " partido" + (gs.length > 1 ? "s" : "") + " · toca uno para verlo todo</small></div><div class=\"nx-games\">";
   h += gs.map(p => { const V = p.visitante, L = p.local, a = p[V] || {}, b = p[L] || {}, g = LIVE[String(p.id)], pr = AN?.partidos?.[p.id]?.pred;
     const n = MVP ? (MVP.partidos[p.id] || []).length : 0, t3 = ((MVP || T3)?.top3 || []).some(k => k.partido === p.id), bj = bajasDe(p, V).b.length + bajasDe(p, L).b.length;
     const sc = g && g.estado !== "pre" ? [g.eq[V], g.eq[L]] : null;
-    return '<button type="button" class="nx-game" data-nxgame="' + esc(p.id) + '" aria-label="' + esc((a.nombre || V) + " en " + (b.nombre || L)) + '">' +
+    return '<button type="button" class="nx-game" style="--ca:' + esc(a.c1 || "#ff7a1a") + ";--cb:" + esc(b.c1 || "#ff7a1a") + '" data-nxgame="' + esc(p.id) + '" aria-label="' + esc((a.nombre || V) + " en " + (b.nombre || L)) + '">' +
       '<span class="tm" style="--c1:' + esc(a.c1) + '"><i>' + esc(V) + "</i><span>" + esc(a.nombre || V) + "<small>" + esc(a.record || "visitante") + "</small></span>" + (sc ? "<b>" + esc(sc[0]) + "</b>" : "") + "</span>" +
       '<span class="tm" style="--c1:' + esc(b.c1) + '"><i>' + esc(L) + "</i><span>" + esc(b.nombre || L) + "<small>" + esc(b.record || "local") + "</small></span>" + (sc ? "<b>" + esc(sc[1]) + "</b>" : "") + "</span>" +
       '<span class="ft"><span>' + estadoTxt(p) + "</span>" + (pr ? "<span>Previsto " + pr.visit + "–" + pr.local + "</span>" : "") + (bj ? "<span>" + bj + " baja" + (bj > 1 ? "s" : "") + "</span>" : "") +
@@ -1205,6 +1205,72 @@ function hoyHTML() {
   h += "</div>";
   if (r < 2) h += '<p class="nx-fine" style="margin-top:12px">Con <button class="nx-link" type="button" data-nxv="planes">Pro</button> cada partido trae marcador previsto, cara a cara, pista y proyecciones de todos los jugadores.</p>';
   return h; }
+
+/* ---------- Jugador de la noche: el pick con más valor del modelo (nº 1 del Top 3) ---------- */
+function jnHTML(donde) {
+  const r = rk(), top = (MVP || T3)?.top3 || [];
+  let k = r >= 1 ? top[0] : null, p = k ? gameOf(k.partido) : null;
+  const tz = !k && META?.jugador_noche?.j ? META.jugador_noche : null;
+  if (!k && !tz) return "";
+  if (tz) p = gameOf(tz.partido);
+  const eq = k ? k.equipo : tz.eq, t = (p && p[eq]) || {}, nom = k ? k.jugador : tz.j, riv = p ? (eq === p.local ? p.visitante : p.local) : "";
+  const emp = p && empezado(p);
+  let h = '<section class="jn' + (donde === "hub" ? " hub" : "") + '" style="--c1:' + esc(t.c1 || COLOR_EQ[eq] || "#ff7a1a") + ";--c2:" + esc(t.c2 || "#0b0f1a") + '" aria-label="Jugador de la noche">' +
+    '<div class="jn-cromo" aria-hidden="true"><span class="jn-eq">' + esc(eq) + "</span><b>" + esc(ini(nom)) + '</b><span class="jn-st">★ Nº 1</span></div>' +
+    '<div class="jn-tx"><span class="jn-tag">' + IC("star", "sm") + " Jugador de la noche</span><h3>" + esc(nom) + "</h3><p>" + esc(t.nombre || eq) + (p ? " · vs " + esc(riv) + " · " + (emp ? estadoTxt(p) : esc(horaEs(p.hora))) : "") + "</p>";
+  if (k) {
+    h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" +
+      '<p class="jn-why">Proyección ' + k.proy + " · media " + k.temp + (k.minima ? " · rentable desde @" + Number(k.minima).toFixed(2) : "") + "</p>" +
+      '<div class="jn-acts"><button type="button" class="nx-btn" data-nxjn="' + esc(k.partido) + '">Ver el porqué</button>' + (emp ? "" : '<button type="button" class="nx-btn ghost" data-nxleg="' + esc(pickKey(k, p)) + '">🎲 Al boleto</button>') + "</div>";
+  } else h += '<p class="jn-lock">' + IC("lock", "sm") + " La línea, el % del modelo y el porqué, con Premium.</p>" +
+    '<div class="jn-acts"><button type="button" class="nx-btn gold" data-nxv="planes">Desbloquear con Premium</button></div>';
+  return h + "</div></section>"; }
+
+/* ---------- El pick más gordo de la última jornada: animación una vez al día ---------- */
+let GORDO = null, gordoAt = "";
+const diaAntes = f => { const d = new Date(f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+async function loadGordo() {
+  if (!user || !APP.fbDb) return; const f = diaAntes(META?.fecha || fecha()); if (gordoAt === f) return; gordoAt = f;
+  try { const F = await fs(), s = await F.getDocs(F.query(F.collection(APP.fbDb, "posts"), F.where("fecha", "==", f), F.limit(300)));
+    const ok = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.estado === "G" && x.legs?.length && x.legs.every(l => l.t !== "libre"));
+    const val = x => Number(x.cuota_final || x.cuota || 0);
+    ok.sort((a, b) => val(b) - val(a) || (b.legs.length - a.legs.length));
+    GORDO = ok[0] && val(ok[0]) > 1 ? { ...ok[0], fecha: f, n: ok.length } : null;
+  } catch (e) { console.error(e); GORDO = null; }
+  if (GORDO) { renderHub(); if (APP.tab === "nba" && grupoDe(view) === "com") renderApp();
+    const k = "rt-gordo-" + user.uid + "-" + f; let visto = false; try { visto = !!localStorage.getItem(k); localStorage.setItem(k, "1"); } catch (e) {}
+    if (!visto) setTimeout(gordoShow, 900); } }
+function gordoMini() {   // franja en Comunidad e Inicio para volver a verlo
+  if (!GORDO) return ""; const g = GORDO, nom = (PERF[g.uid]?.nombre || g.nombre || "Alguien");
+  return '<button type="button" class="gd-mini" data-nxgordo="1">' + IC("trophy", "sm") + ' <span><b>Pick más gordo de anoche:</b> ' + esc(nom) + " · @" + Number(g.cuota_final || g.cuota).toFixed(2) + "</span><i>ver ▸</i></button>"; }
+function gordoShow() {
+  if (!GORDO || $("gdBox")) return; const g = GORDO, yo = user && g.uid === user.uid, nom = PERF[g.uid]?.nombre || g.nombre || "Alguien";
+  const cu = Number(g.cuota_final || g.cuota), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const legs = g.legs.map(l => '<li><b>' + esc(l.j) + "</b> " + (l.lado === "MÁS" ? "más" : "menos") + " de " + esc(String(l.linea)) + " " + esc(statTxt(l.st)) + (l.r === "G" ? ' <span class="pos">✓</span>' : "") + "</li>").join("");
+  const box = document.createElement("div"); box.id = "gdBox"; box.className = "gd" + (quieto ? " quieto" : "");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "gdT");
+  box.innerHTML = '<canvas class="gd-cf" aria-hidden="true"></canvas><div class="gd-card"><div class="gd-rays" aria-hidden="true"></div>' +
+    '<p class="gd-k">' + esc(fechaLarga(g.fecha)) + '</p><h2 id="gdT">' + (yo ? "¡El pick más gordo fue el tuyo!" : "El pick más gordo de anoche") + "</h2>" +
+    '<div class="gd-av">' + uav(nom, PERF[g.uid]?.foto || g.foto || "", "gd-uav", g.uid) + '<span class="gd-cup" aria-hidden="true">' + IC("trophy") + "</span></div>" +
+    '<p class="gd-n">' + esc(nom) + vb(g.uid) + '</p><div class="gd-cu"><span>cuota</span><b data-to="' + cu.toFixed(2) + '">' + (quieto ? cu.toFixed(2) : "1.00") + "</b></div>" +
+    '<ul class="gd-legs">' + legs + "</ul><p class=\"gd-s\">" + (g.legs.length > 1 ? (g.tipo === "escalera" ? "Escalera" : "Combinada de " + g.legs.length) + " · " : "") + "acertado entre " + g.n + " pick" + (g.n > 1 ? "s" : "") + " ganadores de la comunidad · se corrigen solos</p>" +
+    '<div class="gd-acts"><button type="button" class="nx-btn gold" data-gd="perfil">Ver su perfil</button><button type="button" class="nx-btn ghost" data-gd="x">Cerrar</button></div></div>';
+  document.body.appendChild(box); const prevF = document.activeElement;
+  const cerrar = () => { box.classList.add("out"); setTimeout(() => box.remove(), 250); if (prevF && prevF.focus) prevF.focus(); };
+  box.addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (e.target === box) return cerrar(); if (!b) return;
+    if (b.dataset.gd === "perfil") { cerrar(); NAV.length = 0; openNba(); loadPerfil(g.uid); } else cerrar(); });
+  box.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+  setTimeout(() => box.querySelector("[data-gd=x]")?.focus(), 50);
+  if (quieto) return;
+  const n = box.querySelector(".gd-cu b"), t0 = performance.now();   // la cuota sube de 1.00 hasta la final
+  const sube = t => { const x = Math.min(1, (t - t0 - 500) / 1400); if (x > 0) n.textContent = (1 + (cu - 1) * (1 - Math.pow(1 - x, 3))).toFixed(2); if (x < 1 && box.isConnected) requestAnimationFrame(sube); };
+  requestAnimationFrame(sube);
+  const cv = box.querySelector(".gd-cf"), cx = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight;   // confeti
+  const col = ["#ff7a1a", "#fbbf24", "#34d399", "#ffffff", "#60a5fa"], P = Array.from({ length: 160 }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .42, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 11, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, c: col[Math.floor(Math.random() * 5)] }));
+  const t1 = performance.now(), cae = t => { cx.clearRect(0, 0, W, H);
+    for (const q of P) { q.vy += .32; q.vx *= .985; q.x += q.vx; q.y += q.vy; q.r += q.vr; cx.save(); cx.translate(q.x, q.y); cx.rotate(q.r); cx.fillStyle = q.c; cx.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); cx.restore(); }
+    if (t - t1 < 4200 && box.isConnected) requestAnimationFrame(cae); else cx.clearRect(0, 0, W, H); };
+  requestAnimationFrame(cae); }
 
 /* ---------- Escalera NBA: varias líneas del mismo jugador, cada una es una apuesta aparte ----------
    La 1ª línea cubre todo el presupuesto (si solo sale esa, no pierdes) y el resto se reparte
@@ -1622,7 +1688,7 @@ function hubHTML() {
   h += '<header class="hb-top">' + (user ? uav(PERFIL?.nombre || user.displayName, PERFIL?.foto || user.photoURL, "hb-av", user.uid) : '<span class="hb-logo">' + IC("ball") + "</span>") +
     '<div class="hb-hi"><h2>' + (user ? saludo + ", " + esc(nom) : "Millie Picks") + "</h2><p>" + (user ? '<span class="nx-plan ' + role + '">' + planName(role) + "</span> " + lv.n[1] + " · " + (rr?.pts || 0) + " pts" : "Picks NBA, análisis, comunidad y tu bank en una sola cuenta") + "</p></div>" +
     (user ? '<button type="button" class="nx-btn ghost sm" data-nxuser="' + esc(user.uid) + '">' + IC("user") + " Mi perfil</button>" : '<button type="button" class="nx-btn" data-nxlogin="1">Entrar con Google</button>') + "</header>";
-  h += avisoPlanHTML("hub");
+  h += avisoPlanHTML("hub") + gordoMini() + jnHTML("hub"); if (user && META) loadGordo();
   if (!user) h += '<p class="hb-note">Con tu cuenta de Google entras a todo: tus picks, la comunidad, tu plan y tu bank, en cualquier dispositivo.</p>';
   h += '<div class="hb-grid">';
   /* Esta noche */
@@ -1670,7 +1736,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
+const SEL = "[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -1694,6 +1760,8 @@ function onClick(e) {
   else if (d.nxadd) { const a = d.nxadd.split("|"), lado = a.pop(), s = +a.pop(), leg = legFromSearch(a.join("|"), s, lado); if (leg) toggleLeg(leg); }
   else if (d.nxslip) { slipOpen = !slipOpen; renderApp(); }
   else if (d.nxlad) ladAccion(d.nxlad);
+  else if (d.nxgordo) gordoShow();
+  else if (d.nxjn) { NAV.length = 0; anSel = d.nxjn; view = "partido"; anEq = ""; anTab = FT_OK().includes("picks") ? "picks" : "resumen"; openNba(); renderApp(); appEl.scrollIntoView({ block: "start" }); }
   else if (d.nxaviso) { try { localStorage.setItem(d.nxaviso, "1"); } catch (er) {} renderHub(); renderApp(); }
   else if (d.nxladl) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_) { const [i, dd] = d.nxladl.split("|").map(Number), L = S_.L;
       const nv = Math.max(.5, L[i] + dd); if ((i === 0 || nv > L[i - 1]) && (i === L.length - 1 || nv < L[i + 1])) { L[i] = nv; renderKeep(); } } }
