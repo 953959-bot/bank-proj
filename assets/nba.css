@@ -730,3 +730,10 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 @media(max-width:700px){.nx-cb{grid-template-columns:1fr}.nx-cb-main .tx strong{font-size:32px}}
 .nx-hist span{height:96px!important}
 @media(max-width:700px){.nx-subtabs button span{display:inline!important;font-size:11px}.nx-subtabs button{flex:0 0 auto!important;flex-direction:column;gap:2px;min-height:52px;padding:0 12px!important}.nx-subtabs button .ic+.ic,.nx-subtabs button span+.ic{position:absolute;margin:-30px 0 0 26px;width:11px;height:11px}.nx-subtabs button{position:relative}}
+
+/* ---------- confirmación +18 ---------- */
+.nx-edad p{margin:0;color:#c8d0df;font-size:14px;line-height:1.5}
+.nx-edad .ck{display:flex;gap:10px;align-items:center;background:#111723;border:1px solid #26314a;border-radius:12px;padding:12px;font-size:15px;cursor:pointer}
+.nx-edad .ck input{width:20px;height:20px;accent-color:#ff7a1a}
+.nx-edad a{color:#ffb067}
+.nx-edad .nx-btn:disabled{opacity:.5;cursor:not-allowed}

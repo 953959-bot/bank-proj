@@ -716,9 +716,29 @@ window.nbaAuth = async u => {
 };
 
 /* ---------- publicar y seguir ---------- */
+/* ---------- mayoría de edad: se confirma una vez, antes de publicar, editar el perfil o activar un plan ---------- */
+function mayorOk() {
+  if (!user || (PERFIL && PERFIL.mayor18)) return Promise.resolve(true);
+  return new Promise(res => {
+    const old = $("nxEdad"); if (old) old.remove();
+    const box = document.createElement("div"); box.id = "nxEdad"; box.className = "nx-fotobox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nxEdadT");
+    box.innerHTML = '<form class="in nx-edad"><div class="hd"><b id="nxEdadT">Solo para mayores de 18 años</b></div><p>RiskTracker trata sobre apuestas deportivas. Para publicar en la comunidad, editar tu perfil o activar un plan tienes que ser mayor de edad.</p>' +
+      '<label class="ck"><input type="checkbox" id="nxEdadCk" required><span>Confirmo que tengo <b>18 años o más</b>.</span></label><p class="nx-fine">Si las apuestas te están causando problemas, pide ayuda en <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a>.</p>' +
+      '<div class="nx-acts"><button type="submit" class="nx-btn" id="nxEdadOk" disabled>Confirmar</button><button type="button" class="nx-btn ghost" data-edad="no">Ahora no</button></div></form>';
+    document.body.appendChild(box);
+    const ck = $("nxEdadCk"), ok = $("nxEdadOk"); ck.focus();
+    ck.addEventListener("change", () => { ok.disabled = !ck.checked; });
+    const fin = v => { box.remove(); res(v); };
+    box.querySelector("[data-edad=no]").addEventListener("click", () => { msg = msgCfg = "Para eso tienes que confirmar que eres mayor de 18 años."; renderAll(); fin(false); });
+    box.addEventListener("keydown", e => { if (e.key === "Escape") box.querySelector("[data-edad=no]").click(); });
+    box.querySelector("form").addEventListener("submit", async e => { e.preventDefault(); if (!ck.checked) return; ok.disabled = true;
+      try { const F = await fs(); await F.updateDoc(F.doc(APP.fbDb, "perfiles", user.uid), { mayor18: F.serverTimestamp() }); PERFIL = PERFIL || {}; PERFIL.mayor18 = true; fin(true); }
+      catch (er) { console.error(er); ok.disabled = false; ok.textContent = "No se pudo guardar. Reintentar"; } });
+  }); }
 async function publicar(legs) {
   if (!user) { msg = "Entra con Google para publicar."; renderApp(); APP.login(); return; }
   if (!legs.length || busy) return;
+  if (!(await mayorOk())) return;
   if (legs.some(l => l.t === "libre" && (malo(l.d) || malo(l.ev)))) { msg = "Ese texto no está permitido en la comunidad. Cámbialo para publicar."; renderApp(); return; }
   if (legs.some(l => l.t === "libre" && !String(l.d || "").trim())) { msg = "Escribe el pick de cada selección."; renderApp(); return; }
   if (legs.some(l => empezado(gameOf(l.gid)))) { msg = "Hay una selección de un partido que ya ha empezado: quítala para publicar."; renderApp(); return; }
@@ -812,6 +832,7 @@ function setLine(v, full) {
 /* ---------- pagos y códigos ---------- */
 async function subscribe(plan) {
   if (!user) { msg = msgCfg = "Primero entra con tu cuenta de Google."; renderAll(); await APP.login(); return; }
+  if (!(await mayorOk())) return;
   if (stripeRole) return portal();
   const price = { premium: CFG.premiumPrice, pro: CFG.proPrice, mvp: CFG.mvpPrice }[plan];
   if (!price) { msg = msgCfg = "Los pagos aún no están activos. Si tienes un código, canjéalo en Ajustes."; renderAll(); return; }
@@ -834,6 +855,7 @@ async function portal() {
 }
 async function redeem(e) {
   e.preventDefault();
+  if (!(await mayorOk())) return;
   const code = $("nbCodeIn").value.trim().toUpperCase().replace(/\s+/g, "");
   const say = t => { msgCfg = t; renderCfg(); };
   if (!code) return;
@@ -936,6 +958,7 @@ async function fotoSegura(img) {   // detector de desnudos en el propio navegado
   const pr = await NSFW.classify(img), v = k => (pr.find(x => x.className === k) || {}).probability || 0;
   return v("Porn") + v("Hentai") < 0.35 && v("Sexy") < 0.6; }
 async function subirFoto(file) {
+  if (!(await mayorOk())) return;
   if (!file || !user) return;
   if (!/^image\//.test(file.type)) { msg = "Elige una imagen."; renderApp(); return; }
   msg = "Revisando la foto…"; renderApp();
@@ -951,6 +974,7 @@ async function subirFoto(file) {
   } catch (err) { console.error(err); msg = "No se pudo subir la foto."; renderApp(); } }
 async function guardarPerfil(e) {
   e.preventDefault(); if (!user) return;
+  if (!(await mayorOk())) return;
   const nombre = $("nxNameIn").value.trim().slice(0, 30), x = $("nxXIn").value.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").slice(0, 15);
   if (!nombre) return;
   if (malo(nombre)) { msg = "Ese nombre no está permitido. Elige otro."; renderApp(); return; }
