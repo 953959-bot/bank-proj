@@ -24,7 +24,7 @@ const STATS_BASE = [["pts", "Puntos", 19.5], ["reb", "Rebotes", 5.5], ["ast", "A
   ["stl", "Robos", 0.5], ["blk", "Tapones", 0.5], ["stk", "Robos+Tapones", 1.5]];
 const RANK = { "": 0, premium: 1, pro: 2, mvp: 3 };
 const BANK_T = ["home", "main", "history", "stats", "roi", "tools", "cal", "ladder"];
-const NIVELES = [[0, "Novato", "🌱"], [100, "Aficionado", "🏀"], [300, "Tipster", "🎯"], [750, "Pro", "⭐"], [1500, "Élite", "💎"], [3000, "Leyenda", "👑"]];
+const NIVELES = [[0, "Novato", ""], [100, "Aficionado", ""], [300, "Tipster", ""], [750, "Pro", ""], [1500, "Élite", ""], [3000, "Leyenda", ""]];
 const MEDALLAS = { racha5: ["🔥", "Racha de 5 aciertos"], pct60: ["🎯", "60 % de acierto en 30 días (mín. 20 picks)"], uds10: ["💰", "+10 unidades"], nba100: ["🏀", "100 picks NBA corregidos"], invita3: ["🤝", "3 amigos suscritos"] };
 const nivel = pts => { let n = NIVELES[0], sig = null; for (let i = 0; i < NIVELES.length; i++) if ((pts || 0) >= NIVELES[i][0]) { n = NIVELES[i]; sig = NIVELES[i + 1] || null; } return { n, sig }; };
 /* Filtro de contenido: nombres y textos racistas, sexuales o insultos. Lo mismo se revisa cada mañana en el servidor. */
@@ -183,7 +183,7 @@ function slipBar() { const c = slipCalc();
 function slipSum() { const c = slipCalc();
   if (slip.some(l => l.lad)) return '<p class="nx-fine" style="margin:0">Cada línea es una apuesta aparte con su importe. Se publica como escalera, sin cuota total.</p>';
   if (!c.known) return '<div class="nx-ssum two"><div><b>' + (c.all ? c.oT.toFixed(2) : "—") + "</b>cuota total</div><div><b>" + slip.length + "</b>selecciones</div></div>" +
-    (rk() < 2 ? '<p class="nx-fine" style="margin:8px 0 0">🔒 El % del modelo de cada selección está en <button class="nx-link" type="button" data-nxv="planes">Pro</button>.</p>' : "");
+    (rk() < 2 ? '<p class="nx-fine" style="margin:8px 0 0">El % del modelo de cada selección está en <button class="nx-link" type="button" data-nxv="planes">Pro</button>.</p>' : "");
   return '<div class="nx-ssum"><div><b style="color:' + pcol(c.pM) + '">' + (c.pM * 100).toFixed(1) + "%</b>prob. del modelo</div><div><b>" + (1 / c.pM).toFixed(2) + "</b>cuota justa</div><div><b>" + (c.all ? c.oT.toFixed(2) : "—") + "</b>tu cuota total</div>" +
     "<div><b class=\"" + (c.ev === null ? "" : c.ev > 0 ? "pos" : "neg") + '">' + (c.ev === null ? "—" : (c.ev > 0 ? "+" : "") + (c.ev * 100).toFixed(1) + "%") + "</b>valor (ajustado)</div></div>" +
     (c.all ? "" : '<p class="nx-fine" style="margin:8px 0 0">Pon la cuota de tu casa en cada selección y calculo la cuota total y si tiene valor.</p>'); }
@@ -199,7 +199,7 @@ function slipHTML() {
       return '<li class="nx-leg' + (lv ? " lv-" + lv.est : "") + '" style="--c1:' + esc(t ? t.c1 : "#334155") + '"><div class="nx-av" aria-hidden="true">' + esc(ini(l.j)) + "</div><div class=\"t\">" + lvTxt + "<b>" + esc(l.j) + "</b> · " + ladoTxt(l.lado).toLowerCase() + " de " + l.linea + " " + esc(statTxt(l.st)) +
         "<small>" + esc(l.b + " @ " + l.a) + (typeof l.p === "number" ? ' · prob. <b style="color:' + pcol(l.p) + '">' + Math.round(l.p * 100) + "%</b> · rentable desde @" + (1.05 / l.p).toFixed(2) : "") + (l.casa ? " · " + esc(l.casa) : "") + (l.lad && l.stake ? " · meter " + eur(l.stake) : "") + "</small></div>" +
         '<input class="nx-lo" data-li="' + i + '" type="number" min="1.01" step="0.01" inputmode="decimal" placeholder="Cuota" aria-label="Cuota de ' + esc(l.j) + '" value="' + esc(l.o) + '"><button type="button" class="nx-x" data-nxrm="' + i + '" aria-label="Quitar">✕</button></li>'; }).join("") + "</ul>" +
-      '<div id="nxSlipSum">' + slipSum() + "</div>" + slipWarn().map(w => '<p class="nx-warn">⚠️ ' + w + "</p>").join("") +
+      '<div id="nxSlipSum">' + slipSum() + "</div>" + slipWarn().map(w => '<p class="nx-warn">' + w + "</p>").join("") +
       '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn gold" type="button" data-nxpub="1">Publicar en la comunidad</button><button class="nx-btn" type="button" data-nxcombi="1">Apuntar en mi bank</button><button class="nx-btn ghost" type="button" data-nxfoto="slip">' + IC("camera", "sm") + ' Exportar foto</button><button class="nx-btn ghost sm" type="button" data-nxclear="1">Vaciar</button></div>' + (slip.filter(l => l.t !== "libre").length >= 2 && !slip.some(l => l.lad) ? '<p style="margin:10px 0 0"><button class="nx-btn sm" type="button" data-nxv="combi">' + IC("target", "sm") + " Analizar la combinada con el modelo</button></p>" : "") + '' +
       '<p class="nx-fine" style="margin:10px 0 0">' + (verificable(slip) ? "Los picks NBA se corrigen solos cada mañana y cuentan para el ranking y tus puntos. Si un jugador no juega, la selección es nula." : "Los picks de otros deportes se publican como <b>sin verificar</b>: se ven en la comunidad pero no cuentan para el ranking ni los puntos (solo los NBA se corrigen solos).") + "</p></div>";
   }
@@ -222,7 +222,7 @@ function ringBig(p, lbl) { const r = 48, c = 2 * Math.PI * r;
 function sidesHTML(p, r, s) {
   const [sk, nombre] = STATS_BASE[s], line = lineOf(p, r, s), pr = hasProj(r) ? probs(r[4][s], line, s) : null, key = plKey(p, r) + "|" + s;
   const card = lado => { const pp = pr ? (lado === "MÁS" ? pr.over : pr.under) : null, on = legOn(legId(p.id, r[0], sk, lado), line);
-    return '<div class="nx-side-c' + (on ? " on" : "") + (pp !== null && pp >= .5 ? " fav" : "") + (pp === null ? " np" : "") + '">' + (pp !== null ? ringBig(pp, ladoTxt(lado)) : '<div class="nx-ring big nx-lk" aria-hidden="true">🔒<small>% en Pro</small></div>') +
+    return '<div class="nx-side-c' + (on ? " on" : "") + (pp !== null && pp >= .5 ? " fav" : "") + (pp === null ? " np" : "") + '">' + (pp !== null ? ringBig(pp, ladoTxt(lado)) : '<div class="nx-ring big nx-lk" aria-hidden="true">'+IC("lock")+'<small>% en Pro</small></div>') +
       '<div class="tx"><span>' + ladoTxt(lado).toUpperCase() + " DE</span><strong>" + line + "</strong><em>" + esc(nombre.toLowerCase()) + "</em>" + (pp !== null ? "<small>rentable desde <b>@" + (1.05 / Math.max(pp, .01)).toFixed(2) + "</b> · justa " + (1 / Math.max(pp, .01)).toFixed(2) + "</small>" : "") + "</div>" +
       '<button type="button" class="nx-btn ' + (on ? "" : "ghost ") + 'sm" data-nxadd="' + esc(key + "|" + lado) + '" aria-pressed="' + on + '">' + (on ? "✓ En tu boleto" : "＋ Añadir al boleto") + "</button></div>"; };
   return card("MÁS") + card("MENOS"); }
@@ -257,7 +257,7 @@ function playerHTML() {
   h += '<div class="nx-chips nx-chips-big" role="group" aria-label="Estadística">' + STATS_BASE.slice(0, nSt()).map((x, i) => '<button type="button" data-nxps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(x[1]) + "</button>").join("") + "</div>";
   h += '<div class="nx-big"><div class="nx-big-top">' + (pj ? '<div class="nx-proj"><span>Proyección de ' + esc(nombre.toLowerCase()) + "</span><b>" + r[4][s].toFixed(1) + "</b><small>8 de cada 10 noches, entre " + quant(r[4][s], s, .1) + " y " + quant(r[4][s], s, .9) + "</small>" +
       (k ? '<span class="nx-tag gold">⭐ Pick del modelo: ' + ladoTxt(k.lado).toLowerCase() + " de " + k.linea + "</span>" : "") + (FIAB_BAJA[sk] ? '<span class="nx-tag">el modelo falla más en esta estadística</span>' : "") + "</div>"
-      : '<div class="nx-proj"><span>' + esc(nombre) + '</span><b style="font-size:40px">Tu pick</b><small>Elige la línea de tu casa y si crees que hará más o menos.</small><button class="nx-tag gold nx-tagbtn" type="button" data-nxv="planes">🔒 Proyección y % del modelo con Pro</button></div>') +
+      : '<div class="nx-proj"><span>' + esc(nombre) + '</span><b style="font-size:40px">Tu pick</b><small>Elige la línea de tu casa y si crees que hará más o menos.</small><button class="nx-tag gold nx-tagbtn" type="button" data-nxv="planes">Proyección y % del modelo con Pro</button></div>') +
     '<div class="nx-lnbox"><label for="nxLiBig">Línea de tu casa</label><div class="nx-step"><button type="button" data-nxstep="-1" aria-label="Bajar línea">−</button><input id="nxLiBig" class="nx-li" type="number" step="1" min="0.5" inputmode="decimal" value="' + lineOf(p, r, s) + '"><button type="button" data-nxstep="1" aria-label="Subir línea">+</button></div><small>Pon la línea que ves en tu casa de apuestas</small></div></div>' +
     '<div class="nx-sides" id="nxSides">' + sidesHTML(p, r, s) + '</div><div id="nxDistBox">' + distHTML(p, r, s) + "</div>" + (k ? spark(k) : "") + "</div>";
   h += '<div id="nxLad">' + ladHTML(p, r, s) + "</div>";
@@ -274,7 +274,7 @@ function spark(k) { const mx = Math.max(k.linea * 1.5, ...k.ult5.map(u => u.v), 
     return "<div><em>" + u.v + '</em><span class="bx"><u style="height:' + Math.max(u.v / mx * 100, 4) + "%;background:" + (ok ? "var(--nx-g)" : "var(--nx-r)") + '"></u><s style="bottom:' + (k.linea / mx * 100) + '%"></s></span>' + esc(u.rival) + "</div>"; }).join("") + "</div></div>"; }
 const cuotasLinea = k => (k.cuotas || []).filter(c => c.linea === k.linea && c.lado === k.lado).sort((a, b) => b.cuota - a.cuota);
 function oddsInfo(k) {   // sin cuotas de casas: la mínima a partir de la cual el pick tiene valor
-  return '<div class="nx-odds nx-min"><span class="c">Rentable desde <b>@' + k.minima.toFixed(2) + '</b></span><span>Si tu casa paga más, tiene valor · justa ' + k.justa.toFixed(2) + "</span></div>"; }
+  return '<p class="nx-min2">Merece la pena si tu casa paga <b>@' + k.minima.toFixed(2) + "</b> o más</p>"; }
 function card(k, i, p, showGame) { const t = p[k.equipo] || {}, key = pickKey(k, p), on = legOn(legFromPick(k, p).id, k.linea);
   const ab = WHY.has(key), est = k.estado;
   const estH = est === "confirmado" ? '<p class="nx-est-p ok">' + IC("check", "sm") + " Confirmado " + (k.con_tit ? "con los titulares" : "con el último parte") + (k.prob_def ? " · ahora " + Math.round(k.prob_def * 100) + " %" : "") + "</p>"
@@ -282,10 +282,10 @@ function card(k, i, p, showGame) { const t = p[k.equipo] || {}, key = pickKey(k,
     : est === "nuevo" ? '<p class="nx-est-p nw">' + IC("bolt", "sm") + " Nuevo " + (k.con_tit ? "con los titulares" : "con el último parte") + "</p>" : "";
   return '<article class="nx-pick' + (ab ? " open" : "") + (est === "retirado" ? " retirado" : "") + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
     '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + esc(ini(k.jugador)) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
-    estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
-    '<div class="nx-facts"><div><b>' + k.proy + "</b>proyección</div><div><b>" + k.temp + "</b>media temporada</div><div><b>" + Math.round(k.prob_casa * 100) + "%</b>casa (estimada)</div></div>" +
+    estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
+    '<dl class="nx-facts2"><div><dt>Proyección</dt><dd>' + k.proy + "</dd></div><div><dt>Su media</dt><dd>" + k.temp + "</dd></div><div><dt>La casa da</dt><dd>" + Math.round(k.prob_casa * 100) + " %</dd></div></dl>" +
     casasHTML(k) + oddsInfo(k) + riesgoHTML(k, p) +
-    '<div class="nx-acts"><button class="nx-btn" type="button" data-nxbet="' + esc(key) + '">Apuntar en mi bank</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "✓ En tu boleto" : "Al boleto") + '</button><button class="nx-btn ghost sm" type="button" data-nxwhy="1" aria-expanded="' + ab + '">' + IC("bars", "sm") + (ab ? " Ocultar" : " Análisis") + "</button>" + (showGame && rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxgo="' + esc(p.id) + '">Partido</button>' : "") + "</div>" +
+    '<div class="nx-acts"><button class="nx-btn" type="button" data-nxbet="' + esc(key) + '">Apuntar en mi bank</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "En tu boleto" : "Al boleto") + '</button><button class="nx-btn ghost sm" type="button" data-nxwhy="1" aria-expanded="' + ab + '">' + (ab ? "Ocultar el porqué" : "Ver el porqué") + "</button>" + (showGame && rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxgo="' + esc(p.id) + '">Partido</button>' : "") + "</div>" +
     '<div class="nx-why">' + (ab ? pickAnalisisHTML(k, p) : "") + "</div></article>"; }
 /* análisis de un pick, dentro de su tarjeta: últimos 10, por qué, cara a cara con el rival y motivos */
 const WHY = new Set();
@@ -344,7 +344,7 @@ function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = 
 /* ---------- planes y candados ---------- */
 const PLANES = {
   premium: { n: "Premium", precio: () => CFG.premiumLabel, items: ["Tu <b>bank</b> completo: apuntar apuestas, historial, números, calendario…", "Los <b>3 mejores picks</b> de cada noche", "Resultados del modelo, día a día"] },
-  pro: { n: "Pro", precio: () => CFG.proLabel, items: ["Todo lo de Premium", "Cada partido: forma, H2H, bajas y proyecciones", "📊 <b>Análisis</b>: ritmo, defensa del triple, efecto estrella y quién defiende a quién", "Buscador con el <b>% de cada línea</b> y la cuota mínima rentable", "<b>Sin anuncios</b>"] },
+  pro: { n: "Pro", precio: () => CFG.proLabel, items: ["Todo lo de Premium", "Cada partido: forma, H2H, bajas y proyecciones", "<b>Análisis</b>: ritmo, defensa del triple, efecto estrella y quién defiende a quién", "Buscador con el <b>% de cada línea</b> y la cuota mínima rentable", "<b>Sin anuncios</b>"] },
   mvp: { n: "MVP", precio: () => CFG.mvpLabel, items: ["Todo lo de Pro", "<b>Todos los picks</b> recomendados, con motivos", "Apuntar cualquier pick en tu bank con un toque"] } };
 function plansHTML(desde) {
   const min = Math.max(rk() + 1, RANK[desde || "premium"] || 1);
@@ -393,7 +393,7 @@ function resultsHTML() {
     return '<div><b style="color:var(--nx-ink)">' + d.g + "/" + d.n + '</b><u style="height:' + Math.max(p * 80, 4) + "px;background:" + (p >= .55 ? "var(--nx-g)" : p >= .45 ? "var(--nx-gold)" : "var(--nx-r)") + '"></u>' + esc(fechaCorta(d.fecha)) + "</div>"; }).join("") + "</div>";
   const ps = HIST.por_estadistica || {};
   h += '<div class="nx-sec" style="margin-top:22px"><h3>Por estadística</h3></div><div class="nx-bars">' + Object.entries(ps).filter(([, b]) => b.n).map(([s, b]) => '<div><span>' + esc(s) + '</span><i><u style="width:' + (b.pct * 100) + '%"></u></i><b>' + Math.round(b.pct * 100) + "% <small class=\"nx-mu\">(" + b.n + ")</small></b></div>").join("") + "</div>";
-  if (u[0]) { const d = u[0], ic = r => r === "G" ? "✅" : r === "P" ? "❌" : "➖", lista = role === "mvp" ? d.picks : d.picks.filter(e => e.t);
+  if (u[0]) { const d = u[0], ic = r => r === "G" ? "✓" : r === "P" ? "✗" : "–", lista = role === "mvp" ? d.picks : d.picks.filter(e => e.t);
     h += '<div class="nx-sec" style="margin-top:22px"><h3>' + esc(fechaLarga(d.fecha)) + "</h3><small>" + (role === "mvp" ? d.g + " de " + d.n + " picks" : "Top 3: " + d.top3.g + " de " + d.top3.n) + '</small></div><ul class="nx-res">' + lista.map(e => "<li><span>" + ic(e.r) + "</span><b>" + (e.t ? "⭐ " : "") + esc(e.j) + "</b> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span>" + (e.r === "P" && e.por ? '<small class="nx-por">' + IC("search", "sm") + " " + esc(e.por) + "</small>" : "") + "</li>").join("") + "</ul>";
     if ((d.seguros || []).length) h += '<div class="nx-sec" style="margin-top:18px"><h3>Picks seguros</h3><small>' + d.seguros.filter(e => e.r === "G").length + " de " + d.seguros.filter(e => e.r !== "N").length + '</small></div><ul class="nx-res">' + d.seguros.map(e => "<li><span>" + ic(e.r) + "</span><b>" + esc(e.j) + "</b> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span>" + (e.r === "P" && e.por ? '<small class="nx-por">' + esc(e.por) + "</small>" : "") + "</li>").join("") + "</ul>"; }
   return h; }
@@ -406,16 +406,16 @@ function modelLeg(l) {   // % del modelo para una selección de esta noche (solo
   if (!PRO || l.fecha && l.fecha !== PRO.fecha) return null;
   const p = gameOf(l.gid), r = p ? plRows(p).find(x => x[0] === l.j) : null, s = STATS_BASE.findIndex(x => x[0] === l.sk);
   if (!hasProj(r) || s < 0) return null; const pr = probs(r[4][s], l.linea, s); return l.lado === "MÁS" ? pr.over : pr.under; }
-const EST = { pendiente: ["⏳", "En juego", "pend"], G: ["✅", "Acertada", "g"], P: ["❌", "Fallada", "p"], N: ["➖", "Nula", "n"], X: ["⛔", "Publicada tarde · no cuenta", "n"], S: ["❔", "Sin verificar", "n"], B: ["🚫", "Retirada", "n"] };
+const EST = { pendiente: ["", "En juego", "pend"], G: ["", "Acertada", "g"], P: ["", "Fallada", "p"], N: ["➖", "Nula", "n"], X: ["⛔", "Publicada tarde · no cuenta", "n"], S: ["", "Sin verificar", "n"], B: ["🚫", "Retirada", "n"] };
 function postHTML(d) {
-  const P = d.data, ver = verificable(P.legs), e = P.estado === "pendiente" && !ver ? ["❔", "Sin verificar", "n"] : (EST[P.estado] || EST.pendiente), mine = user && P.uid === user.uid, hoy = P.fecha === fecha();
+  const P = d.data, ver = verificable(P.legs), e = P.estado === "pendiente" && !ver ? ["", "Sin verificar", "n"] : (EST[P.estado] || EST.pendiente), mine = user && P.uid === user.uid, hoy = P.fecha === fecha();
   const ms = P.legs.map(l => l.t === "libre" ? null : modelLeg({ ...l, fecha: P.fecha })), mTot = ms.every(x => x !== null) ? ms.reduce((a, b) => a * b, 1) : null;
   const borrable = mine && P.creado?.toDate && Date.now() - P.creado.toDate().getTime() < 10 * 6e4, pf = PERF[P.uid] || {}, lv = nivel(rkUser(P.uid)?.pts).n;
   const tipo = P.tipo === "escalera" ? "escalera de " + P.legs.length : P.tipo === "combi" ? "combinada de " + P.legs.length : "pick";
   return '<article class="nx-post ' + e[2] + (ver ? " nba" : " libre") + '"><header><button type="button" class="nx-ubtn" data-nxuser="' + esc(P.uid) + '">' + uav(P.nombre, P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + vb(P.uid) + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + esc(hace(P.creado)) + " · " + tipo + " · " + esc(fechaCorta(P.fecha)) + (pf.x ? " · @" + esc(pf.x) : "") + "</small></span></button>" +
     followBtn(P.uid) + (ver ? '<span class="nx-vbadge" title="Se corrige solo con las estadísticas oficiales">✓ NBA verificado</span>' : "") + '<span class="nx-est ' + e[2] + '">' + e[0] + " " + e[1] + "</span></header>" +
     '<ul class="nx-plegs">' + P.legs.map((l, i) => { if (l.t === "libre") return '<li style="--c1:#64748b"><span class="nx-av" aria-hidden="true">' + esc((l.sp || "🏈").split(" ")[0]) + "</span><div><b>" + esc(l.d) + "</b>" + (l.lad && l.st ? " · " + esc(l.st) : "") + "<small>" + esc((l.sp || "") + (l.ev ? " · " + l.ev : "")) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + "</small></div></li>";
-      const g = gameOf(l.gid), t = g ? g[l.eq] : null, r = l.r ? (l.r === "G" ? "✅" : l.r === "P" ? "❌" : "➖") : "";
+      const g = gameOf(l.gid), t = g ? g[l.eq] : null, r = l.r ? (l.r === "G" ? "✓" : l.r === "P" ? "✗" : "–") : "";
       return '<li style="--c1:' + esc(t ? t.c1 : "#475569") + '"><span class="nx-av" aria-hidden="true">' + esc(ini(l.j)) + "</span><div><b>" + esc(l.j) + "</b> · " + ladoTxt(l.lado).toLowerCase() + " de <b>" + esc(l.linea) + "</b> " + esc(statTxt(l.st)) +
         "<small>" + esc(l.b + " @ " + l.a) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + (l.r ? " · " + r + " hizo " + (l.v === null || l.v === undefined ? "— (no jugó)" : l.v) : "") + "</small>" + (l.r === "P" && l.por ? '<span class="nx-por-u">' + esc(l.por) + "</span>" : "") + "</div>" + (ms[i] !== null ? '<span class="nx-mp" style="color:' + pcol(ms[i]) + '">' + Math.round(ms[i] * 100) + "%</span>" : "") + "</li>"; }).join("") + "</ul>" +
     '<footer><div class="nx-pnums">' + (P.cuota ? "<span>Cuota <b>" + Number(P.cuota).toFixed(2) + "</b></span>" : "") + (mTot !== null ? '<span>Modelo <b style="color:' + pcol(mTot) + '">' + (mTot * 100).toFixed(mTot < .1 ? 1 : 0) + "%</b></span>" : "") + "</div>" +
@@ -423,15 +423,15 @@ function postHTML(d) {
     (P.estado === "pendiente" ? '<button class="nx-btn ghost sm" type="button" data-nxbankp="' + esc(d.id) + '">A mi bank</button>' : "") +
     (mine ? '<button class="nx-btn ghost sm" type="button" data-nxshare="' + esc(d.id) + '" aria-label="Compartir en X">𝕏 Compartir</button>' : "") +
     '<button class="nx-btn ghost sm" type="button" data-nxfoto="' + esc(d.id) + '">' + IC("camera", "sm") + " Foto</button>" +
-    (borrable ? '<button class="nx-btn ghost sm" type="button" data-nxdel="' + esc(d.id) + '" aria-label="Borrar publicación">🗑️</button>' : "") +
-    (!mine && user ? '<button class="nx-btn ghost sm nx-rep" type="button" data-nxrep="' + esc(d.id) + '" aria-label="Denunciar" title="Denunciar">🚩</button>' : "") + "</div></footer></article>"; }
+    (borrable ? '<button class="nx-btn ghost sm" type="button" data-nxdel="' + esc(d.id) + '" aria-label="Borrar publicación">Borrar</button>' : "") +
+    (!mine && user ? '<button class="nx-btn ghost sm nx-rep" type="button" data-nxrep="' + esc(d.id) + '" aria-label="Denunciar" title="Denunciar">Denunciar</button>' : "") + "</div></footer></article>"; }
 const rkUser = uid => (RK?.usuarios || []).find(u => u.uid === uid);
 function feedHTML() {
   if (!user) return introHTML();
   let h = '<div class="nx-me">' + uav(PERFIL?.nombre || user.displayName, PERFIL?.foto || user.photoURL, "lg", user.uid) + '<button type="button" class="nx-compose" data-nxv="jugadores">¿Qué pick ves esta noche, ' + esc((PERFIL?.nombre || user.displayName || "").split(" ")[0]) + "?</button>" +
     '<button type="button" class="nx-btn sm" data-nxv="jugadores">＋ Publicar</button></div>';
   h += otroHTML();
-  h += '<div class="nx-seg" role="tablist" aria-label="Qué ver"><button type="button" role="tab" data-nxfeed="todos" aria-selected="' + (feedMode === "todos") + '">🌍 Todos</button><button type="button" role="tab" data-nxfeed="siguiendo" aria-selected="' + (feedMode === "siguiendo") + '">👥 Siguiendo' + (PERFIL?.sigue?.length ? " · " + PERFIL.sigue.length : "") + '</button><button type="button" class="nx-link" data-nxuser="' + esc(user.uid) + '" style="margin-left:auto">Mi perfil</button></div>';
+  h += '<div class="nx-seg" role="tablist" aria-label="Qué ver"><button type="button" role="tab" data-nxfeed="todos" aria-selected="' + (feedMode === "todos") + '">Todos</button><button type="button" role="tab" data-nxfeed="siguiendo" aria-selected="' + (feedMode === "siguiendo") + '">Siguiendo' + (PERFIL?.sigue?.length ? " · " + PERFIL.sigue.length : "") + '</button><button type="button" class="nx-link" data-nxuser="' + esc(user.uid) + '" style="margin-left:auto">Mi perfil</button></div>';
   if (!POSTS) return h + '<p class="nx-mu">Cargando publicaciones…</p>';
   let ps = POSTS.filter(d => d.data.estado !== "B");
   if (feedMode === "siguiendo") ps = ps.filter(d => sigo(d.data.uid) || d.data.uid === user.uid);
@@ -443,7 +443,7 @@ function rankingHTML() {
   let h = '<div class="nx-seg"><button type="button" data-nxrk="d30" aria-selected="' + (rkMode === "d30") + '">Últimos 30 días</button><button type="button" data-nxrk="siempre" aria-selected="' + (rkMode === "siempre") + '">Siempre</button><small class="nx-mu" style="margin-left:auto">ordenado por beneficio (unidades)</small></div>';
   h += '<ol class="nx-rk">' + us.map((u, i) => { const b = u[rkMode], me = user && u.uid === user.uid;
     const lv = nivel(u.pts).n;
-    return '<li class="' + (me ? "me" : "") + (i < 3 ? " top" : "") + '"><span class="pos">' + (i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(nomDe(u.uid, u.nombre)) + vb(u.uid) + (me ? " (tú)" : "") + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + lv[1] + " · " + (u.pts || 0) + " pts · " + b.n + " picks · " + u.seguidores + " seguidores" + (u.racha ? " · racha " + esc(u.racha) : "") + "</small></span></button>" +
+    return '<li class="' + (me ? "me" : "") + (i < 3 ? " top" : "") + '"><span class="pos">' + (i + 1) + '</span><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(nomDe(u.uid, u.nombre)) + vb(u.uid) + (me ? " (tú)" : "") + ' <i class="nx-lv" title="' + esc(lv[1]) + '">' + lv[2] + "</i></b><small>" + lv[1] + " · " + (u.pts || 0) + " pts · " + b.n + " picks · " + u.seguidores + " seguidores" + (u.racha ? " · racha " + esc(u.racha) : "") + "</small></span></button>" +
       '<span class="nums"><b class="' + (b.uds >= 0 ? "pos" : "neg") + '">' + (b.uds > 0 ? "+" : "") + b.uds.toFixed(1) + " u</b><small>" + pct(b) + " acierto" + (b.roi !== null && b.roi !== undefined ? " · ROI " + (b.roi > 0 ? "+" : "") + Math.round(b.roi * 100) + "%" : "") + "</small></span>" + followBtn(u.uid) + "</li>"; }).join("") + "</ol>";
   return h + '<p class="nx-fine">Solo cuentan los picks NBA verificados. 1 unidad = lo que apuestes normalmente. Un pick acertado suma su cuota − 1; uno fallado resta 1. Los picks sin cuota cuentan para el % de acierto pero no para las unidades.</p>'; }
 function perfilHTML() {
@@ -456,15 +456,15 @@ function perfilHTML() {
     (pf.x ? '<p><a class="nx-xlink" href="https://x.com/' + esc(pf.x) + '" target="_blank" rel="noopener nofollow">𝕏 @' + esc(pf.x) + "</a></p>" : "") +
     '<div class="nx-lvbar" role="img" aria-label="Progreso al siguiente nivel"><u style="width:' + (sig ? Math.min(100, (pts - lv[0]) / (sig[0] - lv[0]) * 100) : 100) + '%"></u></div><small class="nx-mu">' + (sig ? "Faltan " + (sig[0] - pts) + " puntos para " + sig[2] + " " + sig[1] : "Nivel máximo") + "</small>" +
     (meds.length ? '<div class="nx-meds">' + meds.filter(m => MEDALLAS[m]).map(m => '<span title="' + esc(MEDALLAS[m][1]) + '">' + MEDALLAS[m][0] + " " + esc(MEDALLAS[m][1]) + "</span>").join("") + "</div>" : "") +
-    '<div class="nx-acts" style="margin-top:10px">' + followBtn(perfilUid) + (me ? '<button class="nx-btn ghost sm" type="button" data-nxedit="1">Editar perfil</button><button class="nx-btn ghost sm" type="button" data-nxv="temporada">Tu temporada</button>' : user ? '<button class="nx-btn ghost sm" type="button" data-nxrepu="' + esc(perfilUid) + '">🚩 Denunciar</button>' : "") +
+    '<div class="nx-acts" style="margin-top:10px">' + followBtn(perfilUid) + (me ? '<button class="nx-btn ghost sm" type="button" data-nxedit="1">Editar perfil</button><button class="nx-btn ghost sm" type="button" data-nxv="temporada">Tu temporada</button>' : user ? '<button class="nx-btn ghost sm" type="button" data-nxrepu="' + esc(perfilUid) + '">Denunciar</button>' : "") +
     (isAdm() ? '<button class="nx-btn ' + (VERIF.has(perfilUid) ? "ghost" : "gold") + ' sm" type="button" data-nxverif="' + esc(perfilUid) + '">' + IC("shield", "sm") + (VERIF.has(perfilUid) ? " Quitar verificado" : " Dar verificado") + "</button>" : "") + "</div></div>" +
     '<div class="nx-plf">' + (b ? "<div><b>" + pct(b) + "</b>acierto</div><div><b class=\"" + (b.uds >= 0 ? "pos" : "neg") + '">' + (b.uds > 0 ? "+" : "") + b.uds.toFixed(1) + "</b>unidades</div><div><b>" + b.n + "</b>picks NBA</div>" : "<div><b>—</b>aún sin picks corregidos</div>") + "</div></div>";
-  if (me && editOpen) h += '<form class="nx-name" id="nxPerfForm"><div class="nx-ed-foto">' + uav(nombre, foto, "xl") + '<div><label class="nx-btn sm" for="nxFoto">📷 Cambiar foto</label><input id="nxFoto" type="file" accept="image/*" hidden>' + (PERFIL?.foto ? ' <button class="nx-btn ghost sm" type="button" data-nxfotox="1">Quitar</button>' : "") + "<small>Se revisa automáticamente: nada de desnudos ni contenido sexual.</small></div></div>" +
+  if (me && editOpen) h += '<form class="nx-name" id="nxPerfForm"><div class="nx-ed-foto">' + uav(nombre, foto, "xl") + '<div><label class="nx-btn sm" for="nxFoto">Cambiar foto</label><input id="nxFoto" type="file" accept="image/*" hidden>' + (PERFIL?.foto ? ' <button class="nx-btn ghost sm" type="button" data-nxfotox="1">Quitar</button>' : "") + "<small>Se revisa automáticamente: nada de desnudos ni contenido sexual.</small></div></div>" +
     '<label for="nxNameIn">Nombre en la comunidad</label><div><input id="nxNameIn" maxlength="30" value="' + esc(nombre) + '"></div>' +
     '<label for="nxXIn" style="margin-top:10px">Tu usuario de X (Twitter)</label><div><input id="nxXIn" maxlength="40" placeholder="@usuario" value="' + esc(pf.x ? "@" + pf.x : "") + '"></div><small>Sale en tu perfil y en tus picks. Con "𝕏 Compartir" publicas tus picks en X con un toque.</small>' +
     '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn" type="submit">Guardar</button><button class="nx-btn ghost" type="button" data-nxedit="0">Cancelar</button></div><small>Nombres ofensivos, racistas o sexuales no están permitidos y se retiran.</small></form>';
   if (me) { const A = AFIL || { invitados: 0, suscritos: 0, meses: 0 };
-    h += '<div class="nx-afil"><div><h4>🤝 Invita a tus amigos</h4><p>Por cada amigo que se suscriba con tu enlace ganas <b>300 puntos</b>, y cada 3 amigos suscritos, <b>1 mes de Premium gratis</b>.</p>' +
+    h += '<div class="nx-afil"><div><h4>Invita a tus amigos</h4><p>Por cada amigo que se suscriba con tu enlace ganas <b>300 puntos</b>, y cada 3 amigos suscritos, <b>1 mes de Premium gratis</b>.</p>' +
       '<div class="nx-invite"><input id="nxInv" readonly value="' + esc(linkInvita()) + '" aria-label="Tu enlace de invitación"><button class="nx-btn sm" type="button" data-nxcopyinv="1">Copiar</button><button class="nx-btn ghost sm" type="button" data-nxxinv="1">𝕏</button></div></div>' +
       '<div class="nx-plf"><div><b>' + (A.invitados || 0) + "</b>invitados</div><div><b>" + (A.suscritos || 0) + "</b>suscritos</div><div><b>" + (A.meses || 0) + "</b>meses ganados</div></div></div>"; }
   h += '<div class="nx-sec" style="margin-top:20px"><h3>Publicaciones</h3><small>los puntos: +10 por acierto NBA y más cuanto mayor la cuota</small></div>';
@@ -472,7 +472,7 @@ function perfilHTML() {
   const vis = pp.filter(d => d.data.estado !== "B");
   return h + (vis.length ? '<div class="nx-posts">' + vis.map(postHTML).join("") + "</div>" : '<p class="nx-mu">Aún no ha publicado nada.</p>'); }
 
-/* ---------- 🏟️ la pista: quinteto probable, camisetas con dorsal y estadísticas (sin fotos ni logos) ---------- */
+/* ---------- la pista: quinteto probable, camisetas con dorsal y estadísticas (sin fotos ni logos) ---------- */
 const PISTA_ST = [[0, "Puntos"], [1, "Rebotes"], [2, "Asistencias"], [3, "Triples"], [4, "P+R+A"], [8, "Robos"], [9, "Tapones"]];
 const SLOTS = { PG: [41, 50], SG: [31, 17], SF: [31, 83], PF: [17, 28], C: [11, 62] };   // % de la pista (mitad izquierda)
 function quinteto(p, T) {
@@ -517,7 +517,7 @@ function pistaHTML(p) {
     return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + r[4][si]) + '">' +
       '<span class="nx-pj-st">' + r[4][si].toFixed(1) + "</span>" + camiseta(t, !!d, d || ini(r[0])) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
   const qV = quinteto(p, V), qL = quinteto(p, L);
-  let h = '<div class="nx-sec" style="margin-top:6px"><h3>🏟️ Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
+  let h = '<div class="nx-sec" style="margin-top:6px"><h3>Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
     '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.filter(x => x[0] < PRO.stats.length).map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
     '<div class="nx-pista' + (vertical ? " v" : "") + '">' + pistaSVG(tL, tV, vertical) +
     Object.keys(SLOTS).map((sl, i) => chip(qV.slot[sl], tV, sl, true, i)).join("") + Object.keys(SLOTS).map((sl, i) => chip(qL.slot[sl], tL, sl, false, i + 5)).join("") +
@@ -527,7 +527,7 @@ function pistaHTML(p) {
 let pistaVert = window.matchMedia("(max-width:600px)").matches;
 window.addEventListener("resize", () => { const v = window.matchMedia("(max-width:600px)").matches; if (v !== pistaVert) { pistaVert = v; if (APP.tab === "nba" && (view === "partido" && anTab === "pista")) renderApp(); } });
 
-/* ---------- 📊 Análisis (Pro) ---------- */
+/* ---------- Análisis (Pro) ---------- */
 async function loadAnalisis() {
   if (AN && AN.fecha === fecha() || anCargando || rk() < 2) return;
   anCargando = true;
@@ -619,13 +619,11 @@ function renderApp() {
   if (view === "analisis" || view === "partidos") view = anSel && gameOf(anSel) ? "partido" : "hoy";
   const COM = grupoDe(view) === "com";
   if (!COM && GRUPOS.some(g => g[0] !== "com" && g[3].includes(view))) ultNba = view;
-  let h = '<div class="nx' + (COM ? " nx-com" : "") + '"><header class="nx-hero' + (view === "hoy" ? "" : " mini") + '">' + COURT + '<div class="nx-top"><div class="nx-logo" aria-hidden="true">' + IC(COM ? "chat" : "ball") + '</div><div class="nx-title"><h2>' + (COM ? "Comunidad" : "NBA esta noche") + "</h2><p>" + esc(COM ? "Picks de la gente, verificados solos cada mañana" : sub) + '</p></div><button type="button" class="nx-plan ' + role + '" data-nxv="planes">' + (loading ? "Cargando…" : planName(role)) + "</button></div>" +
-    (COM ? '<div class="nx-stats"><div class="nx-stat"><b>' + (POSTS ? POSTS.filter(d => d.data.fecha === fecha()).length : "—") + '</b><span>picks publicados hoy</span></div><div class="nx-stat"><b>' + (RK?.usuarios?.length ?? "—") + '</b><span>tipsters en el ranking</span></div></div></header>' :
-    '<div class="nx-stats"><div class="nx-stat"><b>' + (META?.partidos ?? "—") + '</b><span>partidos</span></div><div class="nx-stat"><b>' + (META?.picks ?? "—") + '</b><span>picks del modelo</span></div>' +
-    (HIST && HIST.dias ? '<div class="nx-stat hot"><b>' + pct(HIST.top3) + '</b><span>acierto Top 3</span></div>' : "") + (RK?.usuarios?.length ? '<div class="nx-stat"><b>' + RK.usuarios.length + "</b><span>tipsters en el ranking</span></div>" : "") + "</div></header>");
   const g_ = grupoDe(view); if (COM && user && META) loadGordo(); if (g_ && g_ !== "admin") ULTSUB[g_] = view;
-  if (!COM) h += '<nav class="nx-tabs nx-tabs4" role="tablist" aria-label="Secciones NBA">' + GRUPOS.filter(g => g[0] !== "com").map(([k, t, i]) => '<button type="button" role="tab" data-nxg="' + k + '" aria-selected="' + (g_ === k) + '">' + IC(i) + "<span>" + t + "</span></button>").join("") +
-    (isAdm() ? '<button type="button" role="tab" data-nxv="admin" aria-selected="' + (view === "admin") + '">' + IC("shield") + "<span>Admin</span></button>" : "") + "</nav>";
+  const TIT = { hoy: ["Esta noche", f ? fechaLarga(f) : ""], planes: ["Planes", role ? "Ahora tienes " + planName(role) : "Elige el que te encaje"], millie: ["Millie", "Sus picks, sus predicciones y cuánto acierta"], an: ["Análisis", "Busca líneas, mira jugadores y arma combinadas"], com: ["Comunidad", "Picks de la gente, corregidos solos cada mañana"] }[g_ || view] || ["NBA", ""];
+  let h = '<div class="nx' + (COM ? " nx-com" : "") + '"><header class="nx-bar"><div><h2>' + TIT[0] + "</h2>" + (TIT[1] ? "<p>" + esc(TIT[1]) + "</p>" : "") + "</div>" +
+    (isAdm() ? '<button type="button" class="nx-btn ghost sm" data-nxv="admin">Admin</button>' : "") +
+    '<button type="button" class="nx-plan ' + role + '" data-nxv="planes">' + (loading ? "Cargando…" : planName(role)) + "</button></header>";
   h += '<div class="nx-body">' + (COM ? gordoMini() : "");
   { const x = diasPlan(); if (x && x.d <= 7) h += avisoPlanHTML("nba"); }
   const G_ = GRUPOS.find(x => x[0] === g_);
@@ -642,24 +640,23 @@ function renderApp() {
   else if (view === "buscador") h += buscadorHTML();
   else if (view === "temporada") h += temporadaHTML();
   else if (view === "mimillie") h += miMillieHTML();
-  else if (view === "planes") h += '<div class="nx-sec"><h3>Planes</h3><small>' + (role ? "tu plan: " + planName(role) : user ? "elige el tuyo" : "entra con Google desde la barra lateral y elige tu plan") + "</small></div>" + plansHTML();
+  else if (view === "planes") h += (user ? "" : '<p class="nx-mu" style="margin:0 0 14px">Entra con Google para elegir plan.</p>') + plansHTML();
   else if (view === "resultados") h += aciertoHTML() + (r < 1 ? lockHTML("El acierto día a día, en Premium", "premium", "El histórico de aciertos de los picks de Millie, día a día y por estadística.") : resultsHTML());
   else if (view === "jugadores") {
-    h += '<div class="nx-search"><span aria-hidden="true">🔎</span><input id="nxQ" type="search" placeholder="Busca un jugador de esta noche: nombre o equipo" autocomplete="off" spellcheck="false" aria-label="Buscar jugador" value="' + esc(q) + '"></div>' +
+    h += '<div class="nx-search"><span aria-hidden="true">'+IC("search","sm")+'</span><input id="nxQ" type="search" placeholder="Busca un jugador de esta noche: nombre o equipo" autocomplete="off" spellcheck="false" aria-label="Buscar jugador" value="' + esc(q) + '"></div>' +
       (r < 2 && !pSel ? '<p class="nx-fine" style="margin:-4px 0 12px">Elige jugador, estadística, línea y Más/Menos para montar tu pick y publicarlo. Con <button class="nx-link" type="button" data-nxv="planes">Pro</button> ves el % del modelo en cada línea.</p>' : "") +
       '<div id="nxQres"' + (pSel && !q ? " hidden" : "") + ">" + searchList() + '</div><div id="nxPl">' + playerHTML() + "</div>";
   }
   else if (view === "picks") {
-    h += jnHTML("nba");
     if (r >= 1) { const falta = games().filter(p => !LOGS[p.id]); if (falta.length && rzAt !== fecha()) { rzAt = fecha(); Promise.all(falta.map(p => loadLog(p.id))).then(() => { if (view === "picks") renderKeep(); }); } }
     if (r < 1) h += lockHTML("Los 3 mejores picks de la noche están en Premium", "premium", "Uno por partido, donde el modelo ve más ventaja, con sus motivos.");
     else if (loading || (!T3 && !MVP)) h += '<p class="nx-mu">Cargando picks…</p>';
     else {
       const top = (MVP || T3).top3;
       h += segurosHTML() + '<div style="margin-top:28px"></div>';
-      h += '<div class="nx-sec"><h3>Top 3 de la noche</h3><small>uno por partido, donde el modelo ve más ventaja</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += '<div class="nx-sec"><h3>Top 3 de la noche</h3><small>los tres con más ventaja, uno por partido</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
       if (MVP) {
-        h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks · toca Apuntar para pasarlo a tu bank</small></div>";
+        h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
           h += '<div class="nx-game-h"><span class="nx-chip" style="background:' + esc(p[p.visitante].c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="nx-chip" style="background:' + esc(p[p.local].c1) + '">' + esc(p.local) + '</span><button class="nx-link" type="button" data-nxgo="' + esc(p.id) + '" style="margin-left:auto">ver partido</button></div>' + ks.map(k => row(k, p)).join(""); }
       } else h += '<div style="margin-top:24px">' + lockHTML("El resto de picks de la noche están en MVP", "mvp", "Todos los picks recomendados del modelo, partido a partido.") + "</div>";
@@ -673,20 +670,23 @@ function renderApp() {
 }
 /* Comunidad va aparte en el menú: es la misma app, pero con su propia entrada */
 function nbaNavSync() {
-  const com = APP.tab === "nba" && grupoDe(view) === "com", mt = APP.tab === "nba" && grupoDe(view) === "millie", pl = APP.tab === "nba" && view === "planes";
+  const nb = APP.tab === "nba", g = grupoDe(view), com = nb && g === "com", mt = nb && g === "millie", an = nb && g === "an", pl = nb && view === "planes";
   const n = document.querySelector('#sideNav [data-t="nba"]'), c = $("navComu");
-  if (n) n.classList.toggle("on", APP.tab === "nba" && !com && !mt && !pl); if (c) c.classList.toggle("on", com);
-  $("navMatch")?.classList.toggle("on", mt); $("navPlanes")?.classList.toggle("on", pl); }
-for (const [id, v] of [["navMatch", "match"], ["navPlanes", "planes"], ["moreMatch", "match"], ["morePlanes", "planes"]])
-  $(id)?.addEventListener("click", () => { NAV.length = 0; msg = ""; view = v; if ($("moreSheet")) $("moreSheet").hidden = true; openNba(); if (APP.tab === "nba") renderApp(); appEl?.scrollIntoView({ block: "start" }); });
+  if (n) n.classList.toggle("on", nb && !com && !mt && !an && !pl); if (c) c.classList.toggle("on", com);
+  $("navMatch")?.classList.toggle("on", mt); $("navAn")?.classList.toggle("on", an); $("navPlanes")?.classList.toggle("on", pl);
+  $("navMore")?.classList.toggle("on", com || an || pl || ($("navMore")?.classList.contains("on") && !nb)); }
+const irA = fv => () => { NAV.length = 0; msg = ""; view = fv(); if ($("moreSheet")) $("moreSheet").hidden = true; openNba(); if (APP.tab === "nba") renderApp(); window.scrollTo(0, 0); };
+for (const [id, fv] of [["navMatch", () => ULTSUB.millie || "picks"], ["navAn", () => ULTSUB.an || "buscador"], ["moreAn", () => ULTSUB.an || "buscador"], ["navPlanes", () => "planes"], ["morePlanes", () => "planes"],
+  ["moreComu", () => { const v = ULTSUB.com && !(ULTSUB.com === "perfil" && !user) ? ULTSUB.com : "feed"; if (v === "feed") loadPosts(); return v; }]])
+  $(id)?.addEventListener("click", irA(fv));
 window.nbaNavSync = nbaNavSync;
 if ($("navComu")) $("navComu").addEventListener("click", () => { NAV.length = 0; msg = ""; view = ULTSUB.com || "feed"; if (view === "perfil" && !user) view = "feed"; if (view === "feed") loadPosts(); openNba(); if (APP.tab === "nba") renderApp(); });
-{ const n = document.querySelector('#sideNav [data-t="nba"]'); if (n) n.addEventListener("click", () => { if (grupoDe(view) === "com") { NAV.length = 0; msg = ""; view = ultNba; renderApp(); } }); }
+{ const n = document.querySelector('#sideNav [data-t="nba"]'); if (n) n.addEventListener("click", () => { if (grupoDe(view) !== "hoy") { NAV.length = 0; msg = ""; view = ULTSUB.hoy && ULTSUB.hoy !== "partido" ? ULTSUB.hoy : "hoy"; renderApp(); } }); }
 
 /* ---------- el bank es Premium; Pro quita los anuncios ---------- */
 function bankLockHTML() {
   const started = !!(APP.S && APP.S.started);
-  return '<div class="nx"><div class="nx-body"><div class="nx-sec"><h3>💼 Tu bank es Premium</h3><small>' + (started ? "tu historial sigue aquí: puedes verlo, pero para apuntar apuestas necesitas Premium" : "gestiona tu bank: cuánto apostar, historial, números, calendario y más") + "</small></div>" +
+  return '<div class="nx"><div class="nx-body"><div class="nx-sec"><h3>Tu bank es Premium</h3><small>' + (started ? "tu historial sigue aquí: puedes verlo, pero para apuntar apuestas necesitas Premium" : "gestiona tu bank: cuánto apostar, historial, números, calendario y más") + "</small></div>" +
     (user ? "" : '<p><button class="nx-btn" type="button" data-nxlogin="1">Entrar con Google</button></p>') + plansHTML("premium") + "</div></div>"; }
 function gate() {
   const lock = authDone && rk() < 1 && !loading;
@@ -844,7 +844,7 @@ async function publicar(legs) {
       cuota: !legs.some(l => l.lad) && odds.every(o => o) ? Math.round(odds.reduce((a, b) => a * b, 1) * 100) / 100 : null,
       legs: legs.map((l, i) => l.t === "libre" ? { t: "libre", sp: l.sp || "", ev: (l.ev || "").slice(0, 80), d: (l.d || "").slice(0, 80), o: odds[i], ...(l.lad ? { lad: 1, st: l.st || "" } : {}) }
         : { gid: l.gid, a: l.a, b: l.b, j: l.j, eq: l.eq, sk: l.sk, st: l.st, lado: l.lado, linea: l.linea, o: odds[i], ...(l.lad ? { lad: 1 } : {}) }) });
-    slip = []; slipOpen = false; saveSlip(); msg = "✅ Publicado en la comunidad."; view = "feed"; busy = false;
+    slip = []; slipOpen = false; saveSlip(); msg = "Publicado en la comunidad."; view = "feed"; busy = false;
     await loadPosts(true); renderApp();
   } catch (e) { console.error(e); busy = false; msg = "No se pudo publicar. ¿Están puestas las reglas nuevas de Firebase?"; renderApp(); } }
 async function seguir(uid) {
@@ -864,7 +864,7 @@ const setF = (id, v, ev) => { const el = $(id); if (!el) return; el.value = v; e
 function toast(html) {
   const old = $("nbaToast"); if (old) old.remove();
   const t = document.createElement("div"); t.id = "nbaToast"; t.className = "nx-toast";
-  t.innerHTML = "<span>🏀</span><div>" + html + '</div><button type="button" aria-label="Cerrar">✕</button>';
+  t.innerHTML = "<div>" + html + '</div><button type="button" aria-label="Cerrar">✕</button>';
   t.querySelector("button").onclick = () => t.remove();
   $("t-main").prepend(t); window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1015,13 +1015,13 @@ document.addEventListener("click", e => {
     const antes = colaAntes;
     setTimeout(() => { if (!cola) return; const bs = APP.S.bets || [];
       if (bs.length > antes) { bs[bs.length - 1].ladder = cola.lid; if (APP.save) APP.save(); cola.i++;
-        if (cola.i < cola.legs.length) cargarCola(); else { cola = null; toast("✅ Escalera apuntada entera en tu historial."); } } }, 60);
+        if (cola.i < cola.legs.length) cargarCola(); else { cola = null; toast("Escalera apuntada entera en tu historial."); } } }, 60);
   }
 });
 
 /* ---------- picks de otros deportes ---------- */
 function otroHTML() {
-  return '<details class="nx-otro"' + (otroOpen ? " open" : "") + '><summary>⚽ Pick de otro deporte <small>(fútbol, tenis…: se publica sin verificar)</small></summary><form id="nxOtro" class="nx-otro-f">' +
+  return '<details class="nx-otro"' + (otroOpen ? " open" : "") + '><summary>Pick de otro deporte <small>(fútbol, tenis…: se publica sin verificar)</small></summary><form id="nxOtro" class="nx-otro-f">' +
     '<label>Deporte<select id="oSp">' + SPORTS_LIBRE.map(x => "<option>" + esc(x) + "</option>").join("") + "</select></label>" +
     '<label>Partido / evento<input id="oEv" maxlength="80" placeholder="Ej. Real Madrid – Sevilla" autocomplete="off"></label>' +
     '<label>Tu pick<input id="oD" maxlength="80" placeholder="Ej. Más de 2,5 goles" autocomplete="off" required></label>' +
@@ -1062,7 +1062,7 @@ async function subirFoto(file) {
     if (!ok) { msg = "Esa foto no está permitida en la comunidad."; renderApp(); return; }
     let q = .85, data = c.toDataURL("image/jpeg", q); while (data.length > 85000 && q > .4) { q -= .1; data = c.toDataURL("image/jpeg", q); }
     const F = await fs(); await F.updateDoc(F.doc(APP.fbDb, "perfiles", user.uid), { foto: data });
-    PERFIL.foto = data; PERF[user.uid] = { ...PERFIL }; msg = "✅ Foto actualizada."; renderApp();
+    PERFIL.foto = data; PERF[user.uid] = { ...PERFIL }; msg = "Foto actualizada."; renderApp();
   } catch (err) { console.error(err); msg = "No se pudo subir la foto."; renderApp(); } }
 async function guardarPerfil(e) {
   e.preventDefault(); if (!user) return;
@@ -1071,7 +1071,7 @@ async function guardarPerfil(e) {
   if (!nombre) return;
   if (malo(nombre)) { msg = "Ese nombre no está permitido. Elige otro."; renderApp(); return; }
   if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x)) { msg = "Tu usuario de X solo puede tener letras, números y _ (máx. 15)."; renderApp(); return; }
-  try { const F = await fs(); await F.updateDoc(F.doc(APP.fbDb, "perfiles", user.uid), { nombre, x }); Object.assign(PERFIL, { nombre, x }); PERF[user.uid] = { ...PERFIL }; msg = "✅ Perfil guardado."; editOpen = false; }
+  try { const F = await fs(); await F.updateDoc(F.doc(APP.fbDb, "perfiles", user.uid), { nombre, x }); Object.assign(PERFIL, { nombre, x }); PERF[user.uid] = { ...PERFIL }; msg = "Perfil guardado."; editOpen = false; }
   catch (err) { console.error(err); msg = "No se pudo guardar el perfil."; } renderApp(); }
 async function quitarFoto() { try { const F = await fs(); await F.updateDoc(F.doc(APP.fbDb, "perfiles", user.uid), { foto: "" }); PERFIL.foto = ""; PERF[user.uid] = { ...PERFIL }; renderApp(); } catch (e) {} }
 async function denunciar(tipo, obj) {
@@ -1080,8 +1080,8 @@ async function denunciar(tipo, obj) {
   try { const F = await fs(); await F.addDoc(F.collection(APP.fbDb, "reportes"), { uid: user.uid, tipo, obj, creado: F.serverTimestamp() }); msg = "Gracias. Lo revisaremos."; }
   catch (e) { msg = "No se pudo enviar la denuncia."; } renderApp(); }
 function compartirX(P) {
-  const t = P.tipo === "escalera" ? "🪜 Mi escalera" : P.legs.length > 1 ? "🎲 Mi combinada" : "🎯 Mi pick";
-  const txt = t + (P.cuota ? " @" + Number(P.cuota).toFixed(2) : "") + "\n" + P.legs.map(l => "· " + legTxt(l) + (l.o ? " @" + Number(l.o).toFixed(2) : "")).join("\n") + "\n\nSígueme en Millie Picks 👇";
+  const t = P.tipo === "escalera" ? "Mi escalera" : P.legs.length > 1 ? "Mi combinada" : "Mi pick";
+  const txt = t + (P.cuota ? " @" + Number(P.cuota).toFixed(2) : "") + "\n" + P.legs.map(l => "· " + legTxt(l) + (l.o ? " @" + Number(l.o).toFixed(2) : "")).join("\n") + "\n\nSígueme en Millie Picks:";
   const url = location.origin + location.pathname + "?u=" + encodeURIComponent(P.uid) + (P.uid ? "&ref=" + encodeURIComponent(P.uid) : "");
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt) + "&url=" + encodeURIComponent(url), "_blank", "noopener"); }
 async function cargarAfil() { if (!user) return; try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "afiliados", user.uid)); AFIL = d.exists() ? d.data() : { invitados: 0, suscritos: 0, meses: 0 }; } catch (e) { AFIL = { invitados: 0, suscritos: 0, meses: 0 }; } }
@@ -1092,9 +1092,9 @@ function introHTML() {
   const top = (RK?.usuarios || []).filter(u => (u.d30 || {}).n > 0).slice(0, 5);
   return '<div class="nx-intro"><div class="nx-intro-h"><h3>La comunidad de picks que se corrige sola</h3><p>Publica tus picks, sigue a los que más aciertan y lleva tu bank con cabeza. Los picks NBA se verifican cada mañana con las estadísticas oficiales: aquí nadie puede borrar sus fallos.</p>' +
     '<div class="nx-acts" style="justify-content:center"><button class="nx-btn" type="button" data-nxlogin="1">Entrar con Google</button><button class="nx-btn ghost" type="button" data-nxv="ranking">Ver el ranking</button></div></div>' +
-    '<div class="nx-feats"><div><b>Comunidad</b><span>Picks y combinadas de cualquier deporte. Los NBA, verificados.</span></div><div><b>Ranking y niveles</b><span>Gana puntos acertando: de 🌱 Novato a 👑 Leyenda.</span></div>' +
-    '<div><b>🤖 Picks del modelo</b><span>Un modelo estadístico analiza cada partido NBA: proyección y % de cada línea.</span></div><div><b>💼 Tu bank</b><span>Cuánto apostar en cada pick, tu historial y tus números reales.</span></div></div>' +
-    (top.length ? '<div class="nx-sec"><h3>Los mejores de los últimos 30 días</h3></div><ol class="nx-rk">' + top.map((u, i) => '<li class="' + (i < 3 ? "top" : "") + '"><span class="pos">' + (i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1) + '</span><span class="nx-ubtn">' + uav(u.nombre, u.foto) + "<span><b>" + esc(u.nombre) + "</b><small>" + u.d30.n + " picks · " + pct(u.d30) + ' acierto</small></span></span><span class="nums"><b class="' + (u.d30.uds >= 0 ? "pos" : "neg") + '">' + (u.d30.uds > 0 ? "+" : "") + u.d30.uds.toFixed(1) + " u</b></span></li>").join("") + "</ol>" : "") +
+    '<div class="nx-feats"><div><b>Comunidad</b><span>Picks y combinadas de cualquier deporte. Los NBA, verificados.</span></div><div><b>Ranking y niveles</b><span>Gana puntos acertando: de Novato a Leyenda.</span></div>' +
+    '<div><b>Picks del modelo</b><span>Un modelo estadístico analiza cada partido NBA: proyección y % de cada línea.</span></div><div><b>Tu bank</b><span>Cuánto apostar en cada pick, tu historial y tus números reales.</span></div></div>' +
+    (top.length ? '<div class="nx-sec"><h3>Los mejores de los últimos 30 días</h3></div><ol class="nx-rk">' + top.map((u, i) => '<li class="' + (i < 3 ? "top" : "") + '"><span class="pos">' + (i + 1) + '</span><span class="nx-ubtn">' + uav(u.nombre, u.foto) + "<span><b>" + esc(u.nombre) + "</b><small>" + u.d30.n + " picks · " + pct(u.d30) + ' acierto</small></span></span><span class="nums"><b class="' + (u.d30.uds >= 0 ? "pos" : "neg") + '">' + (u.d30.uds > 0 ? "+" : "") + u.d30.uds.toFixed(1) + " u</b></span></li>").join("") + "</ol>" : "") +
     '<div class="nx-sec" style="margin-top:22px"><h3>Planes</h3><small>la comunidad es gratis</small></div>' + plansHTML("premium") +
     '<div class="nx-sec" style="margin-top:22px"><h3>Preguntas</h3></div><div class="nx-faq">' +
     "<details><summary>¿Es gratis?</summary><p>La comunidad (ver y publicar picks, seguir a gente, el ranking) es gratis. El bank completo y los picks del modelo están en Premium, Pro y MVP.</p></details>" +
@@ -1208,7 +1208,7 @@ function dibujar(D, cuota) {
   m.fillStyle = "#93a0b8"; m.font = "500 22px " + F; m.fillText("Barras: últimos 10 partidos · línea discontinua = la línea del pick", P, H - 42);
   m.textAlign = "right"; m.fillText("+18 · Juega con responsabilidad", W - P, H - 78); m.textAlign = "left";
   return c; }
-function textoApuesta(D) { return D.map(d => "— " + d.titulo + (d.libre || d.sinDatos ? "" : "\n" + (d.hits / d.n >= .5 ? "✅" : "❌") + " " + d.hits + "/" + d.n + " aciertos (" + Math.round(d.hits / d.n * 100) + "%)" + (d.pm !== null ? " · modelo " + Math.round(d.pm * 100) + "%" : ""))).join("\n"); }
+function textoApuesta(D) { return D.map(d => "— " + d.titulo + (d.libre || d.sinDatos ? "" : "\n" + (d.hits / d.n >= .5 ? "✓" : "✗") + " " + d.hits + "/" + d.n + " aciertos (" + Math.round(d.hits / d.n * 100) + "%)" + (d.pm !== null ? " · modelo " + Math.round(d.pm * 100) + "%" : ""))).join("\n"); }
 async function exportarFoto(legs, cuota) {
   if (!legs || !legs.length) return;
   msg = "Preparando la foto…"; renderApp(); await loadUlt(); msg = "";
@@ -1253,7 +1253,7 @@ function hoyHTML() {
   if (!NOT) loadNoticias();
   if (r >= 2 && !AN) loadAnalisis();
   if (!gs.length) return '<div class="nx-hello"><h3>Partidos de hoy</h3><p>' + (loading ? "Cargando…" : "Los partidos de esta noche aparecen cada tarde.") + "</p></div>";
-  let h = ultimaHoraHTML() + '<div class="nx-sec"><h3>Partidos de esta noche</h3><small>' + gs.length + " partido" + (gs.length > 1 ? "s" : "") + " · toca uno para verlo todo</small></div><div class=\"nx-games\">";
+  let h = ultimaHoraHTML() + '<div class="nx-games">';
   h += gs.map(p => { const V = p.visitante, L = p.local, a = p[V] || {}, b = p[L] || {}, g = LIVE[String(p.id)], pr = AN?.partidos?.[p.id]?.pred;
     const n = MVP ? (MVP.partidos[p.id] || []).length : 0, t3 = ((MVP || T3)?.top3 || []).some(k => k.partido === p.id), bj = bajasDe(p, V).b.length + bajasDe(p, L).b.length;
     const sc = g && g.estado !== "pre" ? [g.eq[V], g.eq[L]] : null;
@@ -1338,15 +1338,15 @@ function segurosHTML() {
     '<p class="nx-mu" style="margin:0 0 12px;max-width:760px">Líneas que Millie ve por encima del 88 % y que el jugador ha superado casi siempre: 9 o 10 de sus últimos 10, todos sus últimos 5 y al menos el 85 % de la temporada, con minutos estables y sin haber jugado ayer. Uno por partido. Pagan poco, sobre @1,10–1,20, y ninguno es seguro del todo: una lesión o una paliza los tumba.</p>' +
     '<p class="nx-fine" style="margin:0 0 14px">' + (hs && hs.n ? "Resultado real hasta hoy: " + hs.g + " de " + hs.n + " (" + Math.round(hs.g / hs.n * 100) + " %)" + (hs.comb_n ? " · combinada de 3: " + hs.comb_g + " de " + hs.comb_n + " noches" : "") + ". " : "") + PRUEBA_SEG + "</p>";
   if (!ks.length) return h + '<p class="nx-mu">Esta noche ningún pick pasa todos los filtros. Cuando no hay, no se fuerza.</p>';
-  h += '<div class="seg-l">' + ks.map(k => { const p = gameOf(k.partido), ret = k.estado === "retirado", on = p && !ret && legOn(legId(p.id, k.jugador, k.statk, k.lado), k.linea);
-    return '<article class="seg' + (ret ? " ret" : "") + '"><div class="seg-h"><div><b>' + esc(k.jugador) + '</b><small>' + esc(k.equipo) + " vs " + esc(k.rival) + (k.estado === "confirmado" ? " · confirmado con alineaciones" : "") + '</small></div><span class="seg-p">' + Math.round(k.prob * 100) + " %</span></div>" +
-      '<div class="seg-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + String(k.linea).replace(".", ",") + " " + esc(statTxt(k.stat)) + "</div>" +
-      (ret ? '<p class="seg-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : '<ul>' + (k.motivos || []).slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" +
-      '<div class="seg-f"><span>Rentable desde <b>@' + Number(k.minima).toFixed(2).replace(".", ",") + "</b></span>" + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
+  h += '<div class="sgr-l">' + ks.map(k => { const p = gameOf(k.partido), ret = k.estado === "retirado", on = p && !ret && legOn(legId(p.id, k.jugador, k.statk, k.lado), k.linea);
+    return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h"><div><b>' + esc(k.jugador) + '</b><small>' + esc(k.equipo) + " vs " + esc(k.rival) + (k.estado === "confirmado" ? " · confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
+      '<div class="sgr-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + "</div>" +
+      (ret ? '<p class="sgr-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : '<ul>' + (k.motivos || []).slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" +
+      '<div class="sgr-f"><span>Merece la pena desde <b>@' + Number(k.minima).toFixed(2) + "</b></span>" + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
   const c3 = vivos.slice(0, 3);
   if (c3.length === 3 && c3.every(k => { const p = gameOf(k.partido); return p && !empezado(p); })) {
     const pr = c3.reduce((a, k) => a * k.prob, 1), mi = c3.reduce((a, k) => a * k.minima, 1);
-    h += '<div class="seg-c"><div><b>Combinada segura</b><span>Los 3 primeros, de partidos distintos. Millie le da un ' + Math.round(pr * 100) + " % (en la prueba salió más: 25 de 27). Rentable desde @" + mi.toFixed(2).replace(".", ",") + ".</span></div>" +
+    h += '<div class="sgr-c"><div><b>Combinada segura</b><span>Los 3 primeros, de partidos distintos. Millie le da un ' + Math.round(pr * 100) + " % (en la prueba salió más: 25 de 27). Rentable desde @" + mi.toFixed(2) + ".</span></div>" +
       '<button type="button" class="nx-btn" data-nxsegc="1">Añadir los 3 al boleto</button></div>'; }
   return h; }
 
@@ -1609,7 +1609,7 @@ function mmMini() {   // tarjeta de Inicio
   const ps = games().filter(p => MATCH.partidos?.[p.id]); if (!ps.length) return "";
   const igual = ps.slice().sort((a, b) => Math.abs(MATCH.partidos[a.id].p_local - 50) - Math.abs(MATCH.partidos[b.id].p_local - 50))[0], x = MATCH.partidos[igual.id];
   const pend = user ? ps.filter(p => !MVT[p.id] && !empezado(p)).length : 0, vi = MHIST?.vivo;
-  return '<section class="hb-card hb-mm"><div class="hb-h">' + IC("spark") + "<h3>Millie Match</h3><small>" + (vi?.n ? "acierta " + pctTxt(vi.g, vi.n) : "") + "</small></div>" +
+  return '<section class="hb-card hb-mm"><div class="hb-h"><h3>Millie Match</h3><small>' + (vi?.n ? "acierta " + pctTxt(vi.g, vi.n) : "") + "</small></div>" +
     '<p class="hb-mm-k">Partido más igualado</p><div class="hb-mm-g"><span class="hb-tm" style="--c1:' + esc(igual[igual.visitante]?.c1) + '">' + esc(igual.visitante) + "</span><b>" + (100 - x.p_local) + " % – " + x.p_local + ' %</b><span class="hb-tm" style="--c1:' + esc(igual[igual.local]?.c1) + '">' + esc(igual.local) + "</span></div>" +
     (pend ? '<p class="nx-fine" style="margin:8px 0 0">Te quedan <b>' + pend + "</b> partido" + (pend > 1 ? "s" : "") + " por elegir contra Millie.</p>" : "") +
     '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="match">Elegir ganadores</button></div></section>'; }
@@ -1627,7 +1627,7 @@ function jnHTML(donde) {
     '<div class="jn-cromo" aria-hidden="true"><span class="jn-eq">' + esc(eq) + "</span><b>" + esc(ini(nom)) + '</b></div>' +
     '<div class="jn-tx"><span class="jn-tag">' + IC("star", "sm") + " Jugador de la noche</span><h3>" + esc(nom) + "</h3><p>" + esc(t.nombre || eq) + (p ? " · vs " + esc(riv) + " · " + (emp ? estadoTxt(p) : esc(horaEs(p.hora))) : "") + "</p>";
   if (k) {
-    h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "MÁS DE" : "MENOS DE") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" +
+    h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" +
       '<p class="jn-why">Proyección ' + k.proy + " · media " + k.temp + (k.minima ? " · rentable desde @" + Number(k.minima).toFixed(2) : "") + "</p>" +
       '<div class="jn-acts"><button type="button" class="nx-btn" data-nxjn="' + esc(k.partido) + '">Ver el porqué</button>' + (emp ? "" : '<button type="button" class="nx-btn ghost" data-nxleg="' + esc(pickKey(k, p)) + '">Al boleto</button>') + "</div>";
   } else h += '<p class="jn-lock">' + IC("lock", "sm") + " La línea, el % del modelo y el porqué, con Premium.</p>" +
@@ -1736,7 +1736,7 @@ function ladHTML(p, r, s) {
   h += '<div class="nx-acts" style="margin:8px 0 0">' + (C.rows.length < 6 ? '<button type="button" class="nx-btn ghost sm" data-nxlad="add">＋ Peldaño</button>' : "") + '<button type="button" class="nx-btn ghost sm" data-nxlad="auto">↺ Peldaños automáticos</button></div>';
   if (!C.ok) h += '<p class="nx-fine" style="margin:10px 0 0">Escribe la cuota de cada peldaño para ver cuánto meter en cada uno y cómo puede acabar.</p>';
   else {
-    if (C.low) h += '<p class="nx-warn">⚠️ La cuota de la 1ª línea es demasiado baja para cubrir el presupuesto.</p>';
+    if (C.low) h += '<p class="nx-warn">La cuota de la 1ª línea es demasiado baja para cubrir el presupuesto.</p>';
     h += '<div class="nx-ladsum"><div><small>Total a meter</small><b>' + eur(C.B) + "</b></div><div><small>Si solo llega a la 1ª</small><b>" + (C.rows[0].net >= 0 ? "+" : "") + eur(C.rows[0].net) + '</b></div><div><small>Si llega a todas</small><b class="pos">+' + eur(C.rows[C.rows.length - 1].net) + "</b></div>" +
       (C.ev !== null ? '<div><small>Valor esperado</small><b class="' + (C.ev > 0 ? "pos" : "neg") + '">' + (C.ev > 0 ? "+" : "") + eur(C.ev) + "</b></div>" : "") + "</div>";
     if (C.esc) h += '<p class="nx-cap" style="margin:14px 0 6px">Cómo puede acabar</p><ul class="nx-ladesc">' + C.esc.map(e => '<li><span>' + esc(e.txt) + '</span><i><u style="width:' + Math.max(1, e.p * 100).toFixed(1) + '%"></u></i><b>' + Math.round(e.p * 100) + ' %</b><em class="' + (e.net >= 0 ? "pos" : "neg") + '">' + (e.net >= 0 ? "+" : "") + eur(e.net) + "</em></li>").join("") + "</ul>";
@@ -1923,7 +1923,7 @@ function comboHTML() {
   const warn = []; if (libres) warn.push(libres + " selección" + (libres > 1 ? "es" : "") + " de otros deportes no entra" + (libres > 1 ? "n" : "") + " en el cálculo.");
   ps.forEach((x, i) => { if (x < 0.5) warn.push(legs[i].j + ": " + Math.round(x * 100) + " % — es más probable que falle que que salga."); });
   if (k >= 4 && pc < 0.15) warn.push("Con " + k + " selecciones la probabilidad baja mucho: piensa en quitar la más floja.");
-  h += warn.map(w => '<p class="nx-warn">⚠️ ' + esc(w) + "</p>").join("");
+  h += warn.map(w => '<p class="nx-warn">' + esc(w) + "</p>").join("");
   h += comboLegs(legs, P);
   h += '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn gold" type="button" data-nxpub="1">Publicar</button><button class="nx-btn" type="button" data-nxcombi="1">Apuntar en mi bank</button><button class="nx-btn ghost" type="button" data-nxfoto="slip">' + IC("camera", "sm") + " Exportar foto</button></div>";
   return h + '<p class="nx-fine">' + (rk() >= 2 ? "Probabilidad de cada selección: la del modelo para esta noche." : "Probabilidad de cada selección: su histórico de la temporada. Con Pro se usa la del modelo para esta noche.") + " La relación entre selecciones sale de sus partidos de esta temporada (simulación de 60.000 noches). No garantiza ganancias.</p>"; }
@@ -2109,11 +2109,11 @@ function anocheHTML() {   // cómo le fue a Millie la última jornada: Top 3 del
   const d = HIST?.ultimos?.[0], mm = MHIST?.ultimos || [], fm = mm.length ? mm[mm.length - 1].fecha : "", mmd = mm.filter(x => x.fecha === fm);
   if (!d && !mmd.length) return "";
   const ic = r => r === "G" ? '<b class="pos">✓</b>' : r === "P" ? '<b class="neg">✗</b>' : "<b>–</b>";
-  let h = '<section class="hb-card hb-anoche"><div class="hb-h">' + IC("check") + "<h3>Anoche</h3><small>" + esc(fechaLarga(d?.fecha || fm)) + "</small></div>";
+  let h = '<section class="hb-card hb-anoche"><div class="hb-h"><h3>Anoche</h3><small>' + esc(fechaLarga(d?.fecha || fm)) + "</small></div>";
   if (d) { const t3 = d.picks.filter(e => e.t);
-    h += '<p class="hb-mm-k">Top 3 del modelo · <span class="' + (d.top3.g * 2 >= d.top3.n ? "pos" : "neg") + '">' + d.top3.g + " de " + d.top3.n + "</span></p>" +
+    h += '<p class="hb-mm-k">Top 3 del modelo: <span class="' + (d.top3.g * 2 >= d.top3.n ? "pos" : "neg") + '">' + d.top3.g + " de " + d.top3.n + "</span></p>" +
       '<ul class="hb-an">' + t3.map(e => "<li>" + ic(e.r) + "<span>" + esc(e.j) + " " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + "</span><small>" + (e.v === null || e.v === undefined ? "no jugó" : "hizo " + e.v) + "</small></li>").join("") + "</ul>"; }
-  if (mmd.length) h += '<p class="hb-mm-k" style="margin-top:10px">Millie Match · <span class="' + (mmd.filter(x => x.ok).length * 2 >= mmd.length ? "pos" : "neg") + '">' + mmd.filter(x => x.ok).length + " de " + mmd.length + " ganadores</span></p>";
+  if (mmd.length) h += '<p class="hb-mm-k" style="margin-top:10px">Millie Match: <span class="' + (mmd.filter(x => x.ok).length * 2 >= mmd.length ? "pos" : "neg") + '">' + mmd.filter(x => x.ok).length + " de " + mmd.length + " ganadores</span></p>";
   return h + '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="resultados">Ver resultados</button></div></section>'; }
 function hubHTML() {
   const r = rk(), gs = games(), f = fecha(), S = APP.S || {};
@@ -2121,26 +2121,26 @@ function hubHTML() {
   const nom = user ? (PERFIL?.nombre || user.displayName || "").split(" ")[0] : "";
   const hora = new Date().getHours(), saludo = hora < 6 ? "Buenas noches" : hora < 14 ? "Buenos días" : hora < 21 ? "Buenas tardes" : "Buenas noches";
   let h = '<div class="hb">';
-  h += '<header class="hb-top">' + (user ? uav(PERFIL?.nombre || user.displayName, PERFIL?.foto || user.photoURL, "hb-av", user.uid) : '<span class="hb-logo">' + IC("ball") + "</span>") +
-    '<div class="hb-hi"><h2>' + (user ? saludo + ", " + esc(nom) : "Millie Picks") + "</h2><p>" + (user ? '<span class="nx-plan ' + role + '">' + planName(role) + "</span> " + lv.n[1] + " · " + (rr?.pts || 0) + " pts" : "Picks NBA, análisis, comunidad y tu bank en una sola cuenta") + "</p></div>" +
-    (user ? '<button type="button" class="nx-btn ghost sm" data-nxuser="' + esc(user.uid) + '">' + IC("user") + " Mi perfil</button>" : '<button type="button" class="nx-btn" data-nxlogin="1">Entrar con Google</button>') + "</header>";
+  h += '<header class="hb-top"><div class="hb-hi"><h2>' + (user ? saludo + ", " + esc(nom) : "Picks de la NBA, cada noche") + "</h2><p>" + (f ? esc(fechaLarga(f)) + (gs.length ? ", " + gs.length + (gs.length === 1 ? " partido" : " partidos") : "") : "") + "</p></div>" +
+    (user ? '<span class="nx-plan ' + role + '">' + planName(role) + "</span>" : '<button type="button" class="nx-btn" data-nxlogin="1">Entrar con Google</button>') + "</header>";
   h += avisoPlanHTML("hub") + pruebaHTML() + gordoMini() + jnHTML("hub"); if (user && META) loadGordo();
   if (!user) h += '<p class="hb-note">Con tu cuenta de Google entras a todo: tus picks, la comunidad, tu plan y tu bank, en cualquier dispositivo.</p>';
   h += '<div class="hb-grid">';
   /* Esta noche */
-  h += '<section class="hb-card hb-games"><div class="hb-h">' + IC("court") + "<h3>Esta noche</h3><small>" + (f ? esc(fechaLarga(f)) : "") + '</small></div>';
+  h += '<section class="hb-card hb-games"><div class="hb-h"><h3>Partidos de esta noche</h3></div>';
   if (!gs.length) h += '<p class="nx-mu">Los partidos de esta noche aparecen cada tarde.</p>';
   else h += "<ul>" + gs.slice(0, 8).map(p => { const a = p[p.visitante] || {}, b = p[p.local] || {}, pr = AN?.partidos?.[p.id]?.pred;
     return '<li><button type="button" ' + (r >= 2 ? 'data-nxhan="' + esc(p.id) + '"' : 'data-nxv="partidos"') + '><span class="hb-tm" style="--c1:' + esc(a.c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="hb-tm" style="--c1:' + esc(b.c1) + '">' + esc(p.local) + "</span>" +
       "<small>" + (() => { const g = LIVE[String(p.id)]; return g && g.estado !== "pre" ? esc((g.eq?.[p.visitante] ?? "") + "–" + (g.eq?.[p.local] ?? "")) + (g.estado === "post" ? " final" : "") : esc(horaEs(p.hora)); })() + "</small></button></li>"; }).join("") + "</ul>" + (gs.length > 8 ? '<p class="nx-fine">y ' + (gs.length - 8) + " más</p>" : "");
-  h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="' + (r >= 2 ? "analisis" : "partidos") + '">' + (r >= 2 ? "Ver análisis" : "Ver partidos") + "</button></div></section>";
+  h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="hoy">Todos los partidos</button></div></section>';
   h += mmMini();
-  /* Calendario */
-  h += '<section class="hb-card hb-calc"><div class="hb-h">' + IC("cal") + "<h3>Calendario</h3><small>" + (S.started ? "bank: <b>" + esc(eurTxt()) + "</b>" : "") + "</small></div>" +
-    (S.started ? calMini() : '<p class="nx-mu">Cuando empieces tu bank verás aquí cada día del mes en verde o rojo.</p>') +
-    '<div class="hb-foot"><button type="button" class="nx-link" data-nxtab="cal">Abrir calendario</button>' + (r >= 1 ? '<button type="button" class="nx-link" data-nxtab="main">' + IC("plus", "sm") + " Apuntar apuesta</button>" : "") + "</div></section>";
+  /* Bank: una línea, sin calendario */
+  if (S.started) { let mt = null; try { mt = APP.mes(); } catch (e) {}
+    h += '<section class="hb-card hb-bank"><div class="hb-h"><h3>Tu bank</h3></div><p class="hb-bank-n"><b>' + esc(eurTxt()) + "</b>" + (mt ? '<span class="' + (mt.tot > 0 ? "pos" : mt.tot < 0 ? "neg" : "") + '">' + esc(mt.txt(mt.tot)) + " este mes</span>" : "") + "</p>" +
+      '<div class="hb-foot">' + (r >= 1 ? '<button type="button" class="nx-link" data-nxtab="main">Apuntar apuesta</button>' : "") + '<button type="button" class="nx-link" data-nxtab="cal">Calendario</button></div></section>'; }
   /* Picks */
-  h += '<section class="hb-card"><div class="hb-h">' + IC("star") + "<h3>Mejores picks</h3><small>del modelo, esta noche</small></div>";
+  const nSeg = ((MVP || T3)?.seguros?.picks || []).filter(k => k.estado !== "retirado").length;
+  h += '<section class="hb-card"><div class="hb-h"><h3>Picks de Millie</h3>' + (r >= 1 && nSeg ? "<small>y " + nSeg + (nSeg === 1 ? " pick seguro" : " picks seguros") + "</small>" : "") + "</div>";
   const top = (MVP || T3)?.top3 || [];
   if (r < 1) h += '<p class="nx-mu">Los 3 mejores picks de cada noche, con su % y desde qué cuota son rentables.</p><div class="hb-foot"><button type="button" class="nx-btn gold sm" data-nxv="planes">Ver Premium</button></div>';
   else if (!top.length) h += '<p class="nx-mu">' + (loading ? "Cargando…" : "Los picks salen cada tarde.") + "</p>";
@@ -2148,7 +2148,7 @@ function hubHTML() {
   h += "</section>";
   h += anocheHTML();
   /* Comunidad */
-  h += '<section class="hb-card"><div class="hb-h">' + IC("chat") + "<h3>Comunidad</h3><small>" + (RK?.usuarios?.length ? RK.usuarios.length + " tipsters" : "") + "</small></div>";
+  h += '<section class="hb-card"><div class="hb-h"><h3>Comunidad</h3></div>';
   const ps = (POSTS || []).slice(0, 3);
   if (!user) h += '<p class="nx-mu">Publica tus picks, sigue a otros y sube en el ranking.</p>';
   else if (!ps.length) h += '<p class="nx-mu">' + (POSTS ? "Aún no hay publicaciones hoy. " : "Cargando…") + "</p>";
@@ -2156,9 +2156,6 @@ function hubHTML() {
     return '<li><button type="button" data-nxuser="' + esc(P.uid) + '">' + uav(nomDe(P.uid, P.nombre), pf.foto || P.foto, "", P.uid) + "<span><b>" + esc(nomDe(P.uid, P.nombre)) + vb(P.uid) + "</b><small>" + esc((P.legs || []).map(legTxt).join(" + ").slice(0, 70)) + "</small></span></button></li>"; }).join("") + "</ul>";
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="feed">Ir a la comunidad</button><button type="button" class="nx-link" data-nxv="ranking">Ranking</button></div></section>';
   h += "</div>";
-  /* accesos */
-  const acc = [["live", "En directo", "v", "directo"], ["spark", "Millie", "v", "match"], ["news", "Noticias", "v", "noticias"], ["ball", "Picks", "v", "picks"], ["trophy", "Ranking", "v", "ranking"], ["wallet", "Mi bank", "tab", "home"]];
-  h += '<nav class="hb-acc" aria-label="Accesos rápidos">' + acc.map(([i, t, k, v]) => '<button type="button" data-nx' + k + '="' + v + '">' + IC(i) + "<span>" + t + "</span></button>").join("") + "</nav>";
   return h + "</div>";
 }
 const horaEs = h => { const d = new Date(h); return h && !isNaN(d) ? d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) + " h" : ""; };
@@ -2250,7 +2247,7 @@ function onClick(e) {
   else if (d.nxrepu) denunciar("perfil", d.nxrepu);
   else if (d.nxshare) { const P = postById(d.nxshare); if (P) compartirX(P.data); }
   else if (d.nxcopyinv) { const i = $("nxInv"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } t.textContent = "Copiado"; setTimeout(() => { t.textContent = "Copiar"; }, 1500); }
-  else if (d.nxxinv) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en Millie Picks: comunidad de picks NBA verificados, ranking y gestión de bank. Únete 👇") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
+  else if (d.nxxinv) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en Millie Picks: comunidad de picks NBA verificados, ranking y gestión de bank. Únete:") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
   else if (d.nxcfg) { APP.showTab("cfg"); cfg.open = true; cfg.scrollIntoView({ block: "start" }); }
   else if (d.nxopen) openNba();
   else if (d.nxlogin) APP.login();
