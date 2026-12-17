@@ -1158,3 +1158,15 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-casas li.top{border-color:#2f4a33;background:#0e1710}.nx-casas li small{text-align:right;font-size:12px}
 .nx-por-u{display:block;margin-top:3px;color:var(--nx-mu);font-size:12.5px;line-height:1.4}
 .nx-pick::before{display:none}.nx-pick{background:var(--nx-p)}
+/* picks seguros */
+.seg-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.seg{padding:14px;border:1px solid #23314a;border-radius:10px;background:#0f1522;display:flex;flex-direction:column;gap:8px}
+.seg.ret{opacity:.6}.seg-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.seg-h b{display:block;font-size:15px}.seg-h small{color:var(--nx-mu);font-size:12.5px}
+.seg-p{font-weight:800;font-size:18px;color:#5fd08a;font-variant-numeric:tabular-nums}
+.seg-l1{font-weight:700;font-size:15.5px}.seg ul{margin:0;padding-left:18px;color:var(--nx-mu);font-size:13px;line-height:1.45}
+.seg-f{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:6px;font-size:13px;color:var(--nx-mu)}
+.seg-f b{color:var(--nx-ink)}.seg-ret{margin:0;font-size:13px;color:#e0a24f}
+.seg-c{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border:1px solid #2f4a33;border-radius:10px;background:#0e1710}
+.seg-c>div{flex:1 1 280px}.seg-c b{display:block;margin-bottom:3px}.seg-c span{color:var(--nx-mu);font-size:13.5px;line-height:1.45}
+.seg-p{white-space:nowrap}
