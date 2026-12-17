@@ -91,7 +91,7 @@ const games = () => PRO ? PRO.partidos : GM;
 const gameOf = id => games().find(x => x.id === id);
 const empezado = p => !!(p && p.hora && Date.now() >= Date.parse(p.hora));
 const pickList = () => MVP ? games().flatMap(p => (MVP.partidos[p.id] || []).map(k => ({ k, p }))) : [];
-const findPick = key => { if (key.startsWith("S|")) { const [, g2, p2, s2] = key.split("|"); return { k: ((MVP || T3)?.seguros?.picks || []).find(x => x.partido === g2 && String(x.pid) === p2 && x.statk === s2), p: gameOf(g2) }; }
+const findPick = key => { const t0 = key.slice(0, 2); if (["S|", "T|", "R|"].includes(t0)) { const [t, g2, p2, s2] = key.split("|"); return { k: NIVEL[t].lista().find(x => x.partido === g2 && String(x.pid) === p2 && x.statk === s2), p: gameOf(g2) }; }
   const [gid, pid, sk] = key.split("|");
   const ks = MVP ? (MVP.partidos[gid] || []) : (T3?.top3 || []).filter(k => k.partido === gid);
   return { k: ks.find(x => String(x.pid) === pid && x.statk === sk), p: gameOf(gid) }; };
@@ -386,6 +386,8 @@ function resultsHTML() {
   const cr = HIST.cuotas_reales || {}, u = HIST.ultimos || [];
   let h = '<div class="nx-kpis"><div class="nx-kpi g"><b>' + pct(HIST.top3) + "</b><span>Top 3 de la noche · " + HIST.top3.g + " de " + HIST.top3.n + '</span></div><div class="nx-kpi"><b>' + pct(HIST.todos) + "</b><span>todos los picks · " + HIST.todos.g + " de " + HIST.todos.n + "</span></div>" +
     (HIST.seguros && HIST.seguros.n ? '<div class="nx-kpi g"><b>' + pct(HIST.seguros) + "</b><span>picks seguros · " + HIST.seguros.g + " de " + HIST.seguros.n + (HIST.seguros.comb_n ? " · combinada " + HIST.seguros.comb_g + "/" + HIST.seguros.comb_n : "") + "</span></div>" : "") +
+    (HIST.p75 && HIST.p75.n ? '<div class="nx-kpi g"><b>' + pct(HIST.p75) + "</b><span>picks del 75 % · " + HIST.p75.g + " de " + HIST.p75.n + "</span></div>" : "") +
+    (HIST.regaladas && HIST.regaladas.n ? '<div class="nx-kpi' + (HIST.regaladas.roi > 0 ? " g" : "") + '"><b>' + (HIST.regaladas.roi > 0 ? "+" : "") + Math.round((HIST.regaladas.roi || 0) * 100) + " %</b><span>beneficio en líneas regaladas · " + HIST.regaladas.g + " de " + HIST.regaladas.n + "</span></div>" : "") +
     '<div class="nx-kpi"><b>' + HIST.dias + "</b><span>días corregidos · desde el " + esc(fechaCorta(HIST.desde)) + "</span></div>" + (cr.n ? '<div class="nx-kpi"><b>' + (cr.roi > 0 ? "+" : "") + (cr.roi * 100).toFixed(1) + "%</b><span>ROI con cuota real · " + cr.n + " picks</span></div>" : "") +
     (HIST.clv && HIST.clv.n ? '<div class="nx-kpi' + (HIST.clv.favor >= .5 ? " g" : "") + '"><b>' + Math.round(HIST.clv.favor * 100) + "%</b><span>con la línea de la casa a favor al cierre · " + HIST.clv.n + " picks del Top 3</span></div>" : "") + "</div>";
   const days = u.slice().reverse();
@@ -395,7 +397,7 @@ function resultsHTML() {
   h += '<div class="nx-sec" style="margin-top:22px"><h3>Por estadística</h3></div><div class="nx-bars">' + Object.entries(ps).filter(([, b]) => b.n).map(([s, b]) => '<div><span>' + esc(s) + '</span><i><u style="width:' + (b.pct * 100) + '%"></u></i><b>' + Math.round(b.pct * 100) + "% <small class=\"nx-mu\">(" + b.n + ")</small></b></div>").join("") + "</div>";
   if (u[0]) { const d = u[0], ic = r => r === "G" ? "✓" : r === "P" ? "✗" : "–", lista = role === "mvp" ? d.picks : d.picks.filter(e => e.t);
     h += '<div class="nx-sec" style="margin-top:22px"><h3>' + esc(fechaLarga(d.fecha)) + "</h3><small>" + (role === "mvp" ? d.g + " de " + d.n + " picks" : "Top 3: " + d.top3.g + " de " + d.top3.n) + '</small></div><ul class="nx-res">' + lista.map(e => "<li><span>" + ic(e.r) + "</span><b>" + (e.t ? "⭐ " : "") + esc(e.j) + "</b> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span>" + (e.r === "P" && e.por ? '<small class="nx-por">' + IC("search", "sm") + " " + esc(e.por) + "</small>" : "") + "</li>").join("") + "</ul>";
-    if ((d.seguros || []).length) h += '<div class="nx-sec" style="margin-top:18px"><h3>Picks seguros</h3><small>' + d.seguros.filter(e => e.r === "G").length + " de " + d.seguros.filter(e => e.r !== "N").length + '</small></div><ul class="nx-res">' + d.seguros.map(e => "<li><span>" + ic(e.r) + "</span><b>" + esc(e.j) + "</b> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span>" + (e.r === "P" && e.por ? '<small class="nx-por">' + esc(e.por) + "</small>" : "") + "</li>").join("") + "</ul>"; }
+    if ((d.seguros || []).length) h += '<div class="nx-sec" style="margin-top:18px"><h3>Seguros, 75 % y regaladas</h3><small>' + d.seguros.filter(e => e.r === "G").length + " de " + d.seguros.filter(e => e.r !== "N").length + '</small></div><ul class="nx-res">' + d.seguros.map(e => "<li><span>" + ic(e.r) + "</span><b>" + esc(e.j) + "</b> " + '<small class="nx-mu">(' + ({ t75: "75 %", reg: "regalada" }[e.tipo] || "seguro") + ")</small> " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + '<span class="nx-mu"> · hizo ' + (e.v === null ? "— (no jugó)" : e.v) + "</span>" + (e.r === "P" && e.por ? '<small class="nx-por">' + esc(e.por) + "</small>" : "") + "</li>").join("") + "</ul>"; }
   return h; }
 
 /* ---------- comunidad ---------- */
@@ -653,8 +655,8 @@ function renderApp() {
     else if (loading || (!T3 && !MVP)) h += '<p class="nx-mu">Cargando picks…</p>';
     else {
       const top = (MVP || T3).top3;
-      h += segurosHTML() + '<div style="margin-top:28px"></div>';
-      h += '<div class="nx-sec"><h3>Top 3 de la noche</h3><small>los tres con más ventaja, uno por partido</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += nivelHTML("S") + nivelHTML("T") + nivelHTML("R");
+      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 60 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
       if (MVP) {
         h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
@@ -1327,29 +1329,39 @@ function verImagen(url, nombre, texto) {
     if (b && b.dataset.fx === "share") { try { const bl = await (await fetch(url)).blob(), f = new File([bl], nombre, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: texto }); else await navigator.share({ text: texto }); } catch (er) {} } }); }
 
-/* ---------- Picks seguros: líneas muy probables que la historia del jugador respalda ---------- */
+/* ---------- Niveles de picks: seguros (≥88 %), del 75 % y líneas regaladas ---------- */
 const SEG = () => (MVP || T3)?.seguros || null;
-const segKey = k => "S|" + k.partido + "|" + k.pid + "|" + k.statk;
-const PRUEBA_SEG = "En la prueba con esta temporada (35 noches): 113 de 116 acertados y la combinada de 3 salió 25 de 27 noches.";
-function segurosHTML() {
-  const S = SEG(); if (!S) return "";
-  const ks = S.picks || [], vivos = ks.filter(k => k.estado !== "retirado"), hs = HIST?.seguros;
-  let h = '<div class="nx-sec"><h3>Picks seguros</h3><small>lo más probable de la noche, no lo que más paga</small></div>' +
-    '<p class="nx-mu" style="margin:0 0 12px;max-width:760px">Líneas que Millie ve por encima del 88 % y que el jugador ha superado casi siempre: 9 o 10 de sus últimos 10, todos sus últimos 5 y al menos el 85 % de la temporada, con minutos estables y sin haber jugado ayer. Uno por partido. Pagan poco, sobre @1,10–1,20, y ninguno es seguro del todo: una lesión o una paliza los tumba.</p>' +
-    '<p class="nx-fine" style="margin:0 0 14px">' + (hs && hs.n ? "Resultado real hasta hoy: " + hs.g + " de " + hs.n + " (" + Math.round(hs.g / hs.n * 100) + " %)" + (hs.comb_n ? " · combinada de 3: " + hs.comb_g + " de " + hs.comb_n + " noches" : "") + ". " : "") + PRUEBA_SEG + "</p>";
-  if (!ks.length) return h + '<p class="nx-mu">Esta noche ningún pick pasa todos los filtros. Cuando no hay, no se fuerza.</p>';
+const NIVEL = {
+  S: { lista: () => SEG()?.picks || [], n: 3, tit: "Picks seguros", sub: "lo más probable de la noche",
+       txt: "Millie los ve por encima del 88 % y el jugador ha pasado esa línea en 9 o 10 de sus últimos 10 partidos, en los 5 últimos y en al menos el 85 % de la temporada. Pagan poco, sobre @1.05–1.15.",
+       prueba: "En la prueba con 35 noches de esta temporada: 113 de 116 acertados y la combinada de 3 salió 25 de 27 noches.", hk: "seguros", comb: "Combinada segura" },
+  T: { lista: () => SEG()?.p75?.picks || [], n: 2, tit: "Picks del 75 % o más", sub: "algo menos seguros, pagan algo más",
+       txt: "El % que ves es lo que Millie ha aprendido que acierta de verdad cuando su modelo da esa cifra. Minutos estables, juega seguro, no jugó ayer y ha pasado la línea en 8 de sus últimos 10 partidos. Suelen pagar @1.15–1.30.",
+       prueba: "En la prueba con 35 noches: 120 de 133 acertados (90 %) y la doble de los 2 primeros salió 25 de 33 noches.", hk: "p75", comb: "Doble del 75 %" },
+  R: { lista: () => (MVP || T3)?.regaladas || [], n: 0, tit: "Líneas regaladas", sub: "la casa paga más de lo que debería",
+       txt: "Líneas reales de Bet365 y Winamax que Millie ve al 75 % o más y que además pagan al menos un 5 % por encima de lo justo. Salen a última hora, con las alineaciones, en los partidos del Top 3.",
+       prueba: "", hk: "regaladas" } };
+const segKey = (t, k) => t + "|" + k.partido + "|" + k.pid + "|" + k.statk;
+function nivelHTML(t) {
+  const N = NIVEL[t], ks = N.lista(), vivos = ks.filter(k => k.estado !== "retirado"), hs = HIST?.[N.hk];
+  if (t === "R" && !ks.length) return "";
+  if (!SEG() && t !== "R") return "";
+  let h = '<div class="nx-sec"><h3>' + N.tit + "</h3><small>" + N.sub + '</small></div><p class="nx-mu" style="margin:0 0 10px;max-width:760px">' + N.txt + "</p>" +
+    '<p class="nx-fine" style="margin:0 0 14px">' + (hs && hs.n ? "Resultado real hasta hoy: " + hs.g + " de " + hs.n + " (" + Math.round(hs.g / hs.n * 100) + " %)" + (hs.comb_n ? ", combinada " + hs.comb_g + " de " + hs.comb_n + " noches" : "") + (hs.roi != null ? ", " + (hs.roi > 0 ? "+" : "") + Math.round(hs.roi * 100) + " % de beneficio por euro" : "") + ". " : "") + N.prueba + "</p>";
+  if (!ks.length) return h + '<p class="nx-mu">Esta noche ninguno pasa todos los filtros. Cuando no hay, no se fuerza.</p>';
   h += '<div class="sgr-l">' + ks.map(k => { const p = gameOf(k.partido), ret = k.estado === "retirado", on = p && !ret && legOn(legId(p.id, k.jugador, k.statk, k.lado), k.linea);
-    return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h"><div><b>' + esc(k.jugador) + '</b><small>' + esc(k.equipo) + " vs " + esc(k.rival) + (k.estado === "confirmado" ? " · confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
+    const pie = t === "R" ? '<span><b>' + esc(k.casa) + " @" + Number(k.cuota).toFixed(2) + "</b> · le saca un " + Math.round(k.valor * 100) + " %</span>"
+      : "<span>Merece la pena desde <b>@" + Number(k.minima).toFixed(2) + "</b></span>";
+    return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h"><div><b>' + esc(k.jugador) + "</b><small>" + esc(k.equipo) + (k.rival ? " vs " + esc(k.rival) : "") + (k.estado === "confirmado" ? ", confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
       '<div class="sgr-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + "</div>" +
-      (ret ? '<p class="sgr-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : '<ul>' + (k.motivos || []).slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" +
-      '<div class="sgr-f"><span>Merece la pena desde <b>@' + Number(k.minima).toFixed(2) + "</b></span>" + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
-  const c3 = vivos.slice(0, 3);
-  if (c3.length === 3 && c3.every(k => { const p = gameOf(k.partido); return p && !empezado(p); })) {
-    const pr = c3.reduce((a, k) => a * k.prob, 1), mi = c3.reduce((a, k) => a * k.minima, 1);
-    h += '<div class="sgr-c"><div><b>Combinada segura</b><span>Los 3 primeros, de partidos distintos. Millie le da un ' + Math.round(pr * 100) + " % (en la prueba salió más: 25 de 27). Rentable desde @" + mi.toFixed(2) + ".</span></div>" +
-      '<button type="button" class="nx-btn" data-nxsegc="1">Añadir los 3 al boleto</button></div>'; }
-  return h; }
-
+      (ret ? '<p class="sgr-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : (k.motivos ? "<ul>" + k.motivos.slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" : '<ul><li>Millie le proyecta ' + k.proy + " en " + k.min + " minutos</li></ul>") +
+      '<div class="sgr-f">' + pie + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(t, k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
+  const c = vivos.slice(0, N.n);
+  if (N.n && c.length === N.n && c.every(k => { const p = gameOf(k.partido); return p && !empezado(p); })) {
+    const pr = c.reduce((a, k) => a * k.prob, 1), mi = c.reduce((a, k) => a * k.minima, 1);
+    h += '<div class="sgr-c"><div><b>' + N.comb + "</b><span>Los " + N.n + " primeros, de partidos distintos. Millie le da un " + Math.round(pr * 100) + " %. Merece la pena desde @" + mi.toFixed(2) + ".</span></div>" +
+      '<button type="button" class="nx-btn" data-nxsegc="' + t + '">Añadir los ' + N.n + " al boleto</button></div>"; }
+  return h + '<div style="margin-top:28px"></div>'; }
 /* ---------- riesgo de minutos: lo que puede dejar un MÁS sin minutos ---------- */
 function diasEntre(a, b) { const [y, m, d] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return Math.round((new Date(y2, m2 - 1, d2) - new Date(y, m - 1, d)) / 864e5); }
 function fechaLog(mmdd) { const f = fecha(), y = +f.slice(0, 4), mf = +f.slice(5, 7), m = +mmdd.slice(0, 2); return (m > mf ? y - 1 : y) + "-" + mmdd; }
@@ -2139,8 +2151,8 @@ function hubHTML() {
     h += '<section class="hb-card hb-bank"><div class="hb-h"><h3>Tu bank</h3></div><p class="hb-bank-n"><b>' + esc(eurTxt()) + "</b>" + (mt ? '<span class="' + (mt.tot > 0 ? "pos" : mt.tot < 0 ? "neg" : "") + '">' + esc(mt.txt(mt.tot)) + " este mes</span>" : "") + "</p>" +
       '<div class="hb-foot">' + (r >= 1 ? '<button type="button" class="nx-link" data-nxtab="main">Apuntar apuesta</button>' : "") + '<button type="button" class="nx-link" data-nxtab="cal">Calendario</button></div></section>'; }
   /* Picks */
-  const nSeg = ((MVP || T3)?.seguros?.picks || []).filter(k => k.estado !== "retirado").length;
-  h += '<section class="hb-card"><div class="hb-h"><h3>Picks de Millie</h3>' + (r >= 1 && nSeg ? "<small>y " + nSeg + (nSeg === 1 ? " pick seguro" : " picks seguros") + "</small>" : "") + "</div>";
+  const nSeg = ((MVP || T3)?.seguros?.picks || []).concat((MVP || T3)?.seguros?.p75?.picks || []).filter(k => k.estado !== "retirado").length;
+  h += '<section class="hb-card"><div class="hb-h"><h3>Picks de Millie</h3>' + (r >= 1 && nSeg ? "<small>y " + nSeg + " del 75 % o más</small>" : "") + "</div>";
   const top = (MVP || T3)?.top3 || [];
   if (r < 1) h += '<p class="nx-mu">Los 3 mejores picks de cada noche, con su % y desde qué cuota son rentables.</p><div class="hb-foot"><button type="button" class="nx-btn gold sm" data-nxv="planes">Ver Premium</button></div>';
   else if (!top.length) h += '<p class="nx-mu">' + (loading ? "Cargando…" : "Los picks salen cada tarde.") + "</p>";
@@ -2197,7 +2209,7 @@ function onClick(e) {
   else if (d.nxlad) ladAccion(d.nxlad);
   else if (d.nxgordo) gordoShow();
   else if (d.nxprueba) empezarPrueba();
-  else if (d.nxsegc) { let n = 0; for (const k of (SEG()?.picks || []).filter(k => k.estado !== "retirado").slice(0, 3)) { const p = gameOf(k.partido); if (!p) continue; const l = legFromPick(k, p); if (!legOn(l.id, l.linea)) { toggleLeg(l, true); n++; } } renderApp(); toast(n ? "Combinada segura en tu boleto" : "Ya la tenías en el boleto"); }
+  else if (d.nxsegc) { let n = 0; const N = NIVEL[d.nxsegc] || NIVEL.S; for (const k of N.lista().filter(k => k.estado !== "retirado").slice(0, N.n)) { const p = gameOf(k.partido); if (!p) continue; const l = legFromPick(k, p); if (!legOn(l.id, l.linea)) { toggleLeg(l, true); n++; } } renderApp(); toast(n ? N.comb + " en tu boleto" : "Ya la tenías en el boleto"); }
   else if (d.miwreset) { MIW = Object.assign({}, MIW_DEF); miwSave(); renderKeep(); }
   else if (d.nxtemp) { const u = imagenTemporada(!!$("tmpBank")?.checked); verImagen(u, "mi-temporada-millie.png", "Mi temporada NBA con Millie Picks"); }
   else if (d.nxmvt) { const [gid, w] = d.nxmvt.split("|"); mvtElegir(gid, w); }
