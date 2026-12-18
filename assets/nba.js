@@ -558,7 +558,12 @@ function perfilHTML() {
 
 /* ---------- la pista: quinteto probable, camisetas con dorsal y estadísticas (sin fotos ni logos) ---------- */
 const PISTA_ST = [[0, "Puntos"], [1, "Rebotes"], [2, "Asistencias"], [3, "Triples"], [4, "P+R+A"], [8, "Robos"], [9, "Tapones"]];
-const SLOTS = { PG: [41, 50], SG: [31, 17], SF: [31, 83], PF: [17, 28], C: [11, 62] };   // % de la pista (mitad izquierda)
+const SLOTS = { PG: [37, 50], SG: [31, 17], SF: [31, 83], PF: [17, 28], C: [11, 62] };   // % de la pista (mitad izquierda)
+let pistaAnim = "";
+const stF = (r, si) => { const v = Number((r[4] || [])[si]); return isFinite(v) ? v.toFixed(1) : "–"; };
+const apellido = n => { const w = String(n || "").split(" ").filter(x => x && !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x)); return w.length ? w[w.length - 1] : String(n || ""); };
+function luz(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "")); if (!m) return 0; const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+const colLegible = t => luz(t.c1) > .12 ? t.c1 : luz(t.c2) > .12 ? t.c2 : "#fff";   // sobre el fondo oscuro, el color del equipo que se lea
 function quinteto(p, T) {
   const rs = plRows(p).filter(r => r[1] === T && hasProj(r));
   const inf = r => r[5] || { pos: "F", tit: 0 };
@@ -586,8 +591,8 @@ function pistaSVG(local, visit, vertical) {
       '<path d="M' + X(52.5) + ' 210A40 40 0 0 ' + sw + ' ' + X(52.5) + ' 290" fill="none"/><line x1="' + X(40) + '" y1="220" x2="' + X(40) + '" y2="280" stroke-width="5"/><circle cx="' + h + '" cy="250" r="8" fill="none" stroke="#ff7a1a" stroke-width="4"/>'; };
   // textos del suelo: siempre derechos (también con la pista en vertical)
   const txt = vertical
-    ? '<text x="380" y="120" class="nx-floor-t" text-anchor="middle">' + esc(visit.tri) + '</text><text x="120" y="860" class="nx-floor-t" text-anchor="middle">' + esc(local.tri) + '</text><text x="250" y="481" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>"
-    : '<text x="125" y="100" class="nx-floor-t" text-anchor="middle" transform="rotate(-90 125 100)">' + esc(visit.tri) + '</text><text x="815" y="100" class="nx-floor-t" text-anchor="middle" transform="rotate(90 815 100)">' + esc(local.tri) + '</text><text x="470" y="262" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>";
+    ? '<text x="420" y="40" class="nx-floor-t sm" text-anchor="middle">' + esc(visit.tri) + '</text><text x="80" y="924" class="nx-floor-t sm" text-anchor="middle">' + esc(local.tri) + '</text><text x="250" y="481" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>"
+    : '<text x="28" y="110" class="nx-floor-t sm" text-anchor="middle" transform="rotate(-90 28 110)">' + esc(visit.tri) + '</text><text x="912" y="110" class="nx-floor-t sm" text-anchor="middle" transform="rotate(90 912 110)">' + esc(local.tri) + '</text><text x="470" y="262" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>";
   const g = '<rect width="940" height="500" fill="url(#nxWood)"/><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" class="nx-lines"><rect x="2" y="2" width="936" height="496"/><line x1="470" y1="2" x2="470" y2="498"/>' +
     '<circle cx="470" cy="250" r="60" fill="' + L + '" fill-opacity=".5"/><circle cx="470" cy="250" r="20"/>' + lado(0, false) + lado(0, true) + "</g>";
   return '<svg class="nx-court-svg" viewBox="0 0 ' + (vertical ? "500 940" : "940 500") + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="nxWood" x1="0" x2="1"><stop offset="0" stop-color="#c58b4e"/><stop offset=".5" stop-color="#d9a066"/><stop offset="1" stop-color="#bf8448"/></linearGradient></defs>' +
@@ -597,16 +602,16 @@ function pistaHTML(p) {
   const V = p.visitante, L = p.local, tV = { ...(p[V] || {}), tri: V }, tL = { ...(p[L] || {}), tri: L };
   const vertical = window.matchMedia("(max-width:600px)").matches; if (PISTA_ST[pistaSt][0] >= PRO.stats.length) pistaSt = 0; const si = PISTA_ST[pistaSt][0];
   const chip = (r, t, slot, izq, i) => { if (!r) return ""; const [x, y] = SLOTS[slot], X = izq ? x : 100 - x, inf = r[5] || {}, d = inf.d || "";
-    const left = vertical ? 100 - y : X, top = vertical ? X : y, ape = r[0].split(" ").slice(-1)[0];
-    return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + r[4][si]) + '">' +
-      '<span class="nx-pj-st">' + r[4][si].toFixed(1) + "</span>" + camiseta(t, !!d, d || ini(r[0])) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
-  const qV = quinteto(p, V), qL = quinteto(p, L);
+    const left = vertical ? 100 - y : X, top = vertical ? X : y, ape = apellido(r[0]);
+    return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + stF(r, si)) + '">' +
+      '<span class="nx-pj-st">' + stF(r, si) + "</span>" + camiseta(t, !!d, d || ini(r[0])) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
+  const qV = quinteto(p, V), qL = quinteto(p, L), clave = (p.id || V + L) + (vertical ? "v" : "h"), anim = pistaAnim !== clave; pistaAnim = clave;   // se anima al abrir el partido, no al cambiar de estadística
   let h = '<div class="nx-sec" style="margin-top:6px"><h3>Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
     '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.filter(x => x[0] < PRO.stats.length).map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
-    '<div class="nx-pista' + (vertical ? " v" : "") + '">' + pistaSVG(tL, tV, vertical) +
+    '<div class="nx-pista' + (vertical ? " v" : "") + (anim ? " anim" : "") + '">' + pistaSVG(tL, tV, vertical) +
     Object.keys(SLOTS).map((sl, i) => chip(qV.slot[sl], tV, sl, true, i)).join("") + Object.keys(SLOTS).map((sl, i) => chip(qL.slot[sl], tL, sl, false, i + 5)).join("") +
     '<span class="nx-pista-eq a" style="--c1:' + esc(tV.c1) + '">' + esc(tV.nombre || V) + '</span><span class="nx-pista-eq b" style="--c1:' + esc(tL.c1) + '">' + esc(tL.nombre || L) + "</span></div>";
-  const banco = (q, t) => '<div class="nx-banco"><b style="color:' + esc(t.c1 === "#000000" ? "#fff" : t.c1) + '">' + esc(t.nombre || t.tri) + " · banquillo</b>" + q.banco.slice(0, 7).map(r => '<button type="button" data-nxpl="' + esc(plKey(p, r)) + '">' + camiseta(t, !!(r[5] || {}).d, (r[5] || {}).d || ini(r[0])) + "<span>" + esc(r[0]) + "<small>" + Math.round(r[2]) + " min · " + r[4][si].toFixed(1) + " " + PISTA_ST[pistaSt][1].toLowerCase() + "</small></span></button>").join("") + "</div>";
+  const banco = (q, t) => '<div class="nx-banco"><b style="color:' + esc(colLegible(t)) + '">' + esc(t.nombre || t.tri) + " · banquillo</b>" + q.banco.slice(0, 7).map(r => '<button type="button" data-nxpl="' + esc(plKey(p, r)) + '">' + camiseta(t, !!(r[5] || {}).d, (r[5] || {}).d || ini(r[0])) + "<span>" + esc(r[0]) + "<small>" + Math.round(r[2]) + " min · " + stF(r, si) + " " + PISTA_ST[pistaSt][1].toLowerCase() + "</small></span></button>").join("") + "</div>";
   return h + '<div class="nx-bancos">' + banco(qV, tV) + banco(qL, tL) + "</div>"; }
 let pistaVert = window.matchMedia("(max-width:600px)").matches;
 window.addEventListener("resize", () => { const v = window.matchMedia("(max-width:600px)").matches; if (v !== pistaVert) { pistaVert = v; if (APP.tab === "nba" && (view === "partido" && anTab === "pista")) renderApp(); } });
@@ -1259,7 +1264,8 @@ function metHTML() {
   const n = (r, k) => r[k] || 0, sum = (k, a) => a.reduce((t, r) => t + n(r, k), 0), sem = MET.slice(0, 7);
   const v7 = sum("visitas", sem), r7 = sum("registros", sem), p7 = sum("pruebas", sem);
   const pc = (a, b) => b ? Math.round(a / b * 100) + " %" : "—";
-  let h = '<div class="nx-kpis"><div class="nx-kpi"><b>' + v7 + '</b><span>visitas en 7 días</span></div><div class="nx-kpi"><b>' + r7 + "</b><span>cuentas nuevas · " + pc(r7, v7) + ' de las visitas</span></div><div class="nx-kpi g"><b>' + p7 + "</b><span>pruebas activadas · " + pc(p7, r7) + " de las cuentas</span></div></div>";
+  let h = '';
+  h += '<div class="nx-kpis"><div class="nx-kpi"><b>' + v7 + '</b><span>visitas en 7 días</span></div><div class="nx-kpi"><b>' + r7 + "</b><span>cuentas nuevas · " + pc(r7, v7) + ' de las visitas</span></div><div class="nx-kpi g"><b>' + p7 + "</b><span>pruebas activadas · " + pc(p7, r7) + " de las cuentas</span></div></div>";
   const orig = M_OR.map(o => [o, sum("o_" + o, sem), sum("r_" + o, sem), sum("p_" + o, sem)]).filter(x => x[1] || x[2] || x[3]);
   const NOM = { x: "X", tg: "Telegram", ig: "Instagram", ref: "Invitación", dir: "Directo", otro: "Otras webs" };
   if (orig.length) h += '<div class="nx-sec" style="margin-top:14px"><h3>De dónde llegan</h3><small>últimos 7 días</small></div><div class="nx-tw"><table class="nx-met"><thead><tr><th>Origen</th><th>Visitas</th><th>Cuentas</th><th>Pruebas</th></tr></thead><tbody>' +
