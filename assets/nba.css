@@ -1216,3 +1216,6 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-pick .nx-acts{flex-wrap:wrap}.nx-pick .nx-acts .nx-btn:first-child{flex:1 1 100%}
 .nx-min2{margin:0;font-size:14px;color:var(--nx-mu)}.nx-min2 b{color:#5fd08a;font-family:var(--nx-cond);font-size:19px;font-weight:700}
 .nx-ring small,.nx-ring>span:last-child{display:none}
+
+.nx-pronto{display:inline-block;padding:9px 12px;border:1px dashed var(--nx-line);border-radius:8px;color:var(--nx-mu);font-size:13.5px;text-align:center}
+.nx-planc .nx-pronto{display:block}

@@ -342,6 +342,8 @@ function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = 
     td(9, '<input class="od" type="number" step="0.01" min="1" inputmode="decimal" aria-label="Tu cuota" placeholder="1.85" value="' + esc(sv.o || "") + '">') + td(10, val) + "</tr>"; }
 
 /* ---------- planes y candados ---------- */
+const pagosOn = () => !!(CFG.premiumPrice || CFG.proPrice || CFG.mvpPrice);   // sin price_ en config.js → aún no se cobra
+const PAGO_PRONTO = "El pago todavía no está disponible.";
 const PLANES = {
   premium: { n: "Premium", precio: () => CFG.premiumLabel, items: ["Tu <b>bank</b> completo: apuntar apuestas, historial, números, calendario…", "Los <b>3 mejores picks</b> de cada noche", "Resultados del modelo, día a día"] },
   pro: { n: "Pro", precio: () => CFG.proLabel, items: ["Todo lo de Premium", "Cada partido: forma, H2H, bajas y proyecciones", "<b>Análisis</b>: ritmo, defensa del triple, efecto estrella y quién defiende a quién", "Buscador con el <b>% de cada línea</b> y la cuota mínima rentable", "<b>Sin anuncios</b>"] },
@@ -353,22 +355,27 @@ function plansHTML(desde) {
   if (!ks.length) return '<p class="nx-mu">Ya tienes el plan más completo.</p>';
   return pr + '<div class="nx-plans">' + ks.map(k => { const P = PLANES[k], top = k === "mvp";
     return '<div class="nx-planc' + (top ? " mvp" : k === "pro" ? " pro" : "") + '"><h4>' + P.n + "" + '</h4><div class="pr"><b>' + esc(P.precio()) + "</b> /mes</div><ul>" + P.items.map(x => "<li>" + x + "</li>").join("") +
-      '</ul><button class="nx-btn ' + (top ? "gold" : k === "pro" ? "" : "ghost") + '" type="button" data-nxsub="' + k + '">' + (role ? "Pasar a " : "Hazte ") + P.n + "</button></div>"; }).join("") + "</div>" +
-    '<p class="nx-fine">Pago seguro con Stripe. Cancela cuando quieras. Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class="nx-link" type="button" data-nxcfg="1">Canjéalo en Ajustes</button></p>'; }
+      "</ul>" + (pagosOn() ? '<button class="nx-btn ' + (top ? "gold" : k === "pro" ? "" : "ghost") + '" type="button" data-nxsub="' + k + '">' + (role ? "Pasar a " : "Hazte ") + P.n + "</button>"
+        : k === "premium" && pruebaBtnOk() ? '<button class="nx-btn" type="button" data-nxprueba="1">Probar 7 días gratis</button>'
+        : '<span class="nx-pronto">Pago disponible muy pronto</span>') + "</div>"; }).join("") + "</div>" +
+    (pagosOn() ? '<p class="nx-fine">Pago seguro con Stripe. Cancela cuando quieras. Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class="nx-link" type="button" data-nxcfg="1">Canjéalo en Ajustes</button></p>'
+      : '<p class="nx-fine">' + PAGO_PRONTO + (pruebaBtnOk() ? " Mientras tanto puedes probar Premium 7 días gratis, sin tarjeta." : "") + " Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class=\"nx-link\" type=\"button\" data-nxcfg=\"1\">Canjéalo en Ajustes</button></p>"); }
 function lockHTML(texto, plan, sub) {   // sin tarjetas falsas desenfocadas: se dice qué hay y cuánto cuesta
   return '<div class="nx-lock2"><b>' + esc(texto) + "</b>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + '<div class="nx-acts">' +
-    (puedeProbar() && plan === "premium" ? '<button class="nx-btn" type="button" data-nxprueba="1">Probar 7 días gratis</button>' : "") +
-    '<button class="nx-btn ' + (puedeProbar() && plan === "premium" ? "ghost" : "gold") + '" type="button" data-nxsub="' + plan + '">' + (role ? "Pasar a " : "Hazte ") + PLANES[plan].n + " · " + esc(PLANES[plan].precio()) + "/mes</button></div></div>"; }
+    (pruebaBtnOk() && plan === "premium" ? '<button class="nx-btn" type="button" data-nxprueba="1">Probar 7 días gratis</button>' : "") +
+    (pagosOn() ? '<button class="nx-btn ' + (pruebaBtnOk() && plan === "premium" ? "ghost" : "gold") + '" type="button" data-nxsub="' + plan + '">' + (role ? "Pasar a " : "Hazte ") + PLANES[plan].n + " · " + esc(PLANES[plan].precio()) + "/mes</button>"
+      : '<span class="nx-pronto">' + PLANES[plan].n + " · " + esc(PLANES[plan].precio()) + "/mes · pago disponible muy pronto</span>") + "</div></div>"; }
 /* ---------- prueba gratis de 7 días (una vez por cuenta, sin tarjeta, no se renueva) ---------- */
 let pruebaUsada = null;
 async function loadPrueba() { if (!user) { pruebaUsada = null; return; }
   try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "pruebas", user.uid)); pruebaUsada = d.exists(); } catch (e) { pruebaUsada = true; } }
 const puedeProbar = () => !!user && rk() === 0 && !grant && pruebaUsada === false && !isAdm();
-function pruebaHTML() { if (!puedeProbar()) return "";
-  return '<section class="nx-prueba"><div><b>Prueba Premium 7 días gratis</b><p>Top 3 de cada noche, resultados del modelo y tu bank completo. No pide tarjeta y no se renueva: al acabar vuelves a Gratis. Una vez por cuenta.</p></div>' +
-    '<button class="nx-btn" type="button" data-nxprueba="1">Empezar la prueba</button></section>'; }
+const pruebaBtnOk = () => !user || puedeProbar();   // sin cuenta: el botón lleva a entrar con Google y luego activa la prueba
+function pruebaHTML() { if (!pruebaBtnOk()) return "";
+  return '<section class="nx-prueba"><div><b>Prueba Premium 7 días gratis</b><p>Top 3 de cada noche, resultados del modelo y tu bank completo. No pide tarjeta y no se renueva: al acabar vuelves a Gratis. Una vez por cuenta.' + (pagosOn() ? "" : " " + PAGO_PRONTO) + "</p></div>" +
+    '<button class="nx-btn" type="button" data-nxprueba="1">' + (user ? "Empezar la prueba" : "Entrar y empezar la prueba") + "</button></section>"; }
 async function empezarPrueba() {
-  if (!user) { APP.login?.(); return; }
+  if (!user) { try { sessionStorage.setItem("rt-prueba-login", "1"); } catch (e) {} APP.login?.(); return; }
   if (!puedeProbar() || !(await mayorOk())) return;
   try { const F = await fs(), db = APP.fbDb, b = F.writeBatch(db);
     b.set(F.doc(db, "pruebas", user.uid), { desde: F.serverTimestamp() });
@@ -750,6 +757,8 @@ async function refreshRole(force) {
   role = (RANK[stripeRole] || 0) >= (RANK[gp] || 0) ? stripeRole : gp;
   if (!(role in RANK)) role = "";
   if (isAdm()) role = "mvp";   // la cuenta de administrador lo tiene todo desbloqueado
+  let pl = null; try { pl = sessionStorage.getItem("rt-prueba-login"); sessionStorage.removeItem("rt-prueba-login"); } catch (e) {}
+  if (pl && puedeProbar()) setTimeout(empezarPrueba, 400);
 }
 async function loadData() {
   PRO = MVP = T3 = null;
@@ -928,7 +937,7 @@ async function subscribe(plan) {
   if (!(await mayorOk())) return;
   if (stripeRole) return portal();
   const price = { premium: CFG.premiumPrice, pro: CFG.proPrice, mvp: CFG.mvpPrice }[plan];
-  if (!price) { msg = msgCfg = "Los pagos aún no están activos. Si tienes un código, canjéalo en Ajustes."; renderAll(); return; }
+  if (!price) { msg = msgCfg = PAGO_PRONTO + (puedeProbar() ? " Mientras tanto puedes probar Premium 7 días gratis." : "") + " Si tienes un código, canjéalo en Ajustes."; renderAll(); return; }
   msg = "Preparando el pago seguro…"; renderAll();
   try {
     const F = await fs();
