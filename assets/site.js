@@ -3,6 +3,8 @@
    - Rellena enlaces de X, donaciones y newsletter desde config.js (o los oculta).
    - Menú móvil, año del pie, botón "Continuar en mi app" para quien ya la usa.
    - window.rtShareX(texto, url): abre X con el texto listo para publicar. */
+// Nadie puede meter la web dentro de otra página (para engañar a la gente con clics invisibles)
+try { if (window.top !== window.self) window.top.location = window.location.href; } catch (e) { document.documentElement.style.display = "none"; }
 (function () {
   "use strict";
   var C = window.RT_CONFIG || {};

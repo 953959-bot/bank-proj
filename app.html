@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Comunidad de picks NBA con ranking de tipsters, picks de un modelo estadístico y gestión de bankroll. Solo +18.">
 <title>App · Millie Picks</title>
@@ -3590,6 +3592,7 @@ $("csvBtn").onclick=()=>{
 $("impBtn").onclick=()=>$("impFile").click();
 $("impFile").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
+  if(f.size>5*1024*1024||!/\.json$/i.test(f.name)){alert("Elige la copia .json de Millie Picks (máximo 5 MB).");e.target.value="";return}
   const rd=new FileReader();
   rd.onload=()=>{
     try{

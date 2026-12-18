@@ -53,8 +53,15 @@ let ultNba = "hoy";
 let anTab = "resumen", anGrp = "forma", anEq = "", anMas = false;
 const IC = (k, c) => '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>';
 const rk = () => RANK[role] || 0;
-const ADMIN_EMAIL = "cayitojuegos28@gmail.com";
-const isAdm = () => !!(user && String(user.email || "").toLowerCase() === ADMIN_EMAIL && user.emailVerified !== false);
+// Cuenta de administrador: solo se guarda su huella (SHA-256), no el email. El permiso de verdad lo dan las reglas de Firebase.
+const ADMIN_HASH = "96d03dd9c3f52f035a0595ea101411d25f989efecdc2a5e5f15cbd5e6c917c2b";
+let admEmail = "";   // email de la sesión actual cuya huella coincide con ADMIN_HASH
+async function checkAdm(u) {
+  const e = String(u?.email || "").toLowerCase(); admEmail = "";
+  if (!e || !crypto?.subtle) return;
+  try { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (h === ADMIN_HASH) admEmail = e; } catch (er) {} }
+const isAdm = () => !!(user && admEmail && String(user.email || "").toLowerCase() === admEmail && user.emailVerified !== false);
 let VERIF = new Set(), adminQ = "", adminList = null;
 const vb = uid => VERIF.has(uid) ? '<span class="nx-verif" title="Cuenta verificada" aria-label="verificado">' + IC("check", "sm") + "</span>" : "";
 
@@ -112,9 +119,11 @@ const nSt = () => PRO ? Math.min(PRO.stats.length, STATS_BASE.length) : STATS_BA
 const pcol = p => p >= .6 ? "var(--nx-g)" : p >= .5 ? "var(--nx-gold)" : "var(--nx-r)";
 function hace(ts) { const t = ts && ts.toDate ? ts.toDate().getTime() : Date.now(), m = Math.max(0, Math.round((Date.now() - t) / 6e4));
   return m < 1 ? "ahora" : m < 60 ? "hace " + m + " min" : m < 1440 ? "hace " + Math.round(m / 60) + " h" : new Date(t).toLocaleDateString("es-ES", { day: "numeric", month: "short" }); }
+const FOTO_RE = /^(data:image\/jpeg;base64,[A-Za-z0-9+/=]+|https:\/\/lh[0-9]+\.googleusercontent\.com\/[A-Za-z0-9_=/.:-]+)$/;
+const fotoOk = f => typeof f === "string" && FOTO_RE.test(f);
 function uav(nombre, foto, cls, uid) {   // foto de perfil (la que suba el usuario o la de Google) o sus iniciales
   const pf = uid && PERF[uid]; if (pf) { nombre = pf.nombre || nombre; foto = pf.foto || foto; }
-  return '<span class="nx-uav ' + (cls || "") + '" aria-hidden="true"><i>' + esc(ini(nombre)) + "</i>" + (foto && /^(https:\/\/|data:image\/jpeg;base64,)/.test(foto) ? '<img src="' + esc(foto) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>"; }
+  return '<span class="nx-uav ' + (cls || "") + '" aria-hidden="true"><i>' + esc(ini(nombre)) + "</i>" + (fotoOk(foto) ? '<img src="' + esc(foto) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>"; }
 const nomDe = (uid, n) => (PERF[uid] && PERF[uid].nombre) || n;
 
 /* ---------- datos de partidos sin plan (lista pública) ---------- */
@@ -423,7 +432,7 @@ function bizAdmHTML() {
   if (!BIZADM || BIZADM === "cargando") return h + '<p class="nx-mu">Cargando…</p>';
   if (BIZADM === "error") return h + '<p class="nx-mu">No se pudieron leer. ¿Están publicadas las reglas nuevas de Firebase?</p>';
   if (!BIZADM.length) return h + '<p class="nx-mu">No hay pagos pendientes.</p>';
-  return h + '<ul class="nx-adm">' + BIZADM.map(b => "<li><span><b>" + esc(b.nombre || "Usuario") + "</b><small>" + esc(b.ref) + " · " + esc(PLANES[b.plan]?.n || b.plan) + " · " + esc(b.importe || "") + " · " + esc(b.email || "") +
+  return h + '<ul class="nx-adm">' + BIZADM.map(b => "<li><span><b>" + esc(b.nombre || "Usuario") + "</b><small>" + esc(b.ref) + " · " + esc(PLANES[b.plan]?.n || b.plan) + " · <b>debe llegar " + esc(PLANES[b.plan]?.precio() || "?") + "</b>" + (b.importe && b.importe !== PLANES[b.plan]?.precio() ? " (el usuario puso " + esc(b.importe) + ")" : "") + " · " + esc(b.email || "") +
     (b.creado?.toDate ? " · " + b.creado.toDate().toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</small></span>" +
     '<span class="nx-acts"><button type="button" class="nx-btn gold sm" data-nxbizact="' + esc(b.uid) + '">Activar 30 días</button><button type="button" class="nx-btn ghost sm" data-nxbizno="' + esc(b.uid) + '">Descartar</button></span></li>').join("") + "</ul>"; }
 async function bizActivar(uid, ok) {
@@ -501,7 +510,7 @@ function postHTML(d) {
     '<ul class="nx-plegs">' + P.legs.map((l, i) => { if (l.t === "libre") return '<li style="--c1:#64748b"><span class="nx-av" aria-hidden="true">' + esc((l.sp || "🏈").split(" ")[0]) + "</span><div><b>" + esc(l.d) + "</b>" + (l.lad && l.st ? " · " + esc(l.st) : "") + "<small>" + esc((l.sp || "") + (l.ev ? " · " + l.ev : "")) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + "</small></div></li>";
       const g = gameOf(l.gid), t = g ? g[l.eq] : null, r = l.r ? (l.r === "G" ? "✓" : l.r === "P" ? "✗" : "–") : "";
       return '<li style="--c1:' + esc(t ? t.c1 : "#475569") + '"><span class="nx-av" aria-hidden="true">' + esc(ini(l.j)) + "</span><div><b>" + esc(l.j) + "</b> · " + ladoTxt(l.lado).toLowerCase() + " de <b>" + esc(l.linea) + "</b> " + esc(statTxt(l.st)) +
-        "<small>" + esc(l.b + " @ " + l.a) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + (l.r ? " · " + r + " hizo " + (l.v === null || l.v === undefined ? "— (no jugó)" : l.v) : "") + "</small>" + (l.r === "P" && l.por ? '<span class="nx-por-u">' + esc(l.por) + "</span>" : "") + "</div>" + (ms[i] !== null ? '<span class="nx-mp" style="color:' + pcol(ms[i]) + '">' + Math.round(ms[i] * 100) + "%</span>" : "") + "</li>"; }).join("") + "</ul>" +
+        "<small>" + esc(l.b + " @ " + l.a) + (l.o ? " · cuota " + Number(l.o).toFixed(2) : "") + (l.r ? " · " + r + " hizo " + (l.v === null || l.v === undefined ? "— (no jugó)" : esc(l.v)) : "") + "</small>" + (l.r === "P" && l.por ? '<span class="nx-por-u">' + esc(l.por) + "</span>" : "") + "</div>" + (ms[i] !== null ? '<span class="nx-mp" style="color:' + pcol(ms[i]) + '">' + Math.round(ms[i] * 100) + "%</span>" : "") + "</li>"; }).join("") + "</ul>" +
     '<footer><div class="nx-pnums">' + (P.cuota ? "<span>Cuota <b>" + Number(P.cuota).toFixed(2) + "</b></span>" : "") + (mTot !== null ? '<span>Modelo <b style="color:' + pcol(mTot) + '">' + (mTot * 100).toFixed(mTot < .1 ? 1 : 0) + "%</b></span>" : "") + "</div>" +
     '<div class="nx-pacts">' + (hoy && P.estado === "pendiente" && ver ? '<button class="nx-btn ghost sm" type="button" data-nxcopy="' + esc(d.id) + '">Copiar al boleto</button>' : "") +
     (P.estado === "pendiente" ? '<button class="nx-btn ghost sm" type="button" data-nxbankp="' + esc(d.id) + '">A mi bank</button>' : "") +
@@ -853,9 +862,10 @@ async function loadData() {
 async function ensurePerfil() {
   if (!user) { PERFIL = null; return; }
   try { const F = await fs(), ref = F.doc(APP.fbDb, "perfiles", user.uid), s = await F.getDoc(ref);
-    if (s.exists()) PERFIL = s.data();
+    if (s.exists()) { PERFIL = s.data();
+      if (PERFIL.foto && !fotoOk(PERFIL.foto)) { PERFIL.foto = ""; F.updateDoc(ref, { foto: "" }).catch(() => {}); } }   // foto antigua no permitida
     else { let n = (user.displayName || "Usuario").slice(0, 30); if (malo(n)) n = "Usuario";
-      PERFIL = { nombre: n, foto: /^https:\/\//.test(user.photoURL || "") ? user.photoURL.slice(0, 600) : "", sigue: [], x: "" };
+      PERFIL = { nombre: n, foto: fotoOk(user.photoURL || "") && user.photoURL.length <= 600 ? user.photoURL : "", sigue: [], x: "" };
       let rf = ""; try { rf = localStorage.getItem("rt-ref") || ""; } catch (e) {}
       await F.setDoc(ref, { ...PERFIL, creado: F.serverTimestamp(), ...(rf && rf !== user.uid && rf.length <= 128 ? { ref: rf } : {}) }); }
     PERF[user.uid] = PERFIL;
@@ -877,6 +887,7 @@ async function loadPerfil(uid) {
 window.nbaAuth = async u => {
   const cambio = (user && user.uid) !== (u && u.uid);
   user = u; loading = !!u; authDone = !u;
+  await checkAdm(u);
   try { mEnAuth(u); } catch (e) {}
   if (cambio) { loadSlip(); loadMem(); WHY.clear(); cbSim = null; PERFIL = null; VERIF = VERIF || new Set(); POSTS = null; }   // nada de la cuenta anterior
   renderAll();
@@ -931,7 +942,7 @@ async function publicar(legs) {
   try {
     const F = await fs(), odds = legs.map(l => parseFloat(l.o) > 1 ? Math.round(parseFloat(l.o) * 100) / 100 : null);
     await F.addDoc(F.collection(APP.fbDb, "posts"), {
-      uid: user.uid, nombre: (PERFIL?.nombre || user.displayName || "Usuario").slice(0, 30), foto: (PERFIL?.foto || user.photoURL || "").slice(0, 600),
+      uid: user.uid, nombre: (PERFIL?.nombre || user.displayName || "Usuario").slice(0, 30), foto: [PERFIL?.foto, user.photoURL].find(f => fotoOk(f) && f.length <= 600) || "",
       fecha: fecha() || hoyLocal(), creado: F.serverTimestamp(), tipo: legs.some(l => l.lad) ? "escalera" : legs.length > 1 ? "combi" : "pick", estado: "pendiente",
       cuota: !legs.some(l => l.lad) && odds.every(o => o) ? Math.round(odds.reduce((a, b) => a * b, 1) * 100) / 100 : null,
       legs: legs.map((l, i) => l.t === "libre" ? { t: "libre", sp: l.sp || "", ev: (l.ev || "").slice(0, 80), d: (l.d || "").slice(0, 80), o: odds[i], ...(l.lad ? { lad: 1, st: l.st || "" } : {}) }
@@ -1135,11 +1146,15 @@ async function cargarPerfiles(uids) {
   const F = await fs(), falta = [...new Set(uids)].filter(u => u && !(u in PERF)).slice(0, 60);
   await Promise.all(falta.map(async u => { try { const d = await F.getDoc(F.doc(APP.fbDb, "perfiles", u)); PERF[u] = d.exists() ? d.data() : {}; } catch (e) { PERF[u] = {}; } }));
 }
-const cargarScript = src => new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = ko; document.head.append(t); });
+const cargarScript = (src, sri) => new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const t = document.createElement("script"); if (sri) { t.integrity = sri; t.crossOrigin = "anonymous"; } t.src = src; t.onload = ok; t.onerror = ko; document.head.append(t); });
+// huellas de los archivos de nsfwjs 4.3.0: si alguien los cambia en el CDN, el navegador no los ejecuta
+const NSFW_SRI = { "models/mobilenet_v2/model.min.js": "sha384-VsoJuRePCgpUmSlvPwW/IXzJGJk8PP0RQuAAGfhwKz2sGb7NroFRHBqD/EySC0vU",
+  "models/mobilenet_v2/group1-shard1of1.min.js": "sha384-5F6gcz+dyppqYc8BDH0IbKZcRbVl2c+nUSShQMb1AFhdQES+d3bG5hHNOOIE5Yha",
+  "browser/nsfwjs.min.js": "sha384-4jJm97An2ci/Rgpi7dIhM1QRZK4rdRGXtdv44IQ57XOaM1wC9u8BUInsLGzi1AEO" };
 let NSFW = null;
 async function fotoSegura(img) {   // detector de desnudos en el propio navegador (nsfwjs); si no carga, no se acepta la foto
   if (!NSFW) { const B = "https://cdn.jsdelivr.net/npm/nsfwjs@4.3.0/dist/";
-    for (const f of ["models/mobilenet_v2/model.min.js", "models/mobilenet_v2/group1-shard1of1.min.js", "browser/nsfwjs.min.js"]) await cargarScript(B + f);
+    for (const f of Object.keys(NSFW_SRI)) await cargarScript(B + f, NSFW_SRI[f]);
     NSFW = await window.nsfwjs.load("MobileNetV2"); }
   const pr = await NSFW.classify(img), v = k => (pr.find(x => x.className === k) || {}).probability || 0;
   return v("Porn") + v("Hentai") < 0.35 && v("Sexy") < 0.6; }
@@ -1679,10 +1694,12 @@ function bfPinta() { const b = $("bfLista"); if (b) b.innerHTML = bfListaHTML();
 
 /* ---------- Millie Match: cómo va a quedar cada partido, sus factores y "Millie vs Tú" ---------- */
 let MATCH = null, MHIST = null, MRANK = null, MVT = {}, mmAt = "", mmMas = new Set();
+const mmKey = () => (META?.fecha || fecha()) + (rk() >= 2 ? "|pro" : "");   // con Pro se lee también match_pro
 async function loadMatch(force) {
-  const f = META?.fecha || fecha(); if (!force && mmAt === f) return; mmAt = f;
+  const f = META?.fecha || fecha(), pro = rk() >= 2, key = mmKey(); if (!force && mmAt === key) return; mmAt = key;
   try { const F = await fs(), [a, b, c] = await Promise.all([F.getDoc(F.doc(APP.fbDb, "match", f)), F.getDoc(F.doc(APP.fbDb, "match", "historial")), F.getDoc(F.doc(APP.fbDb, "mvt_rank", "actual"))]);
-    MATCH = a.exists() ? JSON.parse(a.data().data) : { partidos: {} }; MHIST = b.exists() ? b.data() : null; MRANK = c.exists() ? c.data() : null;
+    MATCH = a.exists() ? JSON.parse(a.data().data) : { partidos: {} };
+    if (pro) try { const ap = await F.getDoc(F.doc(APP.fbDb, "match_pro", f)); if (ap.exists()) MATCH = JSON.parse(ap.data().data); } catch (e) {}   // marcador y factores: solo Pro MHIST = b.exists() ? b.data() : null; MRANK = c.exists() ? c.data() : null;
     MVT = {}; if (user) { const s = await F.getDocs(F.query(F.collection(APP.fbDb, "mvt"), F.where("uid", "==", user.uid), F.where("fecha", "==", f)));
       s.docs.forEach(d => { const x = d.data(); MVT[x.gid] = x; }); }
   } catch (e) { console.error(e); MATCH = MATCH || { partidos: {} }; }
@@ -1714,7 +1731,7 @@ function mmCard(p, x) {
     (mio && MVT[p.id]?.r ? '<span class="r ' + MVT[p.id].r + '">' + (MVT[p.id].r === "G" ? "✓ acertaste" : MVT[p.id].r === "P" ? "✗ fallaste" : "no cuenta") + "</span>" : "") + "</div>";
   return h + "</article>"; }
 function matchHTML() {
-  if (!MATCH || mmAt !== (META?.fecha || fecha())) { loadMatch(); return '<p class="nx-mu">Cargando Millie Match…</p>'; }
+  if (!MATCH || mmAt !== mmKey()) { loadMatch(); return '<p class="nx-mu">Cargando Millie Match…</p>'; }
   const gs = games(), H = MHIST, pr = H?.prueba, vi = H?.vivo;
   let h = ultimaHoraHTML() + '<header class="mm-hero"><div class="mm-logo" aria-hidden="true">' + IC("spark") + '</div><div><h3>Millie Match</h3><p>Cómo cree Millie que va a quedar cada partido de esta noche: con el nivel de cada equipo, la pista, los viajes, los husos horarios, la altitud y el cansancio.</p></div></header>';
   h += '<div class="mm-kpis">' + (vi && vi.n ? '<div><b>' + pctTxt(vi.g, vi.n) + "</b><span>ganadores acertados en directo · " + vi.g + " de " + vi.n + "</span></div>" : "") +
@@ -2277,7 +2294,7 @@ function anocheHTML() {   // cómo le fue a Millie la última jornada: Top 3 del
   let h = '<section class="hb-card hb-anoche"><div class="hb-h"><h3>Anoche</h3><small>' + esc(fechaLarga(d?.fecha || fm)) + "</small></div>";
   if (d) { const t3 = d.picks.filter(e => e.t);
     h += '<p class="hb-mm-k">Top 3 del modelo: <span class="' + (d.top3.g * 2 >= d.top3.n ? "pos" : "neg") + '">' + d.top3.g + " de " + d.top3.n + "</span></p>" +
-      '<ul class="hb-an">' + t3.map(e => "<li>" + ic(e.r) + "<span>" + esc(e.j) + " " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + "</span><small>" + (e.v === null || e.v === undefined ? "no jugó" : "hizo " + e.v) + "</small></li>").join("") + "</ul>"; }
+      '<ul class="hb-an">' + t3.map(e => "<li>" + ic(e.r) + "<span>" + esc(e.j) + " " + (e.l === "MÁS" ? "más" : "menos") + " de " + e.ln + " " + esc(statTxt(e.s)) + "</span><small>" + (e.v === null || e.v === undefined ? "no jugó" : "hizo " + esc(e.v)) + "</small></li>").join("") + "</ul>"; }
   if (mmd.length) h += '<p class="hb-mm-k" style="margin-top:10px">Millie Match: <span class="' + (mmd.filter(x => x.ok).length * 2 >= mmd.length ? "pos" : "neg") + '">' + mmd.filter(x => x.ok).length + " de " + mmd.length + " ganadores</span></p>";
   return h + '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="resultados">Ver resultados</button></div></section>'; }
 function hubHTML() {
