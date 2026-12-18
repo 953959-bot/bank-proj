@@ -381,7 +381,7 @@ async function empezarPrueba() {
     b.set(F.doc(db, "pruebas", user.uid), { desde: F.serverTimestamp() });
     b.set(F.doc(db, "grants", user.uid), { plan: "premium", codigo: "PRUEBA7", dias: 7, desde: F.serverTimestamp() });
     b.update(F.doc(db, "codigos", "PRUEBA7"), { usados: F.increment(1) });
-    await b.commit(); pruebaUsada = true;
+    await b.commit(); pruebaUsada = true; mSumar(["pruebas", "p_" + mOrigen()]);
     await refreshRole(false); await loadData();
     toast("Prueba de Premium activada: 7 días. Al acabar vuelves a Gratis, sin cobros.");
   } catch (e) { console.error(e); toast(String(e?.code || e).includes("permission") ? "No se pudo activar la prueba ahora mismo (faltan las reglas nuevas de Firebase)." : "No se pudo activar la prueba. Inténtalo más tarde."); }
@@ -797,6 +797,7 @@ async function loadPerfil(uid) {
 window.nbaAuth = async u => {
   const cambio = (user && user.uid) !== (u && u.uid);
   user = u; loading = !!u; authDone = !u;
+  try { mEnAuth(u); } catch (e) {}
   if (cambio) { loadSlip(); loadMem(); WHY.clear(); cbSim = null; PERFIL = null; VERIF = VERIF || new Set(); POSTS = null; }   // nada de la cuenta anterior
   renderAll();
   await loadMeta(); await refreshRole(false);
@@ -855,7 +856,7 @@ async function publicar(legs) {
       cuota: !legs.some(l => l.lad) && odds.every(o => o) ? Math.round(odds.reduce((a, b) => a * b, 1) * 100) / 100 : null,
       legs: legs.map((l, i) => l.t === "libre" ? { t: "libre", sp: l.sp || "", ev: (l.ev || "").slice(0, 80), d: (l.d || "").slice(0, 80), o: odds[i], ...(l.lad ? { lad: 1, st: l.st || "" } : {}) }
         : { gid: l.gid, a: l.a, b: l.b, j: l.j, eq: l.eq, sk: l.sk, st: l.st, lado: l.lado, linea: l.linea, o: odds[i], ...(l.lad ? { lad: 1 } : {}) }) });
-    slip = []; slipOpen = false; saveSlip(); msg = "Publicado en la comunidad."; view = "feed"; busy = false;
+    mSumar(["publica"]); slip = []; slipOpen = false; saveSlip(); msg = "Publicado en la comunidad."; view = "feed"; busy = false;
     await loadPosts(true); renderApp();
   } catch (e) { console.error(e); busy = false; msg = "No se pudo publicar. ¿Están puestas las reglas nuevas de Firebase?"; renderApp(); } }
 async function seguir(uid) {
@@ -936,6 +937,7 @@ async function subscribe(plan) {
   if (!user) { msg = msgCfg = "Primero entra con tu cuenta de Google."; renderAll(); await APP.login(); return; }
   if (!(await mayorOk())) return;
   if (stripeRole) return portal();
+  mSumar(["pago_click"]);
   const price = { premium: CFG.premiumPrice, pro: CFG.proPrice, mvp: CFG.mvpPrice }[plan];
   if (!price) { msg = msgCfg = PAGO_PRONTO + (puedeProbar() ? " Mientras tanto puedes probar Premium 7 días gratis." : "") + " Si tienes un código, canjéalo en Ajustes."; renderAll(); return; }
   msg = "Preparando el pago seguro…"; renderAll();
@@ -1093,7 +1095,8 @@ async function denunciar(tipo, obj) {
 function compartirX(P) {
   const t = P.tipo === "escalera" ? "Mi escalera" : P.legs.length > 1 ? "Mi combinada" : "Mi pick";
   const txt = t + (P.cuota ? " @" + Number(P.cuota).toFixed(2) : "") + "\n" + P.legs.map(l => "· " + legTxt(l) + (l.o ? " @" + Number(l.o).toFixed(2) : "")).join("\n") + "\n\nSígueme en Millie Picks:";
-  const url = location.origin + location.pathname + "?u=" + encodeURIComponent(P.uid) + (P.uid ? "&ref=" + encodeURIComponent(P.uid) : "");
+  const url = location.origin + location.pathname + "?u=" + encodeURIComponent(P.uid) + (P.uid ? "&ref=" + encodeURIComponent(P.uid) : "") + "&utm_source=x";
+  mSumar(["compartir"]);
   window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt) + "&url=" + encodeURIComponent(url), "_blank", "noopener"); }
 async function cargarAfil() { if (!user) return; try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "afiliados", user.uid)); AFIL = d.exists() ? d.data() : { invitados: 0, suscritos: 0, meses: 0 }; } catch (e) { AFIL = { invitados: 0, suscritos: 0, meses: 0 }; } }
 const linkInvita = () => location.origin + location.pathname + "?ref=" + encodeURIComponent(user ? user.uid : "");
@@ -1114,6 +1117,40 @@ function introHTML() {
     "<details><summary>¿Me hacéis ganar dinero?</summary><p>No. Son estimaciones y opiniones; ningún pick es seguro. Millie Picks te ayuda a apostar con un plan y a ver tus números reales. Solo +18.</p></details></div></div>"; }
 
 /* ---------- eventos ---------- */
+/* ---------- Métricas propias (sin cookies ni datos personales) ----------
+   metricas/{AAAA-MM-DD hora de Madrid}: solo sumas del día. En el navegador se guarda el día de la última visita
+   y de dónde llegó la primera vez, para no contar dos veces la misma visita. La cuenta admin no cuenta
+   (y el dispositivo donde entra queda marcado con rt-m-off). */
+const M_OR = ["x", "tg", "ig", "ref", "dir", "otro"];
+const mGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const mPut = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const mDia = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+function mOrigenAhora() {
+  const q = new URLSearchParams(location.search), ref = document.referrer || "";
+  let s = (q.get("utm_source") || "").toLowerCase();
+  if (s) return /^(x|twitter|t\.co)$/.test(s) ? "x" : /^(tg|telegram)$/.test(s) ? "tg" : /^(ig|instagram)$/.test(s) ? "ig" : M_OR.includes(s) ? s : "otro";
+  if (q.get("ref") || q.get("u")) return "ref";
+  if (/(^|\.|\/)(t\.co|x\.com|twitter\.com)/i.test(ref)) return "x";
+  if (/(t\.me|telegram)/i.test(ref)) return "tg";
+  if (/instagram/i.test(ref)) return "ig";
+  try { if (ref && new URL(ref).host !== location.host) return "otro"; } catch (e) {}
+  return "dir"; }
+const mOrigen = () => { const o = mGet("rt-m-origen"); return M_OR.includes(o) ? o : "dir"; };
+async function mSumar(campos) {
+  if (mGet("rt-m-off") === "1" || isAdm() || !APP.fbDb) return;
+  try { const F = await fs(), d = {}; campos.forEach(k => { d[k] = F.increment(1); });
+    await F.setDoc(F.doc(APP.fbDb, "metricas", mDia()), d, { merge: true }); } catch (e) { /* las métricas nunca rompen la app */ } }
+let mVisita = false;
+function mEnAuth(u) {
+  if (u && isAdm()) { mPut("rt-m-off", "1"); return; }
+  if (!mVisita) { mVisita = true;
+    const o = mOrigenAhora(), antes = mGet("rt-m-origen");
+    if (!antes || (antes === "dir" && o !== "dir")) mPut("rt-m-origen", o);   // primer origen conocido: a él se apuntan registros y pruebas
+    if (mGet("rt-m-dia") !== mDia()) { const nuevo = !mGet("rt-m-dia"); mPut("rt-m-dia", mDia()); mSumar(["visitas", "o_" + o, nuevo ? "nuevos" : "vuelven"]); } }
+  if (u && !mGet("rt-m-reg-" + u.uid)) { mPut("rt-m-reg-" + u.uid, "1");
+    const t = Date.parse(u.metadata?.creationTime || ""); if (t && Date.now() - t < 15 * 60e3) mSumar(["registros", "r_" + mOrigen()]); } }
+{ const prev = window.rtTrack; window.rtTrack = (n, p) => { if (prev) prev(n, p); if (n === "share") mSumar(["compartir"]); }; }
+
 /* ---------- Administrador: verificados ---------- */
 async function loadVerif() {
   try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "admin", "verificados")); VERIF = new Set(d.exists() ? d.data().uids || [] : []); }
@@ -1130,13 +1167,38 @@ async function loadAdminList() {
     adminList = sn.docs.map(d => ({ uid: d.id, ...d.data() })); adminList.forEach(u => { PERF[u.uid] = PERF[u.uid] || u; }); }
   catch (e) { console.error(e); adminList = []; }
   if (view === "admin") renderApp(); }
+
+let MET = null;
+async function loadMet() {
+  MET = "cargando"; const F = await fs(), dias = [];
+  for (let i = 0; i < 14; i++) dias.push(new Date(Date.now() - i * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }));
+  try { const ds = await Promise.all(dias.map(d => F.getDoc(F.doc(APP.fbDb, "metricas", d))));
+    MET = dias.map((d, i) => ({ dia: d, ...(ds[i].exists() ? ds[i].data() : {}) })); }
+  catch (e) { console.error(e); MET = "error"; }
+  if (view === "admin") renderApp(); }
+function metHTML() {
+  if (!MET) { loadMet(); return '<p class="nx-mu">Cargando métricas…</p>'; }
+  if (MET === "cargando") return '<p class="nx-mu">Cargando métricas…</p>';
+  if (MET === "error") return '<p class="nx-mu">No se pudieron leer las métricas. ¿Están publicadas las reglas nuevas de Firebase?</p>';
+  const n = (r, k) => r[k] || 0, sum = (k, a) => a.reduce((t, r) => t + n(r, k), 0), sem = MET.slice(0, 7);
+  const v7 = sum("visitas", sem), r7 = sum("registros", sem), p7 = sum("pruebas", sem);
+  const pc = (a, b) => b ? Math.round(a / b * 100) + " %" : "—";
+  let h = '<div class="nx-kpis"><div class="nx-kpi"><b>' + v7 + '</b><span>visitas en 7 días</span></div><div class="nx-kpi"><b>' + r7 + "</b><span>cuentas nuevas · " + pc(r7, v7) + ' de las visitas</span></div><div class="nx-kpi g"><b>' + p7 + "</b><span>pruebas activadas · " + pc(p7, r7) + " de las cuentas</span></div></div>";
+  const orig = M_OR.map(o => [o, sum("o_" + o, sem), sum("r_" + o, sem), sum("p_" + o, sem)]).filter(x => x[1] || x[2] || x[3]);
+  const NOM = { x: "X", tg: "Telegram", ig: "Instagram", ref: "Invitación", dir: "Directo", otro: "Otras webs" };
+  if (orig.length) h += '<div class="nx-sec" style="margin-top:14px"><h3>De dónde llegan</h3><small>últimos 7 días</small></div><div class="nx-tw"><table class="nx-met"><thead><tr><th>Origen</th><th>Visitas</th><th>Cuentas</th><th>Pruebas</th></tr></thead><tbody>' +
+    orig.map(x => "<tr><td>" + NOM[x[0]] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td><td>" + x[3] + "</td></tr>").join("") + "</tbody></table></div>";
+  h += '<div class="nx-sec" style="margin-top:14px"><h3>Día a día</h3><small>14 días</small></div><div class="nx-tw"><table class="nx-met"><thead><tr><th>Día</th><th>Visitas</th><th>Nuevas</th><th>Vuelven</th><th>Cuentas</th><th>Pruebas</th><th>Clic en pagar</th><th>Publican</th><th>Comparten</th></tr></thead><tbody>' +
+    MET.map(r => "<tr><td>" + r.dia.slice(8) + "/" + r.dia.slice(5, 7) + "</td>" + ["visitas", "nuevos", "vuelven", "registros", "pruebas", "pago_click", "publica", "compartir"].map(k => "<td>" + (n(r, k) || "·") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+  return h + '<p class="nx-fine">Sin cookies: cada dispositivo cuenta una visita al día. Tus visitas con esta cuenta (y las de este dispositivo) no cuentan. Para saber qué tuit funciona, pon <b>?utm_source=x</b> en los enlaces (o <b>telegram</b>, <b>instagram</b>). <button type="button" class="nx-link" data-nxmet="1">Actualizar</button></p>'; }
 function adminHTML() {
   if (!adminList) { loadAdminList(); }
   const fila = u => '<li><button type="button" class="nx-ubtn" data-nxuser="' + esc(u.uid) + '">' + uav(u.nombre, u.foto, "", u.uid) + "<span><b>" + esc(u.nombre || "Usuario") + vb(u.uid) + "</b><small>" + (rkUser(u.uid) ? (rkUser(u.uid).pts || 0) + " pts · " + rkUser(u.uid).siempre.n + " picks" : "sin picks corregidos") + (u.x ? " · @" + esc(u.x) : "") + "</small></span></button>" +
     '<button type="button" class="nx-btn ' + (VERIF.has(u.uid) ? "ghost" : "gold") + ' sm" data-nxverif="' + esc(u.uid) + '">' + (VERIF.has(u.uid) ? "Quitar" : "Verificar") + "</button></li>";
   const q_ = normN(adminQ), lista = (adminList || []).filter(u => !q_ || normN(u.nombre).includes(q_) || normN(u.x).includes(q_));
   let h = '<div class="nx-sec"><h3>Modo administrador</h3><small>' + esc(user.email) + " · todo desbloqueado</small></div>";
-  h += '<div class="nx-kpis"><div class="nx-kpi g"><b>' + VERIF.size + '</b><span>cuentas verificadas</span></div><div class="nx-kpi"><b>' + (adminList ? adminList.length : "…") + "</b><span>perfiles</span></div><div class=\"nx-kpi\"><b>" + (RK?.usuarios?.length || 0) + "</b><span>en el ranking</span></div></div>";
+  h += '<div class="nx-sec"><h3>Métricas</h3><small>visitas y embudo</small></div>' + metHTML();
+  h += '<div class="nx-sec" style="margin-top:16px"><h3>Cuentas</h3></div><div class="nx-kpis"><div class="nx-kpi g"><b>' + VERIF.size + '</b><span>cuentas verificadas</span></div><div class="nx-kpi"><b>' + (adminList ? adminList.length : "…") + "</b><span>perfiles</span></div><div class=\"nx-kpi\"><b>" + (RK?.usuarios?.length || 0) + "</b><span>en el ranking</span></div></div>";
   if (VERIF.size) h += '<div class="nx-sec" style="margin-top:16px"><h3>Verificados</h3></div><ul class="nx-adm">' + [...VERIF].map(uid => fila({ uid, ...(PERF[uid] || { nombre: rkUser(uid)?.nombre || "Usuario" }) })).join("") + "</ul>";
   h += '<div class="nx-sec" style="margin-top:16px"><h3>Buscar usuarios</h3><small>por nombre o usuario de X</small></div><div class="nx-search"><span aria-hidden="true">' + IC("search") + '</span><input id="nxAdmQ" type="search" placeholder="Nombre o @usuario" autocomplete="off" aria-label="Buscar usuario" value="' + esc(adminQ) + '"></div>';
   h += '<ul class="nx-adm" id="nxAdmRes">' + (adminList ? lista.slice(0, 40).map(fila).join("") || '<li class="nx-mu">Nadie con ese nombre.</li>' : '<li class="nx-mu">Cargando perfiles…</li>') + "</ul>";
@@ -2192,7 +2254,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxsegc],[data-miwreset],[data-nxtemp],[data-nxprueba],[data-nxmvt],[data-nxmmmas],[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
+const SEL = "[data-nxmet],[data-nxsegc],[data-miwreset],[data-nxtemp],[data-nxprueba],[data-nxmvt],[data-nxmmmas],[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -2218,6 +2280,7 @@ function onClick(e) {
   else if (d.nxlad) ladAccion(d.nxlad);
   else if (d.nxgordo) gordoShow();
   else if (d.nxprueba) empezarPrueba();
+  else if (d.nxmet) { MET = null; renderApp(); }
   else if (d.nxsegc) { let n = 0; const N = NIVEL[d.nxsegc] || NIVEL.S; for (const k of N.lista().filter(k => k.estado !== "retirado").slice(0, N.n)) { const p = gameOf(k.partido); if (!p) continue; const l = legFromPick(k, p); if (!legOn(l.id, l.linea)) { toggleLeg(l, true); n++; } } renderApp(); toast(n ? N.comb + " en tu boleto" : "Ya la tenías en el boleto"); }
   else if (d.miwreset) { MIW = Object.assign({}, MIW_DEF); miwSave(); renderKeep(); }
   else if (d.nxtemp) { const u = imagenTemporada(!!$("tmpBank")?.checked); verImagen(u, "mi-temporada-millie.png", "Mi temporada NBA con Millie Picks"); }
@@ -2268,7 +2331,7 @@ function onClick(e) {
   else if (d.nxrepu) denunciar("perfil", d.nxrepu);
   else if (d.nxshare) { const P = postById(d.nxshare); if (P) compartirX(P.data); }
   else if (d.nxcopyinv) { const i = $("nxInv"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } t.textContent = "Copiado"; setTimeout(() => { t.textContent = "Copiar"; }, 1500); }
-  else if (d.nxxinv) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en Millie Picks: comunidad de picks NBA verificados, ranking y gestión de bank. Únete:") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
+  else if (d.nxxinv && (mSumar(["compartir"]), 1)) window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent("Me apunto mis picks en Millie Picks: comunidad de picks NBA verificados, ranking y gestión de bank. Únete:") + "&url=" + encodeURIComponent(linkInvita()), "_blank", "noopener");
   else if (d.nxcfg) { APP.showTab("cfg"); cfg.open = true; cfg.scrollIntoView({ block: "start" }); }
   else if (d.nxopen) openNba();
   else if (d.nxlogin) APP.login();

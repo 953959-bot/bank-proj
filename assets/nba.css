@@ -1219,3 +1219,5 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 
 .nx-pronto{display:inline-block;padding:9px 12px;border:1px dashed var(--nx-line);border-radius:8px;color:var(--nx-mu);font-size:13.5px;text-align:center}
 .nx-planc .nx-pronto{display:block}
+.nx-tw{overflow-x:auto}.nx-met{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.nx-met th,.nx-met td{padding:7px 10px;border-bottom:1px solid var(--nx-line);text-align:right;white-space:nowrap}.nx-met th:first-child,.nx-met td:first-child{text-align:left}.nx-met th{color:var(--nx-mu);font-weight:600}
