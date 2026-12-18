@@ -50,6 +50,15 @@ window.RT_CONFIG = {
     functionsRegion: "europe-west1"  // región que elijas al instalar la extensión
   },
 
+  /* BIZUM: cobro manual de los planes mientras no esté Stripe.
+     Pon tu número (ej. "612345678"). Vacío = el pago sale como "muy pronto".
+     El usuario envía el Bizum con su código (MP-XXXXXX) y te avisa; tú lo activas en NBA › Admin.
+     donaciones: true muestra también "Apóyala con un Bizum". */
+  bizum: {
+    telefono: "621016652",
+    donaciones: true
+  },
+
   /* Google Analytics 4 (empieza por G-). Vacío = sin analítica. */
   gaId: "G-K8J8BX27M2"
 };

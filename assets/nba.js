@@ -342,7 +342,10 @@ function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = 
     td(9, '<input class="od" type="number" step="0.01" min="1" inputmode="decimal" aria-label="Tu cuota" placeholder="1.85" value="' + esc(sv.o || "") + '">') + td(10, val) + "</tr>"; }
 
 /* ---------- planes y candados ---------- */
-const pagosOn = () => !!(CFG.premiumPrice || CFG.proPrice || CFG.mvpPrice);   // sin price_ en config.js → aún no se cobra
+const BIZ = (window.RT_CONFIG || {}).bizum || {};
+const bizTel = () => String(BIZ.telefono || "").replace(/\s+/g, "");
+const bizOn = () => /^\+?\d{9,12}$/.test(bizTel());
+const pagosOn = () => !!(CFG.premiumPrice || CFG.proPrice || CFG.mvpPrice) || bizOn();   // sin price_ ni Bizum en config.js → aún no se cobra
 const PAGO_PRONTO = "El pago todavía no está disponible.";
 const PLANES = {
   premium: { n: "Premium", precio: () => CFG.premiumLabel, items: ["Tu <b>bank</b> completo: apuntar apuestas, historial, números, calendario…", "Los <b>3 mejores picks</b> de cada noche", "Resultados del modelo, día a día"] },
@@ -353,18 +356,90 @@ function plansHTML(desde) {
   const pr = pruebaHTML();
   const ks = ["premium", "pro", "mvp"].filter(k => RANK[k] >= min);
   if (!ks.length) return '<p class="nx-mu">Ya tienes el plan más completo.</p>';
-  return pr + '<div class="nx-plans">' + ks.map(k => { const P = PLANES[k], top = k === "mvp";
+  return pr + (BIZPEND ? '<p class="nx-aviso-biz">Tu Bizum para <b>' + esc(PLANES[BIZPEND.plan]?.n || "") + "</b> está pendiente de activar. Te lo activamos en cuanto lo veamos.</p>" : "") + '<div class="nx-plans">' + ks.map(k => { const P = PLANES[k], top = k === "mvp";
     return '<div class="nx-planc' + (top ? " mvp" : k === "pro" ? " pro" : "") + '"><h4>' + P.n + "" + '</h4><div class="pr"><b>' + esc(P.precio()) + "</b> /mes</div><ul>" + P.items.map(x => "<li>" + x + "</li>").join("") +
       "</ul>" + (pagosOn() ? '<button class="nx-btn ' + (top ? "gold" : k === "pro" ? "" : "ghost") + '" type="button" data-nxsub="' + k + '">' + (role ? "Pasar a " : "Hazte ") + P.n + "</button>"
         : k === "premium" && pruebaBtnOk() ? '<button class="nx-btn" type="button" data-nxprueba="1">Probar 7 días gratis</button>'
         : '<span class="nx-pronto">Pago disponible muy pronto</span>') + "</div>"; }).join("") + "</div>" +
-    (pagosOn() ? '<p class="nx-fine">Pago seguro con Stripe. Cancela cuando quieras. Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class="nx-link" type="button" data-nxcfg="1">Canjéalo en Ajustes</button></p>'
-      : '<p class="nx-fine">' + PAGO_PRONTO + (pruebaBtnOk() ? " Mientras tanto puedes probar Premium 7 días gratis, sin tarjeta." : "") + " Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class=\"nx-link\" type=\"button\" data-nxcfg=\"1\">Canjéalo en Ajustes</button></p>"); }
+    (pagosOn() ? '<p class="nx-fine">' + (CFG.premiumPrice || CFG.proPrice || CFG.mvpPrice ? "Pago seguro con Stripe. Cancela cuando quieras." : "Pago por Bizum: 30 días por pago, no se renueva solo.") + donaLink() + ' Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class="nx-link" type="button" data-nxcfg="1">Canjéalo en Ajustes</button></p>'
+      : '<p class="nx-fine">' + donaLink() + PAGO_PRONTO + (pruebaBtnOk() ? " Mientras tanto puedes probar Premium 7 días gratis, sin tarjeta." : "") + " Son estimaciones estadísticas: no garantizan ganancias. Solo +18. ¿Tienes un código? <button class=\"nx-link\" type=\"button\" data-nxcfg=\"1\">Canjéalo en Ajustes</button></p>"); }
 function lockHTML(texto, plan, sub) {   // sin tarjetas falsas desenfocadas: se dice qué hay y cuánto cuesta
   return '<div class="nx-lock2"><b>' + esc(texto) + "</b>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + '<div class="nx-acts">' +
     (pruebaBtnOk() && plan === "premium" ? '<button class="nx-btn" type="button" data-nxprueba="1">Probar 7 días gratis</button>' : "") +
     (pagosOn() ? '<button class="nx-btn ' + (pruebaBtnOk() && plan === "premium" ? "ghost" : "gold") + '" type="button" data-nxsub="' + plan + '">' + (role ? "Pasar a " : "Hazte ") + PLANES[plan].n + " · " + esc(PLANES[plan].precio()) + "/mes</button>"
       : '<span class="nx-pronto">' + PLANES[plan].n + " · " + esc(PLANES[plan].precio()) + "/mes · pago disponible muy pronto</span>") + "</div></div>"; }
+
+/* ---------- Pago por Bizum (manual): el usuario avisa y el admin activa 30 días desde Admin ---------- */
+let BIZPEND = null;   // solicitud propia pendiente
+const bizRef = () => "MP-" + String(user?.uid || "").slice(0, 6).toUpperCase();
+const DONA = () => bizOn() && BIZ.donaciones !== false;
+function donaLink() { return DONA() ? '<button type="button" class="nx-link" data-nxdona="1">¿Te ayuda Millie? Apóyala con un Bizum.</button> ' : ""; }
+async function loadBizPend() {
+  if (!user || !bizOn()) { BIZPEND = null; return; }
+  try { const F = await fs(), d = await F.getDoc(F.doc(APP.fbDb, "pagos_bizum", user.uid)); BIZPEND = d.exists() && d.data().estado === "pendiente" ? d.data() : null; } catch (e) { BIZPEND = null; } }
+function bizBox(titulo, cuerpo, acciones) {
+  const old = $("nxBiz"); if (old) old.remove();
+  const box = document.createElement("div"); box.id = "nxBiz"; box.className = "nx-fotobox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "nxBizT");
+  box.innerHTML = '<div class="in nx-edad"><div class="hd"><b id="nxBizT">' + titulo + "</b></div>" + cuerpo + '<div class="nx-acts">' + acciones + '<button type="button" class="nx-btn ghost" data-biz="no">Cerrar</button></div></div>';
+  document.body.appendChild(box);
+  const cerrar = () => box.remove();
+  box.querySelector("[data-biz=no]").addEventListener("click", cerrar);
+  box.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+  box.querySelectorAll("[data-bizcopy]").forEach(b => b.addEventListener("click", () => { try { navigator.clipboard.writeText(b.dataset.bizcopy); b.textContent = "Copiado"; } catch (e) {} }));
+  (box.querySelector(".nx-btn") || box).focus();
+  return box; }
+const bizFila = (et, v) => '<p class="nx-bizrow"><span>' + et + "</span><b>" + esc(v) + '</b><button type="button" class="nx-link" data-bizcopy="' + esc(v) + '">Copiar</button></p>';
+async function bizumDialog(plan) {
+  await loadBizPend();
+  const P = PLANES[plan], ref = bizRef();
+  if (BIZPEND) { bizBox("Bizum pendiente de activar", "<p>Ya nos avisaste de un Bizum para <b>" + esc(PLANES[BIZPEND.plan]?.n || BIZPEND.plan) + "</b> (" + esc(BIZPEND.ref) + "). En cuanto lo veamos te activamos el plan 30 días. Normalmente en unas horas.</p>", ""); return; }
+  const box = bizBox("Pagar " + P.n + " con Bizum",
+    "<p>1. Envía un Bizum de <b>" + esc(P.precio()) + "</b> a este número.</p>" + bizFila("Número", bizTel()) +
+    "<p>2. En el concepto escribe tu código, para saber que eres tú.</p>" + bizFila("Concepto", ref) +
+    "<p>3. Pulsa <b>Ya lo he enviado</b>. Te activamos " + esc(P.n) + " 30 días en cuanto lo veamos (normalmente en unas horas). No se renueva solo: cuando acabe, si quieres seguir, haces otro Bizum.</p>" +
+    '<p class="nx-fine">Son estimaciones estadísticas: no garantizan ganancias. Solo +18.</p>',
+    '<button type="button" class="nx-btn gold" data-bizok="1">Ya lo he enviado</button>');
+  box.querySelector("[data-bizok]").addEventListener("click", async e => { e.target.disabled = true;
+    try { const F = await fs();
+      await F.setDoc(F.doc(APP.fbDb, "pagos_bizum", user.uid), { plan, ref, importe: P.precio(), estado: "pendiente", creado: F.serverTimestamp(),
+        nombre: (PERFIL?.nombre || user.displayName || "").slice(0, 40), email: String(user.email || "").slice(0, 80) });
+      BIZPEND = { plan, ref }; mSumar(["pago_click"]); box.remove();
+      toast("Aviso enviado. En cuanto veamos tu Bizum te activamos <b>" + esc(P.n) + "</b> 30 días."); renderAll(); }
+    catch (er) { console.error(er); e.target.disabled = false; toast("No se pudo enviar el aviso. ¿Están publicadas las reglas nuevas de Firebase?"); } }); }
+function donaDialog() {
+  bizBox("Apoya Millie Picks", "<p>Millie es un proyecto pequeño. Si te ayuda y quieres apoyarla, puedes enviar un Bizum de lo que quieras. No desbloquea nada: es solo un gracias.</p>" + bizFila("Número", bizTel()) + bizFila("Concepto", "Apoyo Millie"), ""); }
+/* admin: solicitudes pendientes */
+let BIZADM = null;
+async function loadBizAdm() {
+  BIZADM = "cargando";
+  try { const F = await fs(), sn = await F.getDocs(F.query(F.collection(APP.fbDb, "pagos_bizum"), F.where("estado", "==", "pendiente"), F.limit(100)));
+    BIZADM = sn.docs.map(d => ({ uid: d.id, ...d.data() })); }
+  catch (e) { console.error(e); BIZADM = "error"; }
+  if (view === "admin") renderApp(); }
+function bizAdmHTML() {
+  if (!bizOn()) return "";
+  if (!BIZADM) loadBizAdm();
+  let h = '<div class="nx-sec" style="margin-top:16px"><h3>Pagos por Bizum</h3><small>comprueba el Bizum en tu banco y activa</small></div>';
+  if (!BIZADM || BIZADM === "cargando") return h + '<p class="nx-mu">Cargando…</p>';
+  if (BIZADM === "error") return h + '<p class="nx-mu">No se pudieron leer. ¿Están publicadas las reglas nuevas de Firebase?</p>';
+  if (!BIZADM.length) return h + '<p class="nx-mu">No hay pagos pendientes.</p>';
+  return h + '<ul class="nx-adm">' + BIZADM.map(b => "<li><span><b>" + esc(b.nombre || "Usuario") + "</b><small>" + esc(b.ref) + " · " + esc(PLANES[b.plan]?.n || b.plan) + " · " + esc(b.importe || "") + " · " + esc(b.email || "") +
+    (b.creado?.toDate ? " · " + b.creado.toDate().toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</small></span>" +
+    '<span class="nx-acts"><button type="button" class="nx-btn gold sm" data-nxbizact="' + esc(b.uid) + '">Activar 30 días</button><button type="button" class="nx-btn ghost sm" data-nxbizno="' + esc(b.uid) + '">Descartar</button></span></li>').join("") + "</ul>"; }
+async function bizActivar(uid, ok) {
+  if (!isAdm()) return;
+  const b = (Array.isArray(BIZADM) ? BIZADM : []).find(x => x.uid === uid); if (!b) return;
+  if (!ok && !confirm("¿Descartar el aviso de " + (b.nombre || "este usuario") + "? Hazlo solo si el Bizum no ha llegado.")) return;
+  try { const F = await fs(), db = APP.fbDb, wb = F.writeBatch(db);
+    if (ok) {   // si ya tenía días por Bizum, se suman
+      const g = await F.getDoc(F.doc(db, "grants", uid)), gd = g.exists() ? g.data() : null;
+      const finAct = gd && gd.codigo === "BIZUM" && gd.plan === b.plan ? grantFin(gd) : null;
+      const base = finAct && finAct.getTime() > Date.now() ? finAct.getTime() : Date.now();
+      wb.set(F.doc(db, "grants", uid), { plan: b.plan, codigo: "BIZUM", dias: 30, desde: F.serverTimestamp(), hasta: F.Timestamp.fromMillis(base + 30 * 864e5) }); }
+    wb.update(F.doc(db, "pagos_bizum", uid), { estado: ok ? "activado" : "descartado", resuelto: F.serverTimestamp() });
+    await wb.commit(); BIZADM = BIZADM.filter(x => x.uid !== uid); msg = ok ? "Plan activado 30 días." : "Aviso descartado."; }
+  catch (e) { console.error(e); msg = "No se pudo guardar. ¿Están publicadas las reglas nuevas de Firebase?"; }
+  renderApp(); }
 /* ---------- prueba gratis de 7 días (una vez por cuenta, sin tarjeta, no se renueva) ---------- */
 let pruebaUsada = null;
 async function loadPrueba() { if (!user) { pruebaUsada = null; return; }
@@ -752,7 +827,7 @@ async function refreshRole(force) {
   if (!user) { role = stripeRole = ""; grant = null; return; }
   try { stripeRole = ((await user.getIdTokenResult(!!force)).claims.stripeRole || "").toLowerCase(); } catch (e) { stripeRole = ""; }
   try { const F = await fs(); const g = await F.getDoc(F.doc(APP.fbDb, "grants", user.uid)); grant = g.exists() ? g.data() : null; } catch (e) { grant = null; }
-  await loadPrueba();
+  await loadPrueba(); await loadBizPend();
   const gp = grantVigente(grant);
   role = (RANK[stripeRole] || 0) >= (RANK[gp] || 0) ? stripeRole : gp;
   if (!(role in RANK)) role = "";
@@ -939,6 +1014,7 @@ async function subscribe(plan) {
   if (stripeRole) return portal();
   mSumar(["pago_click"]);
   const price = { premium: CFG.premiumPrice, pro: CFG.proPrice, mvp: CFG.mvpPrice }[plan];
+  if (!price && bizOn()) { bizumDialog(plan); return; }
   if (!price) { msg = msgCfg = PAGO_PRONTO + (puedeProbar() ? " Mientras tanto puedes probar Premium 7 días gratis." : "") + " Si tienes un código, canjéalo en Ajustes."; renderAll(); return; }
   msg = "Preparando el pago seguro…"; renderAll();
   try {
@@ -1197,7 +1273,7 @@ function adminHTML() {
     '<button type="button" class="nx-btn ' + (VERIF.has(u.uid) ? "ghost" : "gold") + ' sm" data-nxverif="' + esc(u.uid) + '">' + (VERIF.has(u.uid) ? "Quitar" : "Verificar") + "</button></li>";
   const q_ = normN(adminQ), lista = (adminList || []).filter(u => !q_ || normN(u.nombre).includes(q_) || normN(u.x).includes(q_));
   let h = '<div class="nx-sec"><h3>Modo administrador</h3><small>' + esc(user.email) + " · todo desbloqueado</small></div>";
-  h += '<div class="nx-sec"><h3>Métricas</h3><small>visitas y embudo</small></div>' + metHTML();
+  h += bizAdmHTML() + '<div class="nx-sec" style="margin-top:16px"><h3>Métricas</h3><small>visitas y embudo</small></div>' + metHTML();
   h += '<div class="nx-sec" style="margin-top:16px"><h3>Cuentas</h3></div><div class="nx-kpis"><div class="nx-kpi g"><b>' + VERIF.size + '</b><span>cuentas verificadas</span></div><div class="nx-kpi"><b>' + (adminList ? adminList.length : "…") + "</b><span>perfiles</span></div><div class=\"nx-kpi\"><b>" + (RK?.usuarios?.length || 0) + "</b><span>en el ranking</span></div></div>";
   if (VERIF.size) h += '<div class="nx-sec" style="margin-top:16px"><h3>Verificados</h3></div><ul class="nx-adm">' + [...VERIF].map(uid => fila({ uid, ...(PERF[uid] || { nombre: rkUser(uid)?.nombre || "Usuario" }) })).join("") + "</ul>";
   h += '<div class="nx-sec" style="margin-top:16px"><h3>Buscar usuarios</h3><small>por nombre o usuario de X</small></div><div class="nx-search"><span aria-hidden="true">' + IC("search") + '</span><input id="nxAdmQ" type="search" placeholder="Nombre o @usuario" autocomplete="off" aria-label="Buscar usuario" value="' + esc(adminQ) + '"></div>';
@@ -2254,7 +2330,7 @@ function onHub(e) {
 }
 if (hubEl) hubEl.addEventListener("click", onHub);
 
-const SEL = "[data-nxmet],[data-nxsegc],[data-miwreset],[data-nxtemp],[data-nxprueba],[data-nxmvt],[data-nxmmmas],[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
+const SEL = "[data-nxdona],[data-nxbizact],[data-nxbizno],[data-nxmet],[data-nxsegc],[data-miwreset],[data-nxtemp],[data-nxprueba],[data-nxmvt],[data-nxmmmas],[data-nxgordo],[data-nxjn],[data-nxaviso],[data-nxlad],[data-nxladl],[data-nxladx],[data-nxv],[data-nxi],[data-nxgo],[data-nxback],[data-nxs],[data-nxsub],[data-nxbet],[data-nxwhy],[data-nxcfg],[data-nxopen],[data-nxlogin],[data-nxportal],[data-nxshow],[data-nxleg],[data-nxadd],[data-nxslip],[data-nxrm],[data-nxclear],[data-nxcombi],[data-nxpl],[data-nxps],[data-nxstep],[data-nxpub],[data-nxfeed],[data-nxrk],[data-nxuser],[data-nxfollow],[data-nxcopy],[data-nxbankp],[data-nxdel],[data-nxedit],[data-nxfotox],[data-nxrep],[data-nxrepu],[data-nxshare],[data-nxcopyinv],[data-nxxinv],[data-nxan],[data-nxpst],[data-nxant],[data-nxgrp],[data-nxaneq],[data-nxanmas],[data-nxlogout],[data-nxnt],[data-nxlive],[data-nxfoto],[data-nxverif],[data-nxvolver],[data-nxhan2],[data-nxg],[data-nxgame],[data-nxft],[data-nxpln],[data-nxcbg]";
 function onClick(e) {
   const t = e.target.closest(SEL);
   if (!t) return;
@@ -2280,7 +2356,10 @@ function onClick(e) {
   else if (d.nxlad) ladAccion(d.nxlad);
   else if (d.nxgordo) gordoShow();
   else if (d.nxprueba) empezarPrueba();
-  else if (d.nxmet) { MET = null; renderApp(); }
+  else if (d.nxmet) { MET = null; BIZADM = null; renderApp(); }
+  else if (d.nxdona) donaDialog();
+  else if (d.nxbizact) bizActivar(d.nxbizact, true);
+  else if (d.nxbizno) bizActivar(d.nxbizno, false);
   else if (d.nxsegc) { let n = 0; const N = NIVEL[d.nxsegc] || NIVEL.S; for (const k of N.lista().filter(k => k.estado !== "retirado").slice(0, N.n)) { const p = gameOf(k.partido); if (!p) continue; const l = legFromPick(k, p); if (!legOn(l.id, l.linea)) { toggleLeg(l, true); n++; } } renderApp(); toast(n ? N.comb + " en tu boleto" : "Ya la tenías en el boleto"); }
   else if (d.miwreset) { MIW = Object.assign({}, MIW_DEF); miwSave(); renderKeep(); }
   else if (d.nxtemp) { const u = imagenTemporada(!!$("tmpBank")?.checked); verImagen(u, "mi-temporada-millie.png", "Mi temporada NBA con Millie Picks"); }
