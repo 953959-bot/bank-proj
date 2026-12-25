@@ -1243,3 +1243,13 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-pista.anim .nx-pj{opacity:1}
 .nx-pista.anim .nx-lines *{stroke-dashoffset:0;stroke-dasharray:none}
 .sgr-h{gap:10px}.sgr-h .nx-av{width:46px;height:46px;font-size:15px}.sgr-h .nx-av+div{flex:1;min-width:0}
+/* caras: solo el recorte del jugador, sin círculo ni borde, y más grandes en los picks */
+.nx-av:has(.nx-cara){background:none!important;border:0!important;box-shadow:none!important;border-radius:0;overflow:visible}
+.nx-av .nx-cara,.nx-pj .nx-cara,.nx-banco .nx-cara{border-radius:0;background:none;box-shadow:none;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.nx-who .nx-av:has(.nx-cara),.sgr-h .nx-av:has(.nx-cara){width:100px;height:100px;margin:-6px 0 -4px -8px}
+.nx-row .nx-av:has(.nx-cara){width:60px;height:60px;margin:-6px 0}
+.nx-plh.big .nx-av:has(.nx-cara){width:128px;height:128px;margin:-10px 0 -6px -8px}
+.nx-pj .nx-cara{width:clamp(52px,8.4vw,80px);margin-bottom:-6px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.nx-banco .nx-cara{width:40px;height:40px}
+.sgr-h:has(.nx-cara){align-items:center}
+@media(max-width:700px){.nx-who .nx-av:has(.nx-cara),.sgr-h .nx-av:has(.nx-cara){width:84px;height:84px}.nx-plh.big .nx-av:has(.nx-cara){width:96px;height:96px}}

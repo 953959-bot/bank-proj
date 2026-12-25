@@ -2502,7 +2502,7 @@ async function caraImg(file) {   // cuadrado de 256 px, centrado y pegado arriba
 const caraJugs = () => { const m = new Map(); for (const p of games()) for (const r of plRows(p)) m.set(caraK(r[0]), r[0]); return m; };
 async function caraGuarda(nombre, img) { const k = caraK(nombre); if (!k || !CARA_RE.test(img)) throw new Error("no válida"); const v = { n: String(nombre).slice(0, 40), i: img }; await caraTx(s => s.put(v, k)); CARAS.set(k, v); }
 function caraDeArchivo(f) {   // nombre del archivo → jugador ("" si no se sabe)
-  const base = f.name.replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\d{3,}/) || [])[0], k = caraK(base), J = caraJugs();
+  const base = f.name.normalize("NFC").replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\d{3,}/) || [])[0], k = caraK(base), J = caraJugs();
   if (J.has(k)) return J.get(k);
   if (k) { const ap = [...J.values()].filter(n => caraK(apellido(n)) === k); if (ap.length === 1) return ap[0]; }
   if (id && caraIds()[id]) return caraIds()[id];
@@ -2522,7 +2522,7 @@ async function caraAsigna(i, nombre) { const x = caraPend[i]; if (!x || !caraK(n
 function caraCopia() { const b = new Blob([JSON.stringify({ tipo: "millie-caras", v: 1, ids: caraIds(), caras: [...CARAS.values()] })], { type: "application/json" }), a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = "mis-caras.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }
 async function caraRestaura(file) {
-  try { if (!file || file.size > 60e6) throw new Error("tamaño"); const d = JSON.parse(await file.text()); if (d.tipo !== "millie-caras" || !Array.isArray(d.caras)) throw new Error("formato");
+  try { if (!file || file.size > 150e6) throw new Error("tamaño"); const d = JSON.parse(await file.text()); if (d.tipo !== "millie-caras" || !Array.isArray(d.caras)) throw new Error("formato");
     let n = 0; for (const c of d.caras.slice(0, 1500)) if (c && typeof c.n === "string" && typeof c.i === "string" && CARA_RE.test(c.i) && caraK(c.n)) { await caraGuarda(c.n, c.i); n++; }
     const ids = {}; for (const [k, v] of Object.entries(d.ids || {}).slice(0, 1500)) if (/^\d{3,12}$/.test(k) && typeof v === "string") ids[k] = v.slice(0, 40); localStorage.setItem("rt-caras-id", JSON.stringify({ ...caraIds(), ...ids }));
     caraMsg = n + " caras cargadas de la copia."; } catch (e) { caraMsg = "Ese archivo no es una copia de Mis caras."; }
