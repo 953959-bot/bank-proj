@@ -22,6 +22,12 @@ const NOMBRE = { ATL: "Atlanta Hawks", BOS: "Boston Celtics", BKN: "Brooklyn Net
 const STATS_BASE = [["pts", "Puntos", 19.5], ["reb", "Rebotes", 5.5], ["ast", "Asistencias", 4.5], ["fg3m", "Triples", 1.5],
   ["pra", "P+R+A", 29.5], ["pr", "P+R", 24.5], ["pa", "P+A", 24.5], ["ra", "R+A", 9.5],
   ["stl", "Robos", 0.5], ["blk", "Tapones", 0.5], ["stk", "Robos+Tapones", 1.5]];
+/* Líneas que se pueden poner en Bet365: "10 o más" = más de 9,5 (iguales que LINEAS_BET365 en config.py) */
+const B365 = (() => { const s = (a, b, p) => Array.from({ length: Math.floor((b - a) / p) + 1 }, (_, i) => a + i * p), c = s(5, 70, 5), u = s(1, 12, 1);
+  return { pts: c, pra: c, pr: c, pa: c, reb: [3, 5, 7, 10, 13, 15, 17, 20], ast: [3, 5, 7, 10, 13, 15], ra: s(2, 40, 2), fg3m: u, stl: u, blk: u, stk: u }; })();
+const linB = (mu, sk) => (B365[sk] || [1]).reduce((m, n) => Math.abs(n - .5 - mu) < Math.abs(m - .5 - mu) ? n : m) - .5;   // la más cercana a una proyección
+const linPaso = (L, sk, d) => { const a = (B365[sk] || []).map(n => n - .5); return (d > 0 ? a.find(x => x > L + .01) : a.filter(x => x < L - .01).pop()) ?? L; };
+const enB = k => k.lado === "MÁS" && (B365[k.statk] || []).includes(k.linea + .5) ? '<small class="b365">En Bet365: <b>' + (k.linea + .5) + " o más</b></small>" : "";
 const RANK = { "": 0, premium: 1, pro: 2, mvp: 3 };
 const BANK_T = ["home", "main", "history", "stats", "roi", "tools", "cal", "ladder"];
 const NIVELES = [[0, "Novato", ""], [100, "Aficionado", ""], [300, "Tipster", ""], [750, "Pro", ""], [1500, "Élite", ""], [3000, "Leyenda", ""]];
@@ -218,7 +224,7 @@ function slipHTML() {
 
 /* ---------- jugadores (con % en Pro; sin plan, para montar picks) ---------- */
 function lineOf(p, r, s) { const id = "l|" + plKey(p, r) + "|" + s; if (mem[id] !== undefined) return mem[id];
-  const k = pickOf(p.id, r[0], STATS_BASE[s][0]); return k ? k.linea : hasProj(r) ? Math.floor(r[4][s]) + 0.5 : STATS_BASE[s][2]; }
+  const k = pickOf(p.id, r[0], STATS_BASE[s][0]); return k ? k.linea : linB(hasProj(r) ? r[4][s] : STATS_BASE[s][2], STATS_BASE[s][0]); }
 function searchList() {
   const ps = allPlayers(), qq = norm(q.trim());
   if (!ps.length) return '<p class="nx-mu">Aún no hay partidos cargados para esta noche.</p>';
@@ -263,7 +269,7 @@ const volverHTML = () => NAV.length ? '<p style="margin:0 0 12px"><button class=
 function playerHTML() {
   const { p, r } = findPl(pSel); if (!r) return "";
   const t = p[r[1]] || {}, rv = r[1] === p.local ? p.visitante : p.local, home = r[1] === p.local, s = pStat, [sk, nombre] = STATS_BASE[s], pj = hasProj(r), k = MVP ? pickOf(p.id, r[0], sk) : null;
-  let h = volverHTML() + '<div class="nx-plh big" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><label class="nx-av nx-avf" title="Poner su cara (solo en este dispositivo)">' + avJ(r[0], r[1]) + '<input type="file" accept="image/*" class="sr-only" data-caraj="' + esc(r[0]) + '" aria-label="Poner la cara de ' + esc(r[0]) + '"></label>' + "<div><h3>" + esc(r[0]) + "</h3><p>" + esc(t.nombre || r[1]) + " · " + (home ? "en casa contra " : "fuera contra ") + esc((p[rv] || {}).nombre || rv) + (empezado(p) ? " · ya ha empezado" : "") + "</p></div>" +
+  let h = volverHTML() + '<div class="nx-plh big" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><label class="nx-av nx-avf" title="Poner su cara (solo en este dispositivo)">' + avJ(r[0], r[1]) + '<input type="file" accept="image/*" class="sr-only" data-caraj="' + esc(r[0]) + '" aria-label="Poner la cara de ' + esc(r[0]) + '"></label>' + "<div><h3" + (r[0].length > 17 ? ' class="lg"' : "") + ">" + esc(r[0]) + "</h3><p>" + esc(t.nombre || r[1]) + " · " + (home ? "en casa contra " : "fuera contra ") + esc((p[rv] || {}).nombre || rv) + (empezado(p) ? " · ya ha empezado" : "") + "</p></div>" +
     (pj ? '<div class="nx-plf"><div><b>' + Math.round(r[2]) + "</b>min previstos</div><div><b>" + r[3] + "%</b>que juegue</div><div><b>" + r[4][0].toFixed(1) + "</b>puntos</div><div><b>" + r[4][1].toFixed(1) + "</b>rebotes</div><div><b>" + r[4][2].toFixed(1) + "</b>asistencias</div></div>" : "") + "</div>";
   h += '<div class="nx-chips nx-chips-big" role="group" aria-label="Estadística">' + STATS_BASE.slice(0, nSt()).map((x, i) => '<button type="button" data-nxps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(x[1]) + "</button>").join("") + "</div>";
   h += '<div class="nx-big"><div class="nx-big-top">' + (pj ? '<div class="nx-proj"><span>Proyección de ' + esc(nombre.toLowerCase()) + "</span><b>" + r[4][s].toFixed(1) + "</b><small>8 de cada 10 noches, entre " + quant(r[4][s], s, .1) + " y " + quant(r[4][s], s, .9) + "</small>" +
@@ -293,7 +299,7 @@ function card(k, i, p, showGame) { const t = p[k.equipo] || {}, key = pickKey(k,
     : est === "nuevo" ? '<p class="nx-est-p nw">' + IC("bolt", "sm") + " Nuevo " + (k.con_tit ? "con los titulares" : "con el último parte") + "</p>" : "";
   return '<article class="nx-pick' + (ab ? " open" : "") + (est === "retirado" ? " retirado" : "") + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
     '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador, k.equipo) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
-    estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
+    estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span>" + enB(k) + "</div>" + ring(k.prob) + "</div>" +
     '<dl class="nx-facts2"><div><dt>Proyección</dt><dd>' + k.proy + "</dd></div><div><dt>Su media</dt><dd>" + k.temp + "</dd></div><div><dt>La casa da</dt><dd>" + Math.round(k.prob_casa * 100) + " %</dd></div></dl>" +
     casasHTML(k) + oddsInfo(k) + riesgoHTML(k, p) +
     '<div class="nx-acts"><button class="nx-btn" type="button" data-nxbet="' + esc(key) + '">Apuntar en mi bank</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? "En tu boleto" : "Al boleto") + '</button><button class="nx-btn ghost sm" type="button" data-nxwhy="1" aria-expanded="' + ab + '">' + (ab ? "Ocultar el porqué" : "Ver el porqué") + "</button>" + (showGame && rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxgo="' + esc(p.id) + '">Partido</button>' : "") + "</div>" +
@@ -334,7 +340,7 @@ function pickAnalisisHTML(k, p) {
   h += '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn ghost sm" type="button" data-nxpl="' + esc(p.id + "|" + k.jugador) + '">' + IC("user", "sm") + " Ver jugador</button>" + (rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxhan2="' + esc(p.id) + '">' + IC("bars", "sm") + " Análisis del partido</button>" : "") + "</div>";
   return h + "</div>"; }
 function row(k, p) { const t = p[k.equipo], on = legOn(legFromPick(k, p).id, k.linea);
-  return '<div class="nx-row" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador, k.equipo) + "</div><div><b>" + esc(k.jugador) + "</b> · " + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) +
+  return '<div class="nx-row" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador, k.equipo) + "</div><div><b>" + esc(k.jugador) + "</b> · " + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + enB(k) +
     "<small>" + esc(t.nombre) + " · proyección " + k.proy + " · rentable desde @" + k.minima.toFixed(2) + '</small></div><div class="p">' + Math.round(k.prob * 100) + "%<small> prob.</small></div>" +
     '<div class="nx-rb"><button class="nx-btn sm" type="button" data-nxbet="' + esc(pickKey(k, p)) + '">Apuntar</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(pickKey(k, p)) + '" aria-pressed="' + on + '" aria-label="Añadir al boleto">' + (on ? "✓" : "+") + "</button></div></div>"; }
 function tile(p, i) { const v = p[p.visitante], l = p[p.local], n = MVP ? (MVP.partidos[p.id] || []).length : 0;
@@ -344,7 +350,7 @@ function side(t, home) { return '<div class="nx-side" style="background:linear-g
   '<div class="nx-streak" aria-label="Últimos 5 partidos">' + t.racha.map(r => '<b class="' + (r === "V" ? "v" : "") + '">' + esc(r) + "</b>").join("") + "</div>" +
   '<div class="nx-nums"><div><b>' + t.pf5 + "</b>anota (últ. 5)</div><div><b>" + t.pc5 + "</b>recibe (últ. 5)</div><div><b>" + t.pf + "</b>media temporada</div></div>" +
   '<div class="nx-out">' + (t.bajas.length ? "<b>Bajas:</b> " + esc(t.bajas.join(", ")) : "Sin bajas importantes") + (t.dudas.length ? "<br><b>Dudas:</b> " + esc(t.dudas.join(", ")) : "") + "</div></div>"; }
-function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = mem[id] || {}, line = sv.l !== undefined ? sv.l : Math.floor(mu) + 0.5, p = probs(mu, line, s), odd = parseFloat(sv.o);
+function prow(r) { const s = st, mu = r[4][s], id = "t|" + r[0] + "|" + s, sv = mem[id] || {}, line = sv.l !== undefined ? sv.l : linB(mu, STATS_BASE[s][0]), p = probs(mu, line, s), odd = parseFloat(sv.o);
   let val = ""; if (odd > 1) { const ev = p.over * odd + p.push - 1; val = '<span class="' + (ev > 0 ? "pos" : "neg") + '">' + (ev > 0 ? "+" : "") + (ev * 100).toFixed(1) + "%</span>"; }
   const L = ["Jugador", "Min", "Juega", "Proyección", "Rango 80%", "Línea", "Prob. más", "Justa más", "Justa menos", "Tu cuota", "Valor"];
   const td = (i, h, c) => '<td data-l="' + L[i] + '"' + (c ? ' class="' + c + '"' : "") + ">" + h + "</td>";
@@ -595,31 +601,42 @@ function quinteto(p, T) {
 function camiseta(t, num, txt) {
   return '<svg viewBox="0 0 64 70" class="nx-jsy" aria-hidden="true"><path d="M18 3h8c1 5 3 8 6 8s5-3 6-8h8l5 3c-2 7-2 13 3 17v44H10V23c5-4 5-10 3-17z" fill="' + esc(t.c1) + '" stroke="' + esc(t.c2) + '" stroke-width="3"/>' +
     '<path d="M26 3c1 5 3 8 6 8s5-3 6-8" fill="none" stroke="' + esc(t.c2) + '" stroke-width="3"/><text x="32" y="' + (num ? 50 : 47) + '" text-anchor="middle" font-size="' + (num ? (String(txt).length > 1 ? 24 : 27) : 17) + '" font-weight="900" fill="#fff" stroke="' + esc(t.c2) + '" stroke-width=".8" paint-order="stroke">' + esc(txt) + "</text></svg>"; }
+/* Suelo propio de cada equipo de casa: madera, dibujo y colores salen de su sigla y sus colores (diseño nuestro, no copia el parqué real).
+   Si has cargado su logo en "Mis caras y logos", sale en el centro. */
+const MADERAS = [["#c58b4e", "#d9a066"], ["#d3a878", "#e4c196"], ["#a8743f", "#bd8950"], ["#b9854f", "#cfa06c"], ["#dcb88a", "#ecd0a8"]];
 function pistaSVG(local, visit, vertical) {
-  const L = local.c1, V = visit.c1;
-  const lado = (x, flip) => { const X = v => flip ? 940 - v : v, h = X(52.5), sw = flip ? 0 : 1;
-    return '<rect x="' + (flip ? 940 - 190 : 0) + '" y="170" width="190" height="160" fill="' + (flip ? L : V) + '" fill-opacity=".55"/>' +
-      '<path d="M' + X(0) + ' 30H' + X(140) + 'A237.5 237.5 0 0 ' + sw + ' ' + X(140) + ' 470H' + X(0) + '" fill="none"/>' +
-      '<rect x="' + (flip ? 940 - 190 : 0) + '" y="170" width="190" height="160" fill="none"/><circle cx="' + X(190) + '" cy="250" r="60" fill="none"/>' +
-      '<path d="M' + X(52.5) + ' 210A40 40 0 0 ' + sw + ' ' + X(52.5) + ' 290" fill="none"/><line x1="' + X(40) + '" y1="220" x2="' + X(40) + '" y2="280" stroke-width="5"/><circle cx="' + h + '" cy="250" r="8" fill="none" stroke="#ff7a1a" stroke-width="4"/>'; };
-  // textos del suelo: siempre derechos (también con la pista en vertical)
-  const txt = vertical
-    ? '<text x="420" y="40" class="nx-floor-t sm" text-anchor="middle">' + esc(visit.tri) + '</text><text x="80" y="924" class="nx-floor-t sm" text-anchor="middle">' + esc(local.tri) + '</text><text x="250" y="481" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>"
-    : '<text x="28" y="110" class="nx-floor-t sm" text-anchor="middle" transform="rotate(-90 28 110)">' + esc(visit.tri) + '</text><text x="912" y="110" class="nx-floor-t sm" text-anchor="middle" transform="rotate(90 912 110)">' + esc(local.tri) + '</text><text x="470" y="262" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>";
-  const g = '<rect width="940" height="500" fill="url(#nxWood)"/><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" class="nx-lines"><rect x="2" y="2" width="936" height="496"/><line x1="470" y1="2" x2="470" y2="498"/>' +
-    '<circle cx="470" cy="250" r="60" fill="' + L + '" fill-opacity=".5"/><circle cx="470" cy="250" r="20"/>' + lado(0, false) + lado(0, true) + "</g>";
-  return '<svg class="nx-court-svg" viewBox="0 0 ' + (vertical ? "500 940" : "940 500") + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="nxWood" x1="0" x2="1"><stop offset="0" stop-color="#c58b4e"/><stop offset=".5" stop-color="#d9a066"/><stop offset="1" stop-color="#bf8448"/></linearGradient></defs>' +
-    (vertical ? '<g transform="translate(500,0) rotate(90)">' + g + "</g>" : g) + txt + "</svg>"; }
+  const L = esc(local.c1 || "#1d428a"), L2 = esc(local.c2 || "#ffffff"), n = [...String(local.tri)].reduce((a, c, i) => a + c.charCodeAt(0) * (i * 5 + 3), 0), [m1, m2] = MADERAS[n % MADERAS.length], dib = n % 4;
+  const lado = flip => { const X = v => flip ? 940 - v : v, sw = flip ? 0 : 1, x0 = flip ? 750 : 0;
+    const arco = 'M' + X(0) + ' 30H' + X(140) + 'A237.5 237.5 0 0 ' + sw + ' ' + X(140) + ' 470H' + X(0);
+    return (dib === 1 ? '<path d="' + arco + 'z" fill="' + L + '" fill-opacity=".22" stroke="none"/>' : dib === 2 ? '<path d="' + arco + 'z" fill="#fff" fill-opacity=".16" stroke="none"/>' : "") +
+      '<rect x="' + x0 + '" y="170" width="190" height="160" fill="' + L + '" fill-opacity=".88"/><path d="' + arco + '" fill="none"/>' +
+      '<circle cx="' + X(190) + '" cy="250" r="60" fill="none"/><path d="M' + X(52.5) + ' 210A40 40 0 0 ' + sw + ' ' + X(52.5) + ' 290" fill="none"/>' +
+      '<line x1="' + X(40) + '" y1="220" x2="' + X(40) + '" y2="280" stroke-width="5"/><circle cx="' + X(52.5) + '" cy="250" r="8" fill="none" stroke="#ff7a1a" stroke-width="4"/>'; };
+  const lg = CARAS.get("eq:" + local.tri), W = vertical ? 500 : 940, H = vertical ? 940 : 500, nom = esc(String(local.nombre || local.tri).toUpperCase());
+  const suelo = '<rect width="940" height="500" fill="url(#nxWood)"/>' + (dib === 3 ? '<rect x="235" width="470" height="500" fill="' + L + '" fill-opacity=".16"/>' : "") + '<rect width="940" height="500" fill="url(#nxTab)"/>' +
+    '<g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" class="nx-lines"><rect x="1" y="1" width="938" height="498"/><line x1="470" y1="2" x2="470" y2="498"/>' +
+    '<circle cx="470" cy="250" r="' + (lg ? 74 : 60) + '" fill="' + L + '" fill-opacity="' + (lg ? ".3" : ".88") + '"/>' + lado(false) + lado(true) + "</g>";
+  const g = '<g transform="translate(28,28) scale(.9404,.888)">' + suelo + "</g>";
+  const cen = lg ? '<image href="' + lg.i + '" x="' + (W / 2 - 66) + '" y="' + (H / 2 - 66) + '" width="132" height="132" opacity=".92"/>' : '<text x="' + W / 2 + '" y="' + (H / 2 + 12) + '" text-anchor="middle" class="nx-floor-c">' + esc(local.tri) + "</text>";
+  const banda = [21, H - 7].map(y => '<text x="' + W / 2 + '" y="' + y + '" text-anchor="middle" class="nx-banda">' + nom + "</text>").join("");
+  return '<svg class="nx-court-svg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="nxWood" x1="0" x2="1"><stop offset="0" stop-color="' + m1 + '"/><stop offset=".5" stop-color="' + m2 + '"/><stop offset="1" stop-color="' + m1 + '"/></linearGradient>' +
+    '<pattern id="nxTab" width="120" height="25" patternUnits="userSpaceOnUse"><path d="M0 .5H120M0 13H120M40 0V13M100 13V25" stroke="rgba(60,30,5,.16)" stroke-width="1" fill="none"/></pattern></defs>' +
+    '<rect width="' + W + '" height="' + H + '" fill="' + L + '"/><rect x="3" y="3" width="' + (W - 6) + '" height="' + (H - 6) + '" fill="none" stroke="' + L2 + '" stroke-width="4"/>' +
+    (vertical ? '<g transform="translate(500,0) rotate(90)">' + g + "</g>" : g) + cen + banda + "</svg>"; }
+/* picks de hoy de un jugador, para marcarlos en la pista */
+function picksDe(p, r) { const S = SEG(), v = [...(S?.picks || []), ...(S?.p75?.picks || []), ...(MVP?.partidos?.[p.id] || [])], ya = new Set();
+  return v.filter(k => k.jugador === r[0] && k.equipo === r[1] && k.estado !== "retirado" && k.lado === "MÁS" && !ya.has(k.statk) && ya.add(k.statk)); }
 function pistaHTML(p) {
   if (!PRO) return "";
   const V = p.visitante, L = p.local, tV = { ...(p[V] || {}), tri: V }, tL = { ...(p[L] || {}), tri: L };
   const vertical = window.matchMedia("(max-width:600px)").matches; if (PISTA_ST[pistaSt][0] >= PRO.stats.length) pistaSt = 0; const si = PISTA_ST[pistaSt][0];
   const chip = (r, t, slot, izq, i) => { if (!r) return ""; const [x, y] = SLOTS[slot], X = izq ? x : 100 - x, inf = r[5] || {}, d = inf.d || "";
     const left = vertical ? 100 - y : X, top = vertical ? X : y, ape = apellido(r[0]);
-    return '<button type="button" class="nx-pj" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + stF(r, si)) + '">' +
-      '<span class="nx-pj-st">' + stF(r, si) + "</span>" + (caraImgHTML(r[0]) || camiseta(t, !!d, d || ini(r[0]))) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span></button>"; };
+    const ks = picksDe(p, r), pk = ks.length ? '<span class="nx-pj-k">' + Math.ceil(ks[0].linea) + "+ " + esc(ks[0].stat) + (ks.length > 1 ? " y " + (ks.length - 1) + " más" : "") + "</span>" : "";
+    return '<button type="button" class="nx-pj' + (pk ? " pk" : "") + '" style="left:' + left + "%;top:" + top + "%;--i:" + i + '" data-nxpl="' + esc(plKey(p, r)) + '" aria-label="' + esc(r[0] + ", " + slot + ", " + PISTA_ST[pistaSt][1] + " " + stF(r, si)) + '">' +
+      '<span class="nx-pj-st">' + stF(r, si) + "</span>" + (caraImgHTML(r[0]) || camiseta(t, !!d, d || ini(r[0]))) + '<span class="nx-pj-n">' + esc(ape) + "<small>" + slot + "</small></span>" + pk + "</button>"; };
   const qV = quinteto(p, V), qL = quinteto(p, L), clave = (p.id || V + L) + (vertical ? "v" : "h"), anim = pistaAnim !== clave; pistaAnim = clave;   // se anima al abrir el partido, no al cambiar de estadística
-  let h = '<div class="nx-sec" style="margin-top:6px"><h3>Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · toca un jugador para ver sus %</small></div>' +
+  let h = '<div class="nx-sec" style="margin-top:6px"><h3>Quinteto probable</h3><small>titulares de los últimos partidos sin las bajas de hoy · en verde, los picks de hoy · toca un jugador para ver sus %</small></div>' +
     '<div class="nx-chips" role="group" aria-label="Estadística en la pista">' + PISTA_ST.filter(x => x[0] < PRO.stats.length).map((x, i) => '<button type="button" data-nxpst="' + i + '" aria-pressed="' + (i === pistaSt) + '">' + x[1] + "</button>").join("") + "</div>" +
     '<div class="nx-pista' + (vertical ? " v" : "") + (anim ? " anim" : "") + '">' + pistaSVG(tL, tV, vertical) +
     Object.keys(SLOTS).map((sl, i) => chip(qV.slot[sl], tV, sl, true, i)).join("") + Object.keys(SLOTS).map((sl, i) => chip(qL.slot[sl], tL, sl, false, i + 5)).join("") +
@@ -757,7 +774,7 @@ function renderApp() {
     else {
       const top = (MVP || T3).top3;
       h += nivelHTML("S") + nivelHTML("T") + nivelHTML("R");
-      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 60 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>los que más pagan · 74 % de acierto en la prueba de 35 noches</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
       if (MVP) {
         h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
@@ -1509,12 +1526,12 @@ const SEG = () => (MVP || T3)?.seguros || null;
 const NIVEL = {
   S: { lista: () => SEG()?.picks || [], n: 3, tit: "Picks seguros", sub: "lo más probable de la noche",
        txt: "Millie los ve por encima del 88 % y el jugador ha pasado esa línea en 9 o 10 de sus últimos 10 partidos, en los 5 últimos y en al menos el 85 % de la temporada. Pagan poco, sobre @1.05–1.15.",
-       prueba: "En la prueba con 35 noches de esta temporada: 107 de 113 acertados y la combinada de 3 salió 24 de 27 noches.", hk: "seguros", comb: "Combinada segura" },
+       prueba: "En la prueba con 35 noches de esta temporada: 111 de 113 acertados y la combinada de 3 salió 26 de 28 noches.", hk: "seguros", comb: "Combinada segura" },
   T: { lista: () => SEG()?.p75?.picks || [], n: 2, tit: "Picks del 75 % o más", sub: "algo menos seguros, pagan algo más",
        txt: "El % que ves es lo que Millie ha aprendido que acierta de verdad cuando su modelo da esa cifra. Minutos estables, juega seguro, no jugó ayer y ha pasado la línea en 8 de sus últimos 10 partidos. Suelen pagar @1.15–1.30.",
-       prueba: "En la prueba con 35 noches: 113 de 128 acertados (88 %) y la doble de los 2 primeros salió 24 de 29 noches.", hk: "p75", comb: "Doble del 75 %" },
+       prueba: "En la prueba con 35 noches: 112 de 129 acertados (87 %) y la doble de los 2 primeros salió 24 de 31 noches.", hk: "p75", comb: "Doble del 75 %" },
   R: { lista: () => (MVP || T3)?.regaladas || [], n: 0, tit: "Líneas regaladas", sub: "la casa paga más de lo que debería",
-       txt: "Líneas reales de Bet365 y Winamax que Millie ve al 75 % o más y que además pagan al menos un 5 % por encima de lo justo. Salen a última hora, con las alineaciones, en los partidos del Top 3.",
+       txt: "Líneas reales de Bet365 que Millie ve al 75 % o más y que además pagan al menos un 5 % por encima de lo justo. Salen a última hora, con las alineaciones, en los partidos del Top 3.",
        prueba: "", hk: "regaladas" } };
 const segKey = (t, k) => t + "|" + k.partido + "|" + k.pid + "|" + k.statk;
 function nivelHTML(t) {
@@ -1528,7 +1545,7 @@ function nivelHTML(t) {
     const pie = t === "R" ? '<span><b>' + esc(k.casa) + " @" + Number(k.cuota).toFixed(2) + "</b> · le saca un " + Math.round(k.valor * 100) + " %</span>"
       : "<span>Merece la pena desde <b>@" + Number(k.minima).toFixed(2) + "</b></span>";
     return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h">' + (() => { const q = (p && p[k.equipo]) || {}; return '<div class="nx-av" aria-hidden="true" style="--c1:' + esc(q.c1 || "#334155") + ";--c2:" + esc(q.c2 || "#94a3b8") + '">' + avJ(k.jugador, k.equipo) + "</div>"; })() + '<div><b>' + esc(k.jugador) + "</b><small>" + esc(k.equipo) + (k.rival ? " vs " + esc(k.rival) : "") + (k.estado === "confirmado" ? ", confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
-      '<div class="sgr-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + "</div>" +
+      '<div class="sgr-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + enB(k) + "</div>" +
       (ret ? '<p class="sgr-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : (k.motivos ? "<ul>" + k.motivos.slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" : '<ul><li>Millie le proyecta ' + k.proy + " en " + k.min + " minutos</li></ul>") +
       '<div class="sgr-f">' + pie + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(t, k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
   const c = vivos.slice(0, N.n);
@@ -1815,7 +1832,7 @@ function jnHTML(donde) {
     '<div class="jn-cromo' + (caraImgHTML(nom) ? " foto" : "") + '" aria-hidden="true">' + logoHTML(eq, "fondo") + (caraImgHTML(nom) || (logoHTML(eq, "x") ? "" : '<span class="jn-eq">' + esc(eq) + "</span><b>" + esc(ini(nom)) + "</b>")) + '</div>' +
     '<div class="jn-tx"><span class="jn-tag">' + IC("star", "sm") + " Jugador de la noche</span><h3>" + esc(nom) + "</h3><p>" + esc(t.nombre || eq) + (p ? " · vs " + esc(riv) + " · " + (emp ? estadoTxt(p) : esc(horaEs(p.hora))) : "") + "</p>";
   if (k) {
-    h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" +
+    h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" + enB(k) +
       '<p class="jn-why">Proyección ' + k.proy + " · media " + k.temp + (k.minima ? " · rentable desde @" + Number(k.minima).toFixed(2) : "") + "</p>" +
       '<div class="jn-acts"><button type="button" class="nx-btn" data-nxjn="' + esc(k.partido) + '">Ver el porqué</button>' + (emp ? "" : '<button type="button" class="nx-btn ghost" data-nxleg="' + esc(pickKey(k, p)) + '">Al boleto</button>') + "</div>";
   } else h += '<p class="jn-lock">' + IC("lock", "sm") + " La línea, el % del modelo y el porqué, con tu cuenta.</p>" +
@@ -1885,7 +1902,7 @@ function ladAuto(p, r, s) {   // 4 peldaños: ~80 %, ~60 %, ~40 % y ~22 % de que
   const hi = pj ? quant(r[4][s], s, .995) + 1 : Math.max(...v) + 1, out = [];
   let prev = -1;
   for (const t of [.8, .6, .4, .22]) { let best = null, bd = 9;
-    for (let x = 0; x <= hi; x++) { const L = x + .5; if (L <= prev) continue; const q_ = ladProb(p, r, s, L) || { p: 0 }, d = Math.abs(q_.p - t); if (d < bd) { bd = d; best = L; } }
+    for (const x of B365[sk] || []) { const L = x - .5; if (L <= prev || x > hi + 5) continue; const q_ = ladProb(p, r, s, L) || { p: 0 }, d = Math.abs(q_.p - t); if (d < bd) { bd = d; best = L; } }
     if (best === null) break; out.push(best); prev = best; }
   return out; }
 function ladState(p, r, s) { const k = ladKey(p, r, s);
@@ -1943,7 +1960,7 @@ function ladLegsNBA(p, r, s) {
 function ladAccion(a) {
   const { p, r } = findPl(pSel); if (!r) return; const s = pStat, k = ladKey(p, r, s), S_ = LADS[k];
   if (a === "auto") { delete LADS[k]; }
-  else if (a === "add" && S_) { const last = S_.L[S_.L.length - 1]; S_.L.push(last + Math.max(1, Math.round((last - (S_.L[S_.L.length - 2] ?? last - 2)) || 2))); }
+  else if (a === "add" && S_) { const last = S_.L[S_.L.length - 1]; const sg = linPaso(last, STATS_BASE[s][0], 1); if (sg > last) S_.L.push(sg); }
   else if (a === "slip" || a === "bank") {
     if (empezado(p)) return;
     const C = ladCalcN(p, r, s), legs = ladLegsNBA(p, r, s); if (!C || !legs) return;
@@ -2397,14 +2414,14 @@ function onClick(e) {
   else if (d.nxjn) { NAV.length = 0; anSel = d.nxjn; view = "partido"; anEq = ""; anTab = FT_OK().includes("picks") ? "picks" : "resumen"; openNba(); renderApp(); appEl.scrollIntoView({ block: "start" }); }
   else if (d.nxaviso) { try { localStorage.setItem(d.nxaviso, "1"); } catch (er) {} renderHub(); renderApp(); }
   else if (d.nxladl) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_) { const [i, dd] = d.nxladl.split("|").map(Number), L = S_.L;
-      const nv = Math.max(.5, L[i] + dd); if ((i === 0 || nv > L[i - 1]) && (i === L.length - 1 || nv < L[i + 1])) { L[i] = nv; renderKeep(); } } }
+      const nv = linPaso(L[i], STATS_BASE[pStat][0], dd); if ((i === 0 || nv > L[i - 1]) && (i === L.length - 1 || nv < L[i + 1])) { L[i] = nv; renderKeep(); } } }
   else if (d.nxladx !== undefined) { const { p, r } = findPl(pSel); const S_ = r ? LADS[ladKey(p, r, pStat)] : null; if (S_ && S_.L.length > 2) { S_.L.splice(+d.nxladx, 1); renderKeep(); } }
   else if (d.nxrm !== undefined) { slip.splice(+d.nxrm, 1); saveSlip(); renderApp(); }
   else if (d.nxclear) { slip = []; slipOpen = false; saveSlip(); renderApp(); }
   else if (d.nxcombi) apuntarLegs(slip);
   else if (d.nxpub) publicar(slip);
   else if (d.nxps !== undefined) { pStat = +d.nxps; $("nxPl").innerHTML = playerHTML(); if (t.classList.contains("nx-st")) $("nxPl").scrollIntoView({ block: "start", behavior: "smooth" }); }
-  else if (d.nxstep) { const { p, r } = findPl(pSel); if (r) setLine(Math.max(0.5, lineOf(p, r, pStat) + +d.nxstep), true); }
+  else if (d.nxstep) { const { p, r } = findPl(pSel); if (r) setLine(linPaso(lineOf(p, r, pStat), STATS_BASE[pStat][0], +d.nxstep), true); }
   else if (d.nxpl) { navPush(); view = "jugadores"; pSel = d.nxpl; pStat = 0; q = ""; sel = -1; renderApp(); appEl.scrollIntoView({ block: "start" }); }
   else if (d.nxvolver) navBack();
   else if (d.nxwhy) { const a = t.closest(".nx-pick"), key = a.dataset.key; if (WHY.has(key)) WHY.delete(key); else WHY.add(key);

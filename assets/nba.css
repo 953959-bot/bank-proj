@@ -1265,3 +1265,10 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-chip{gap:5px}
 @media(max-width:600px){.jn-cromo.foto{width:112px!important;min-height:112px!important;align-self:center}}
 .nx-fh .nx-lg{display:block;margin-bottom:4px}.nx-fh .tm:last-child .nx-lg{margin-left:auto;align-self:flex-end}
+small.b365{display:block;flex-basis:100%;width:100%;margin-top:4px;font-size:13px;font-weight:500;color:var(--nx-mu)}small.b365 b{color:var(--nx-ink)!important;font:inherit!important;font-weight:800!important;margin:0!important}
+/* ficha: siempre en una fila, también con nombres largos */
+@media(min-width:861px){.nx-plh.big{flex-wrap:nowrap}.nx-plh.big>div:nth-child(2){flex:1 1 auto;min-width:0}.nx-plh.big h3.lg{font-size:clamp(24px,2.9vw,34px)}.nx-plh.big .nx-plf{flex-wrap:nowrap;flex:none;margin-left:auto}.nx-plh.big .nx-plf div{min-width:0}}
+/* pista de cada equipo y picks de hoy */
+.nx-banda{font-family:var(--nx-cond);font-size:19px;font-weight:800;letter-spacing:.32em;fill:#fff}
+.nx-pj-k{font-size:clamp(10px,1.2vw,12px);font-weight:800;line-height:1.2;background:#0f7a4d;color:#fff;border-radius:6px;padding:2px 7px;margin-top:2px;white-space:nowrap}
+.nx-pista-eq{top:36px}.nx-pista-eq.a{left:38px}.nx-pista-eq.b{right:38px}.nx-pista.v .nx-pista-eq.b{bottom:36px}
