@@ -752,7 +752,7 @@ function renderApp() {
     else {
       const top = (MVP || T3).top3;
       h += nivelHTML("S") + nivelHTML("T") + nivelHTML("R");
-      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 60 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 55 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
       if (MVP) {
         h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
@@ -1502,10 +1502,10 @@ const SEG = () => (MVP || T3)?.seguros || null;
 const NIVEL = {
   S: { lista: () => SEG()?.picks || [], n: 3, tit: "Picks seguros", sub: "lo más probable de la noche",
        txt: "Millie los ve por encima del 88 % y el jugador ha pasado esa línea en 9 o 10 de sus últimos 10 partidos, en los 5 últimos y en al menos el 85 % de la temporada. Pagan poco, sobre @1.05–1.15.",
-       prueba: "En la prueba con 35 noches de esta temporada: 113 de 116 acertados y la combinada de 3 salió 25 de 27 noches.", hk: "seguros", comb: "Combinada segura" },
+       prueba: "En la prueba con 35 noches de esta temporada: 107 de 113 acertados y la combinada de 3 salió 24 de 27 noches.", hk: "seguros", comb: "Combinada segura" },
   T: { lista: () => SEG()?.p75?.picks || [], n: 2, tit: "Picks del 75 % o más", sub: "algo menos seguros, pagan algo más",
        txt: "El % que ves es lo que Millie ha aprendido que acierta de verdad cuando su modelo da esa cifra. Minutos estables, juega seguro, no jugó ayer y ha pasado la línea en 8 de sus últimos 10 partidos. Suelen pagar @1.15–1.30.",
-       prueba: "En la prueba con 35 noches: 120 de 133 acertados (90 %) y la doble de los 2 primeros salió 25 de 33 noches.", hk: "p75", comb: "Doble del 75 %" },
+       prueba: "En la prueba con 35 noches: 106 de 127 acertados (83 %) y la doble de los 2 primeros salió 22 de 29 noches.", hk: "p75", comb: "Doble del 75 %" },
   R: { lista: () => (MVP || T3)?.regaladas || [], n: 0, tit: "Líneas regaladas", sub: "la casa paga más de lo que debería",
        txt: "Líneas reales de Bet365 y Winamax que Millie ve al 75 % o más y que además pagan al menos un 5 % por encima de lo justo. Salen a última hora, con las alineaciones, en los partidos del Top 3.",
        prueba: "", hk: "regaladas" } };
@@ -1588,15 +1588,15 @@ function miBacktest(cs, W) { let n = 0, g = 0; const um = W.umbral / 100, Wsin =
   for (const c of cs) { const F = c.fs_;
     for (let i = Math.max(8, F.length - 10); i < F.length; i++) { const prev = F.slice(0, i), f = F[i];
       const sc = miScore(miDatos(prev, c.sk, c.L, f[1], f[2]), Wsin); if (sc == null) continue;
-      const lado = sc >= um ? 1 : 1 - sc >= um ? -1 : 0; if (!lado) continue;
-      const v = vLog(f, c.sk); if (v === c.L) continue; n++; if ((v > c.L) === (lado === 1)) g++; } }
+      if (sc < um) continue;
+      const v = vLog(f, c.sk); if (v === c.L) continue; n++; if (v > c.L) g++; } }
   return { n, g }; }
 function miMillieHTML() {
   if (rk() < 3 && !isAdm()) return lockHTML("Mi Millie es del plan MVP", "mvp", "Decides cuánto cuenta cada dato (racha, rival, casa o fuera, el modelo) y Millie te prepara los picks con tu receta. También ves cómo habría ido tu receta en los últimos partidos.");
   const falta = games().filter(p => !LOGS[p.id]);
   if (falta.length) { if (miAt !== fecha()) { miAt = fecha(); Promise.all(falta.map(p => loadLog(p.id))).then(() => { if (view === "mimillie") renderKeep(); }); } return '<p class="nx-mu">Cargando las temporadas de los jugadores de esta noche…</p>'; }
   const k = fecha() + "|" + games().length; if (MICk !== k) { MIC = miCands(); MICk = k; }
-  const um = MIW.umbral / 100, picks = MIC.map(c => { const sc = miScore(c, MIW); if (sc == null) return null; const mas = sc >= .5, q = mas ? sc : 1 - sc; return q >= um ? { c, mas, q } : null; })
+  const um = MIW.umbral / 100, picks = MIC.map(c => { const sc = miScore(c, MIW); if (sc == null) return null; return sc >= um ? { c, mas: true, q: sc } : null; })   /* solo "más de": Millie nunca propone "menos de" */
     .filter(Boolean).sort((a, b) => b.q - a.q);
   const bt = miBacktest(MIC, MIW), btD = miBacktest(MIC, Object.assign({}, MIW_DEF, { umbral: MIW.umbral }));
   const pct = o => o.n ? Math.round(o.g / o.n * 100) + " %" : "–";
@@ -1617,7 +1617,7 @@ function miMillieHTML() {
     "</tbody></table></div>"; }
 
 /* ---------- Buscador de props: todas las líneas de esta noche, con filtros ---------- */
-const BF = { st: "main", gid: "", lado: "", minP: 0, minL10: 0, q: "", orden: "millie", casa: false, h2h: false };
+const BF = { st: "main", gid: "", lado: "MÁS", minP: 0, minL10: 0, q: "", orden: "millie", casa: false, h2h: false };
 const BF_MAIN = [0, 1, 2, 3, 4];     // puntos, rebotes, asistencias, triples, P+R+A
 let bfAt = "";
 function bfFilas() {
@@ -1638,9 +1638,8 @@ function bfFilas() {
         const media = vals.reduce((x, y) => x + y, 0) / vals.length;
         if (["stl", "blk", "stk"].includes(sk) ? media < .4 : (L <= .5 || media < 1)) continue;   // líneas sin sentido (menos de 0,5 triples de quien no tira)
         const pr = conP && hasProj(r) ? probs(r[4][s], L, s) : null;
-        const sobre = (xs) => xs.length ? xs.filter(v => v > L).length / xs.length : null;
         const hit = n => { const xs = vals.slice(-n); return { n: xs.length, h: xs.filter(v => v > L).length }; };
-        let lado = BF.lado || (pr ? (pr.over >= .5 ? "MÁS" : "MENOS") : (sobre(vals.slice(-10)) >= .5 ? "MÁS" : "MENOS"));
+        const lado = BF.lado || "MÁS";
         const flip = o => lado === "MÁS" ? o : { n: o.n, h: o.n - o.h };
         const vr = fs_.filter(f => f[1] === riv).map(f => vLog(f, sk)), vc = fs_.filter(f => f[2] === casa).map(f => vLog(f, sk));
         const row = { p, r, s, sk, L, lado, pM: pr ? (lado === "MÁS" ? pr.over : pr.under) : null, mu: pr ? r[4][s] : null,
@@ -1682,7 +1681,7 @@ function buscadorHTML() {
     '<label class="bf-f bf-q"><span>Jugador</span><input id="bfQ" type="search" value="' + esc(BF.q) + '" placeholder="Buscar" autocomplete="off"></label>' +
     sel("bfSt", "Estadística", [["main", "Principales"], ["all", "Todas"]].concat(STATS_BASE.slice(0, nSt()).map(([, n], i) => [String(i), n])), BF.st) +
     sel("bfGid", "Partido", [["", "Todos"]].concat(gs.filter(p => !empezado(p)).map(p => [String(p.id), p.visitante + " @ " + p.local])), BF.gid) +
-    sel("bfLado", "Lado", [["", "Automático"], ["MÁS", "Más"], ["MENOS", "Menos"]], BF.lado) +
+    sel("bfLado", "Lado", [["MÁS", "Más de"], ["MENOS", "Menos de"]], BF.lado) +
     sel("bfL10", "Últimos 10", [["0", "Cualquiera"], ["6", "6 de 10 o más"], ["7", "7 de 10 o más"], ["8", "8 de 10 o más"]], BF.minL10) +
     (conP ? sel("bfP", "% de Millie", [["0", "Cualquiera"], ["55", "55 % o más"], ["60", "60 % o más"], ["65", "65 % o más"]], BF.minP) : "") +
     sel("bfOrd", "Ordenar por", (conP ? [["millie", "% de Millie"]] : []).concat([["l10", "Últimos 10"], ["l5", "Últimos 5"], ["tmp", "Temporada"], ["h2h", "Contra este rival"], ["min", "Minutos"]]), BF.orden) +
