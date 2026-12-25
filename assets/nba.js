@@ -757,7 +757,7 @@ function renderApp() {
     else {
       const top = (MVP || T3).top3;
       h += nivelHTML("S") + nivelHTML("T") + nivelHTML("R");
-      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 55 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
+      h += '<div class="nx-sec"><h3>Picks de valor</h3><small>pagan como una apuesta normal y aciertan alrededor del 60 %</small></div><div class="nx-grid">' + top.map((k, i) => card(k, i, gameOf(k.partido), true)).join("") + "</div>";
       if (MVP) {
         h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
@@ -1512,7 +1512,7 @@ const NIVEL = {
        prueba: "En la prueba con 35 noches de esta temporada: 107 de 113 acertados y la combinada de 3 salió 24 de 27 noches.", hk: "seguros", comb: "Combinada segura" },
   T: { lista: () => SEG()?.p75?.picks || [], n: 2, tit: "Picks del 75 % o más", sub: "algo menos seguros, pagan algo más",
        txt: "El % que ves es lo que Millie ha aprendido que acierta de verdad cuando su modelo da esa cifra. Minutos estables, juega seguro, no jugó ayer y ha pasado la línea en 8 de sus últimos 10 partidos. Suelen pagar @1.15–1.30.",
-       prueba: "En la prueba con 35 noches: 106 de 127 acertados (83 %) y la doble de los 2 primeros salió 22 de 29 noches.", hk: "p75", comb: "Doble del 75 %" },
+       prueba: "En la prueba con 35 noches: 113 de 128 acertados (88 %) y la doble de los 2 primeros salió 24 de 29 noches.", hk: "p75", comb: "Doble del 75 %" },
   R: { lista: () => (MVP || T3)?.regaladas || [], n: 0, tit: "Líneas regaladas", sub: "la casa paga más de lo que debería",
        txt: "Líneas reales de Bet365 y Winamax que Millie ve al 75 % o más y que además pagan al menos un 5 % por encima de lo justo. Salen a última hora, con las alineaciones, en los partidos del Top 3.",
        prueba: "", hk: "regaladas" } };
