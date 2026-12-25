@@ -1253,3 +1253,15 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-banco .nx-cara{width:40px;height:40px}
 .sgr-h:has(.nx-cara){align-items:center}
 @media(max-width:700px){.nx-who .nx-av:has(.nx-cara),.sgr-h .nx-av:has(.nx-cara){width:84px;height:84px}.nx-plh.big .nx-av:has(.nx-cara){width:96px;height:96px}}
+/* jugador de la noche con foto, y logos de equipo (los carga cada uno) */
+.jn-cromo{overflow:hidden}
+.jn-cromo.foto{width:170px!important;min-height:170px!important;justify-content:flex-end}
+.jn-cromo .nx-cara{position:relative;z-index:1;width:100%;aspect-ratio:1;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.jn-cromo .nx-lg.fondo{position:absolute;left:50%;top:50%;width:86%;transform:translate(-50%,-50%)}
+.jn-cromo.foto .nx-lg.fondo{width:120%;opacity:.35}
+.nx-av .nx-lg.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.32}
+.nx-av .nx-cara{position:relative}
+.nx-lg.mini{width:22px;height:22px;object-fit:contain;flex:none}.nx-lg.med{width:44px;height:44px;object-fit:contain;flex:none}
+.nx-chip{gap:5px}
+@media(max-width:600px){.jn-cromo.foto{width:112px!important;min-height:112px!important;align-self:center}}
+.nx-fh .nx-lg{display:block;margin-bottom:4px}.nx-fh .tm:last-child .nx-lg{margin-left:auto;align-self:flex-end}

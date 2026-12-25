@@ -223,7 +223,7 @@ function searchList() {
   const ps = allPlayers(), qq = norm(q.trim());
   if (!ps.length) return '<p class="nx-mu">Aún no hay partidos cargados para esta noche.</p>';
   const item = ({ p, r }) => { const t = p[r[1]] || {}, riv = r[1] === p.local ? "vs " + p.visitante : "@ " + p.local;
-    return '<button type="button" class="nx-pl" data-nxpl="' + esc(plKey(p, r)) + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><span class="nx-av" aria-hidden="true">' + avJ(r[0]) + "</span><span><b>" + esc(r[0]) + "</b><small>" + esc(r[1] + " " + riv + (hasProj(r) ? " · " + Math.round(r[2]) + " min · " + r[4][0].toFixed(1) + " pts" : "") + (empezado(p) ? " · empezado" : "")) + "</small></span></button>"; };
+    return '<button type="button" class="nx-pl" data-nxpl="' + esc(plKey(p, r)) + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><span class="nx-av" aria-hidden="true">' + avJ(r[0], r[1]) + "</span><span><b>" + esc(r[0]) + "</b><small>" + esc(r[1] + " " + riv + (hasProj(r) ? " · " + Math.round(r[2]) + " min · " + r[4][0].toFixed(1) + " pts" : "") + (empezado(p) ? " · empezado" : "")) + "</small></span></button>"; };
   if (qq.length < 2) { const top = hasProj(ps[0]?.r) ? ps.slice().sort((a, b) => b.r[4][4] - a.r[4][4]).slice(0, 12) : ps.slice(0, 12);
     return '<p class="nx-cap" style="margin:4px 0 8px">' + (hasProj(ps[0]?.r) ? "Los más destacados esta noche" : "Algunos jugadores de esta noche") + '</p><div class="nx-pls">' + top.map(item).join("") + "</div>"; }
   const m = ps.filter(({ p, r }) => norm(r[0]).includes(qq) || norm(r[1]) === qq || norm((p[r[1]] || {}).nombre || "").includes(qq)).slice(0, 18);
@@ -263,7 +263,7 @@ const volverHTML = () => NAV.length ? '<p style="margin:0 0 12px"><button class=
 function playerHTML() {
   const { p, r } = findPl(pSel); if (!r) return "";
   const t = p[r[1]] || {}, rv = r[1] === p.local ? p.visitante : p.local, home = r[1] === p.local, s = pStat, [sk, nombre] = STATS_BASE[s], pj = hasProj(r), k = MVP ? pickOf(p.id, r[0], sk) : null;
-  let h = volverHTML() + '<div class="nx-plh big" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><label class="nx-av nx-avf" title="Poner su cara (solo en este dispositivo)">' + avJ(r[0]) + '<input type="file" accept="image/*" class="sr-only" data-caraj="' + esc(r[0]) + '" aria-label="Poner la cara de ' + esc(r[0]) + '"></label>' + "<div><h3>" + esc(r[0]) + "</h3><p>" + esc(t.nombre || r[1]) + " · " + (home ? "en casa contra " : "fuera contra ") + esc((p[rv] || {}).nombre || rv) + (empezado(p) ? " · ya ha empezado" : "") + "</p></div>" +
+  let h = volverHTML() + '<div class="nx-plh big" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><label class="nx-av nx-avf" title="Poner su cara (solo en este dispositivo)">' + avJ(r[0], r[1]) + '<input type="file" accept="image/*" class="sr-only" data-caraj="' + esc(r[0]) + '" aria-label="Poner la cara de ' + esc(r[0]) + '"></label>' + "<div><h3>" + esc(r[0]) + "</h3><p>" + esc(t.nombre || r[1]) + " · " + (home ? "en casa contra " : "fuera contra ") + esc((p[rv] || {}).nombre || rv) + (empezado(p) ? " · ya ha empezado" : "") + "</p></div>" +
     (pj ? '<div class="nx-plf"><div><b>' + Math.round(r[2]) + "</b>min previstos</div><div><b>" + r[3] + "%</b>que juegue</div><div><b>" + r[4][0].toFixed(1) + "</b>puntos</div><div><b>" + r[4][1].toFixed(1) + "</b>rebotes</div><div><b>" + r[4][2].toFixed(1) + "</b>asistencias</div></div>" : "") + "</div>";
   h += '<div class="nx-chips nx-chips-big" role="group" aria-label="Estadística">' + STATS_BASE.slice(0, nSt()).map((x, i) => '<button type="button" data-nxps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(x[1]) + "</button>").join("") + "</div>";
   h += '<div class="nx-big"><div class="nx-big-top">' + (pj ? '<div class="nx-proj"><span>Proyección de ' + esc(nombre.toLowerCase()) + "</span><b>" + r[4][s].toFixed(1) + "</b><small>8 de cada 10 noches, entre " + quant(r[4][s], s, .1) + " y " + quant(r[4][s], s, .9) + "</small>" +
@@ -292,7 +292,7 @@ function card(k, i, p, showGame) { const t = p[k.equipo] || {}, key = pickKey(k,
     : est === "retirado" ? '<p class="nx-est-p ko">' + IC("lock", "sm") + " Retirado antes del partido: " + esc(k.motivo || "") + ". No cuenta en el histórico.</p>"
     : est === "nuevo" ? '<p class="nx-est-p nw">' + IC("bolt", "sm") + " Nuevo " + (k.con_tit ? "con los titulares" : "con el último parte") + "</p>" : "";
   return '<article class="nx-pick' + (ab ? " open" : "") + (est === "retirado" ? " retirado" : "") + '" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '" data-key="' + esc(key) + '">' +
-    '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
+    '<div class="nx-who"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador, k.equipo) + "</div><div><h4>" + esc(k.jugador) + "</h4><small>" + esc(t.nombre) + " · " + esc(k.pos) + " · " + k.min + " min" + (showGame ? " · " + esc(p.visitante + " @ " + p.local) : "") + "</small></div>" + (i !== null ? '<span class="nx-rank">#' + (i + 1) + "</span>" : "") + "</div>" +
     estH + '<div class="nx-main"><div class="nx-bet"><span class="lado">' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + '</strong><span class="st">' + esc(k.stat) + "</span></div>" + ring(k.prob) + "</div>" +
     '<dl class="nx-facts2"><div><dt>Proyección</dt><dd>' + k.proy + "</dd></div><div><dt>Su media</dt><dd>" + k.temp + "</dd></div><div><dt>La casa da</dt><dd>" + Math.round(k.prob_casa * 100) + " %</dd></div></dl>" +
     casasHTML(k) + oddsInfo(k) + riesgoHTML(k, p) +
@@ -334,7 +334,7 @@ function pickAnalisisHTML(k, p) {
   h += '<div class="nx-acts" style="margin-top:12px"><button class="nx-btn ghost sm" type="button" data-nxpl="' + esc(p.id + "|" + k.jugador) + '">' + IC("user", "sm") + " Ver jugador</button>" + (rk() >= 2 ? '<button class="nx-btn ghost sm" type="button" data-nxhan2="' + esc(p.id) + '">' + IC("bars", "sm") + " Análisis del partido</button>" : "") + "</div>";
   return h + "</div>"; }
 function row(k, p) { const t = p[k.equipo], on = legOn(legFromPick(k, p).id, k.linea);
-  return '<div class="nx-row" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador) + "</div><div><b>" + esc(k.jugador) + "</b> · " + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) +
+  return '<div class="nx-row" style="--c1:' + esc(t.c1) + ";--c2:" + esc(t.c2) + '"><div class="nx-av" aria-hidden="true">' + avJ(k.jugador, k.equipo) + "</div><div><b>" + esc(k.jugador) + "</b> · " + (k.lado === "MÁS" ? "más" : "menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) +
     "<small>" + esc(t.nombre) + " · proyección " + k.proy + " · rentable desde @" + k.minima.toFixed(2) + '</small></div><div class="p">' + Math.round(k.prob * 100) + "%<small> prob.</small></div>" +
     '<div class="nx-rb"><button class="nx-btn sm" type="button" data-nxbet="' + esc(pickKey(k, p)) + '">Apuntar</button><button class="nx-btn ghost sm' + (on ? " on" : "") + '" type="button" data-nxleg="' + esc(pickKey(k, p)) + '" aria-pressed="' + on + '" aria-label="Añadir al boleto">' + (on ? "✓" : "+") + "</button></div></div>"; }
 function tile(p, i) { const v = p[p.visitante], l = p[p.local], n = MVP ? (MVP.partidos[p.id] || []).length : 0;
@@ -761,7 +761,7 @@ function renderApp() {
       if (MVP) {
         h += '<div class="nx-sec" style="margin-top:28px"><h3>Todos los picks</h3><small>' + pickList().length + " picks</small></div>";
         for (const p of games()) { const ks = MVP.partidos[p.id] || []; if (!ks.length) continue;
-          h += '<div class="nx-game-h"><span class="nx-chip" style="background:' + esc(p[p.visitante].c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="nx-chip" style="background:' + esc(p[p.local].c1) + '">' + esc(p.local) + '</span><button class="nx-link" type="button" data-nxgo="' + esc(p.id) + '" style="margin-left:auto">ver partido</button></div>' + ks.map(k => row(k, p)).join(""); }
+          h += '<div class="nx-game-h"><span class="nx-chip" style="background:' + esc(p[p.visitante].c1) + '">' + logoHTML(p.visitante, "mini") + esc(p.visitante) + '</span><i>@</i><span class="nx-chip" style="background:' + esc(p[p.local].c1) + '">' + logoHTML(p.local, "mini") + esc(p.local) + '</span><button class="nx-link" type="button" data-nxgo="' + esc(p.id) + '" style="margin-left:auto">ver partido</button></div>' + ks.map(k => row(k, p)).join(""); }
       } else h += '<div style="margin-top:24px">' + lockHTML("El resto de picks de la noche están en MVP", "mvp", "Todos los picks recomendados del modelo, partido a partido.") + "</div>";
     }
   }
@@ -1435,8 +1435,8 @@ function hoyHTML() {
     const n = MVP ? (MVP.partidos[p.id] || []).length : 0, t3 = ((MVP || T3)?.top3 || []).some(k => k.partido === p.id), bj = bajasDe(p, V).b.length + bajasDe(p, L).b.length;
     const sc = g && g.estado !== "pre" ? [g.eq[V], g.eq[L]] : null;
     return '<button type="button" class="nx-game" style="--ca:' + esc(a.c1 || "#ff7a1a") + ";--cb:" + esc(b.c1 || "#ff7a1a") + '" data-nxgame="' + esc(p.id) + '" aria-label="' + esc((a.nombre || V) + " en " + (b.nombre || L)) + '">' +
-      '<span class="tm" style="--c1:' + esc(a.c1) + '"><i>' + esc(V) + "</i><span>" + esc(a.nombre || V) + "<small>" + esc(a.record || "visitante") + "</small></span>" + (sc ? "<b>" + esc(sc[0]) + "</b>" : "") + "</span>" +
-      '<span class="tm" style="--c1:' + esc(b.c1) + '"><i>' + esc(L) + "</i><span>" + esc(b.nombre || L) + "<small>" + esc(b.record || "local") + "</small></span>" + (sc ? "<b>" + esc(sc[1]) + "</b>" : "") + "</span>" +
+      '<span class="tm" style="--c1:' + esc(a.c1) + '">' + (logoHTML(V, "med") || "<i>" + esc(V) + "</i>") + "<span>" + esc(a.nombre || V) + "<small>" + esc(a.record || "visitante") + "</small></span>" + (sc ? "<b>" + esc(sc[0]) + "</b>" : "") + "</span>" +
+      '<span class="tm" style="--c1:' + esc(b.c1) + '">' + (logoHTML(L, "med") || "<i>" + esc(L) + "</i>") + "<span>" + esc(b.nombre || L) + "<small>" + esc(b.record || "local") + "</small></span>" + (sc ? "<b>" + esc(sc[1]) + "</b>" : "") + "</span>" +
       '<span class="ft"><span>' + estadoTxt(p) + "</span>" + (bj ? "<span>" + bj + " baja" + (bj > 1 ? "s" : "") + "</span>" : "") + "</span></button>"; }).join("");
   h += "</div>";
   if (r < 2) h += '<p class="nx-fine" style="margin-top:12px">Con <button class="nx-link" type="button" data-nxlogin="1">tu cuenta</button> cada partido trae marcador previsto, cara a cara, pista y proyecciones de todos los jugadores.</p>';
@@ -1527,7 +1527,7 @@ function nivelHTML(t) {
   h += '<div class="sgr-l">' + ks.map(k => { const p = gameOf(k.partido), ret = k.estado === "retirado", on = p && !ret && legOn(legId(p.id, k.jugador, k.statk, k.lado), k.linea);
     const pie = t === "R" ? '<span><b>' + esc(k.casa) + " @" + Number(k.cuota).toFixed(2) + "</b> · le saca un " + Math.round(k.valor * 100) + " %</span>"
       : "<span>Merece la pena desde <b>@" + Number(k.minima).toFixed(2) + "</b></span>";
-    return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h">' + (() => { const q = (p && p[k.equipo]) || {}; return '<div class="nx-av" aria-hidden="true" style="--c1:' + esc(q.c1 || "#334155") + ";--c2:" + esc(q.c2 || "#94a3b8") + '">' + avJ(k.jugador) + "</div>"; })() + '<div><b>' + esc(k.jugador) + "</b><small>" + esc(k.equipo) + (k.rival ? " vs " + esc(k.rival) : "") + (k.estado === "confirmado" ? ", confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
+    return '<article class="sgr' + (ret ? " ret" : "") + '"><div class="sgr-h">' + (() => { const q = (p && p[k.equipo]) || {}; return '<div class="nx-av" aria-hidden="true" style="--c1:' + esc(q.c1 || "#334155") + ";--c2:" + esc(q.c2 || "#94a3b8") + '">' + avJ(k.jugador, k.equipo) + "</div>"; })() + '<div><b>' + esc(k.jugador) + "</b><small>" + esc(k.equipo) + (k.rival ? " vs " + esc(k.rival) : "") + (k.estado === "confirmado" ? ", confirmado con alineaciones" : "") + '</small></div><span class="sgr-p">' + Math.round(k.prob * 100) + " %</span></div>" +
       '<div class="sgr-l1">' + (k.lado === "MÁS" ? "Más" : "Menos") + " de " + k.linea + " " + esc(statTxt(k.stat)) + "</div>" +
       (ret ? '<p class="sgr-ret">Retirado: ' + esc(k.motivo || "cambió el parte") + "</p>" : (k.motivos ? "<ul>" + k.motivos.slice(0, 3).map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>" : '<ul><li>Millie le proyecta ' + k.proy + " en " + k.min + " minutos</li></ul>") +
       '<div class="sgr-f">' + pie + (p && !empezado(p) ? '<button type="button" class="nx-btn ghost sm" data-nxleg="' + esc(segKey(t, k)) + '" aria-pressed="' + on + '">' + (on ? "En el boleto" : "Al boleto") + "</button>" : "") + "</div>") + "</article>"; }).join("") + "</div>";
@@ -1812,7 +1812,7 @@ function jnHTML(donde) {
   const eq = k ? k.equipo : tz.eq, t = (p && p[eq]) || {}, nom = k ? k.jugador : tz.j, riv = p ? (eq === p.local ? p.visitante : p.local) : "";
   const emp = p && empezado(p);
   let h = '<section class="jn' + (donde === "hub" ? " hub" : "") + '" style="--c1:' + esc(t.c1 || COLOR_EQ[eq] || "#ff7a1a") + ";--c2:" + esc(t.c2 || "#0b0f1a") + '" aria-label="Jugador de la noche">' +
-    '<div class="jn-cromo" aria-hidden="true"><span class="jn-eq">' + esc(eq) + "</span><b>" + esc(ini(nom)) + '</b></div>' +
+    '<div class="jn-cromo' + (caraImgHTML(nom) ? " foto" : "") + '" aria-hidden="true">' + logoHTML(eq, "fondo") + (caraImgHTML(nom) || (logoHTML(eq, "x") ? "" : '<span class="jn-eq">' + esc(eq) + "</span><b>" + esc(ini(nom)) + "</b>")) + '</div>' +
     '<div class="jn-tx"><span class="jn-tag">' + IC("star", "sm") + " Jugador de la noche</span><h3>" + esc(nom) + "</h3><p>" + esc(t.nombre || eq) + (p ? " · vs " + esc(riv) + " · " + (emp ? estadoTxt(p) : esc(horaEs(p.hora))) : "") + "</p>";
   if (k) {
     h += '<div class="jn-bet"><span>' + (k.lado === "MÁS" ? "Más de" : "Menos de") + "</span><strong>" + k.linea + "</strong><em>" + esc(String(k.stat).toLowerCase()) + '</em><b style="color:' + pcol(k.prob) + '">' + Math.round(k.prob * 100) + " %</b></div>" +
@@ -1992,10 +1992,10 @@ function fichaHTML() {
   if (!FT_OK().includes(anTab)) anTab = "resumen";
   const sc = g && g.estado !== "pre";
   let h = volverHTML() + '<div class="nx-chips nx-an-games" role="group" aria-label="Partido">' + games().map(x => '<button type="button" data-nxgame="' + esc(x.id) + '" aria-pressed="' + (x.id === p.id) + '">' + esc(x.visitante + " @ " + x.local) + "</button>").join("") + "</div>";
-  h += '<div class="nx-fh"><div class="tm" style="--c1:' + esc(a.c1) + '"><b>' + esc(a.nombre || V) + "</b><small>" + esc(a.record || "") + " · visitante</small></div>" +
+  h += '<div class="nx-fh"><div class="tm" style="--c1:' + esc(a.c1) + '">' + logoHTML(V, "med") + '<b>' + esc(a.nombre || V) + "</b><small>" + esc(a.record || "") + " · visitante</small></div>" +
     '<div class="mid">' + (sc ? '<div class="sc">' + esc(g.eq[V] ?? "") + "<i>–</i>" + esc(g.eq[L] ?? "") + "</div>" : "") + "<small>" + estadoTxt(p) + "</small>" +
     (pr ? "<small>previsto " + pr.visit + "–" + pr.local + " · " + (pr.p_local >= 50 ? esc(L) + " " + pr.p_local : esc(V) + " " + (100 - pr.p_local)) + " %</small>" : "") + "</div>" +
-    '<div class="tm r" style="--c1:' + esc(b.c1) + '"><b>' + esc(b.nombre || L) + "</b><small>" + esc(b.record || "") + " · local</small></div></div>";
+    '<div class="tm r" style="--c1:' + esc(b.c1) + '">' + logoHTML(L, "med") + '<b>' + esc(b.nombre || L) + "</b><small>" + esc(b.record || "") + " · local</small></div></div>";
   h += '<nav class="nx-subtabs" role="tablist" aria-label="Secciones del partido">' + FT.filter(([k]) => k !== "directo" || sc || r >= 0).map(([k, i, t, need]) => '<button type="button" role="tab" data-nxft="' + k + '" aria-selected="' + (anTab === k) + '">' + IC(i) + "<span>" + t + "</span>" + (r < need ? IC("lock", "sm") : "") + (k === "directo" && g && g.estado === "in" ? '<i class="nx-dot"></i>' : "") + "</button>").join("") + "</nav>";
   const need = (FT.find(x => x[0] === anTab) || [0, 0, 0, 0])[3];
   if (anTab === "directo") h += liveGameHTML(p);
@@ -2318,7 +2318,7 @@ function hubHTML() {
   h += '<section class="hb-card hb-games"><div class="hb-h"><h3>Partidos de esta noche</h3></div>';
   if (!gs.length) h += '<p class="nx-mu">Los partidos de esta noche aparecen cada tarde.</p>';
   else h += "<ul>" + gs.slice(0, 8).map(p => { const a = p[p.visitante] || {}, b = p[p.local] || {}, pr = AN?.partidos?.[p.id]?.pred;
-    return '<li><button type="button" ' + (r >= 2 ? 'data-nxhan="' + esc(p.id) + '"' : 'data-nxv="partidos"') + '><span class="hb-tm" style="--c1:' + esc(a.c1) + '">' + esc(p.visitante) + '</span><i>@</i><span class="hb-tm" style="--c1:' + esc(b.c1) + '">' + esc(p.local) + "</span>" +
+    return '<li><button type="button" ' + (r >= 2 ? 'data-nxhan="' + esc(p.id) + '"' : 'data-nxv="partidos"') + '><span class="hb-tm" style="--c1:' + esc(a.c1) + '">' + logoHTML(p.visitante, "mini") + esc(p.visitante) + '</span><i>@</i><span class="hb-tm" style="--c1:' + esc(b.c1) + '">' + logoHTML(p.local, "mini") + esc(p.local) + "</span>" +
       "<small>" + (() => { const g = LIVE[String(p.id)]; return g && g.estado !== "pre" ? esc((g.eq?.[p.visitante] ?? "") + "–" + (g.eq?.[p.local] ?? "")) + (g.estado === "post" ? " final" : "") : esc(horaEs(p.hora)); })() + "</small></button></li>"; }).join("") + "</ul>" + (gs.length > 8 ? '<p class="nx-fine">y ' + (gs.length - 8) + " más</p>" : "");
   h += '<div class="hb-foot"><button type="button" class="nx-link" data-nxv="hoy">Todos los partidos</button></div></section>';
   h += mmMini();
@@ -2488,21 +2488,23 @@ cfg.addEventListener("submit", e => { if (e.target.id === "nbCodeForm") redeem(e
    Se guardan en IndexedDB del navegador. Nunca se suben a Firebase ni a GitHub y no salen en lo que se publica. */
 const CARA_RE = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]{100,400000}$/;
 const caraK = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(w => w && !/^(jr|sr|ii|iii|iv|webp|png|jpe?g|avif)$/.test(w)).join("");
+const caraKey = n => /^eq:[A-Z]{3}$/.test(n) ? n : caraK(n);   // eq:GSW = logo de un equipo (archivo GSW.png)
 const CARAS = new Map(); let caraPend = [], caraMsg = "", caraDB = null, caraBusy = false;
 function caraAbrir() { return caraDB || (caraDB = new Promise((ok, ko) => { const r = indexedDB.open("millie-caras", 1); r.onupgradeneeded = () => r.result.createObjectStore("c"); r.onsuccess = () => ok(r.result); r.onerror = () => { caraDB = null; ko(r.error); }; })); }
 async function caraTx(fn) { const db = await caraAbrir(); return new Promise((ok, ko) => { const x = db.transaction("c", "readwrite"), res = fn(x.objectStore("c")); x.oncomplete = () => ok(res && res.result); x.onerror = x.onabort = () => ko(x.error); }); }
 async function caraLeer() { try { const ks = await caraTx(s => s.getAllKeys()), vs = await caraTx(s => s.getAll()); ks.forEach((k, i) => { if (vs[i] && CARA_RE.test(vs[i].i)) CARAS.set(k, vs[i]); }); } catch (e) { console.warn("Mis caras: sin almacenamiento", e); } caraPinta(); if (CARAS.size) renderKeepAll(); }
 const caraIds = () => { try { return JSON.parse(localStorage.getItem("rt-caras-id") || "{}"); } catch (e) { return {}; } };
-async function caraImg(file) {   // cuadrado de 256 px, centrado y pegado arriba (los retratos llevan la cabeza arriba)
+async function caraImg(file, logo) {   // cuadrado de 256 px, centrado y pegado arriba (los retratos llevan la cabeza arriba)
   const u = URL.createObjectURL(file);
   try { const im = await new Promise((ok, ko) => { const x = new Image(); x.onload = () => ok(x); x.onerror = ko; x.src = u; });
-    const l = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); if (!l) throw new Error("vacía"); c.width = c.height = 256;
-    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, (im.naturalWidth - l) / 2, 0, l, l, 0, 0, 256, 256);
+    const l = Math[logo ? "max" : "min"](im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); if (!l) throw new Error("vacía"); c.width = c.height = 256;
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, (im.naturalWidth - l) / 2, logo ? (im.naturalHeight - l) / 2 : 0, l, l, 0, 0, 256, 256);
     return c.toDataURL("image/webp", .85); } finally { URL.revokeObjectURL(u); } }
 const caraJugs = () => { const m = new Map(); for (const p of games()) for (const r of plRows(p)) m.set(caraK(r[0]), r[0]); return m; };
-async function caraGuarda(nombre, img) { const k = caraK(nombre); if (!k || !CARA_RE.test(img)) throw new Error("no válida"); const v = { n: String(nombre).slice(0, 40), i: img }; await caraTx(s => s.put(v, k)); CARAS.set(k, v); }
+async function caraGuarda(nombre, img) { const k = caraKey(nombre); if (!k || !CARA_RE.test(img)) throw new Error("no válida"); const v = { n: String(nombre).slice(0, 40), i: img }; await caraTx(s => s.put(v, k)); CARAS.set(k, v); }
 function caraDeArchivo(f) {   // nombre del archivo → jugador ("" si no se sabe)
-  const base = f.name.normalize("NFC").replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\d{3,}/) || [])[0], k = caraK(base), J = caraJugs();
+  const base = f.name.normalize("NFC").replace(/\.[a-z0-9]+$/i, ""), id = (base.match(/\d{3,}/) || [])[0], k = caraK(base), J = caraJugs(), eq = base.trim().toUpperCase();
+  if (COLOR_EQ[eq]) return "eq:" + eq;
   if (J.has(k)) return J.get(k);
   if (k) { const ap = [...J.values()].filter(n => caraK(apellido(n)) === k); if (ap.length === 1) return ap[0]; }
   if (id && caraIds()[id]) return caraIds()[id];
@@ -2512,8 +2514,8 @@ async function caraCargar(files) {
   const fs_ = [...files].filter(f => /^image\//.test(f.type) || /\.(webp|png|jpe?g|avif)$/i.test(f.name)); if (!fs_.length || caraBusy) return;
   caraBusy = true; let ok = 0, mal = 0;
   for (const [i, f] of fs_.entries()) { if (i % 20 === 0) { caraMsg = "Cargando " + i + " de " + fs_.length + "…"; caraPinta(); }
-    try { const img = await caraImg(f), n = caraDeArchivo(f); if (n) { await caraGuarda(n, img); ok++; } else caraPend.push({ f: f.name, i: img }); } catch (e) { mal++; } }
-  caraBusy = false; caraMsg = ok + (ok === 1 ? " cara guardada" : " caras guardadas") + (caraPend.length ? ". Di de quién " + (caraPend.length === 1 ? "es la que falta" : "son las " + caraPend.length + " que faltan") : "") + (mal ? ". " + mal + (mal === 1 ? " no se pudo leer" : " no se pudieron leer") : "") + "."; caraPinta(); renderKeepAll(); }
+    try { const n = caraDeArchivo(f), img = await caraImg(f, n.startsWith("eq:")); if (n) { await caraGuarda(n, img); ok++; } else caraPend.push({ f: f.name, i: img }); } catch (e) { mal++; } }
+  caraBusy = false; caraMsg = ok + (ok === 1 ? " imagen guardada" : " imágenes guardadas") + (caraPend.length ? ". Di de quién " + (caraPend.length === 1 ? "es la que falta" : "son las " + caraPend.length + " que faltan") : "") + (mal ? ". " + mal + (mal === 1 ? " no se pudo leer" : " no se pudieron leer") : "") + "."; caraPinta(); renderKeepAll(); }
 async function caraAsigna(i, nombre) { const x = caraPend[i]; if (!x || !caraK(nombre)) return;
   try { const n = caraJugs().get(caraK(nombre)) || nombre.trim(); await caraGuarda(n, x.i); const id = (x.f.match(/\d{3,}/) || [])[0];
     if (id) { const m = caraIds(); m[id] = n; localStorage.setItem("rt-caras-id", JSON.stringify(m)); }
@@ -2525,24 +2527,25 @@ async function caraRestaura(file) {
   try { if (!file || file.size > 150e6) throw new Error("tamaño"); const d = JSON.parse(await file.text()); if (d.tipo !== "millie-caras" || !Array.isArray(d.caras)) throw new Error("formato");
     let n = 0; for (const c of d.caras.slice(0, 1500)) if (c && typeof c.n === "string" && typeof c.i === "string" && CARA_RE.test(c.i) && caraK(c.n)) { await caraGuarda(c.n, c.i); n++; }
     const ids = {}; for (const [k, v] of Object.entries(d.ids || {}).slice(0, 1500)) if (/^\d{3,12}$/.test(k) && typeof v === "string") ids[k] = v.slice(0, 40); localStorage.setItem("rt-caras-id", JSON.stringify({ ...caraIds(), ...ids }));
-    caraMsg = n + " caras cargadas de la copia."; } catch (e) { caraMsg = "Ese archivo no es una copia de Mis caras."; }
+    caraMsg = n + " imágenes cargadas de la copia."; } catch (e) { caraMsg = "Ese archivo no es una copia de Mis caras."; }
   caraPinta(); renderKeepAll(); }
 /* avatar: la cara cargada; si no hay, camiseta con dorsal en los colores del equipo; si no se sabe el dorsal, iniciales */
 const caraImgHTML = n => { const c = CARAS.get(caraK(n)); return c ? '<img class="nx-cara" src="' + c.i + '" alt="">' : ""; };
 let dorsRef = null, dorsMap = new Map();
 function dorsal(n) { if (dorsRef !== PRO) { dorsRef = PRO; dorsMap = new Map(); for (const p of PRO?.partidos || []) for (const r of p.jugadores || []) if ((r[5] || {}).d) dorsMap.set(caraK(r[0]), String(r[5].d)); } return dorsMap.get(caraK(n)) || ""; }
-function avJ(n) { const c = caraImgHTML(n); if (c) return c; const d = dorsal(n);
+const logoHTML = (eq, cls) => { const c = CARAS.get("eq:" + eq); return c ? '<img class="nx-lg ' + cls + '" src="' + c.i + '" alt="">' : ""; };
+function avJ(n, eq) { const c = caraImgHTML(n); if (c) return logoHTML(eq, "fondo") + c; const d = dorsal(n);
   return !d ? esc(ini(n)) : '<svg class="nx-dib" viewBox="0 0 60 60"><circle cx="30" cy="17" r="9.5" fill="#d7dee8"/><path d="M26 24h8v8h-8z" fill="#c3ccd8"/><path d="M8 60c0-19 7-26 16-29 2 4 4 5 6 5s4-1 6-5c9 3 16 10 16 29z" fill="var(--c1)" stroke="var(--c2,#fff)" stroke-width="2"/><text x="30" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="2.5" paint-order="stroke">' + esc(d) + "</text></svg>"; }
 const caraBox = document.createElement("details"); caraBox.className = "acc"; caraBox.id = "nbaCaras"; cfg.after(caraBox);
-caraBox.innerHTML = '<summary><span style="display:inline-flex;align-items:center;gap:8px">' + IC("user") + ' Mis caras</span></summary><div class="acc-body" id="nbaCarasBody"></div>';
+caraBox.innerHTML = '<summary><span style="display:inline-flex;align-items:center;gap:8px">' + IC("user") + ' Mis caras y logos</span></summary><div class="acc-body" id="nbaCarasBody"></div>';
 function caraPinta() {
-  const J = caraJugs(), con = [...J.keys()].filter(k => CARAS.has(k)).length;
-  $("nbaCarasBody").innerHTML = '<p class="tl-note" style="margin:0 0 10px">Pon imagen a los jugadores. Se guardan solo en este dispositivo: no se suben a ningún sitio y nadie más las ve.</p>' +
-    '<p style="margin:0 0 10px"><b>' + CARAS.size + "</b> " + (CARAS.size === 1 ? "guardada" : "guardadas") + (J.size ? " · " + con + " de los " + J.size + " jugadores de esta noche" : "") + "</p>" +
+  const J = caraJugs(), con = [...J.keys()].filter(k => CARAS.has(k)).length, nl = [...CARAS.keys()].filter(k => k.startsWith("eq:")).length, nc = CARAS.size - nl;
+  $("nbaCarasBody").innerHTML = '<p class="tl-note" style="margin:0 0 10px">Pon imagen a los jugadores y a los equipos. Se guardan solo en este dispositivo: no se suben a ningún sitio y nadie más las ve.</p>' +
+    '<p style="margin:0 0 10px"><b>' + nc + "</b> " + (nc === 1 ? "cara" : "caras") + " y <b>" + nl + "</b> de 30 logos" + (J.size ? " · " + con + " de los " + J.size + " jugadores de esta noche" : "") + "</p>" +
     '<div class="nx-acts"><label class="nx-btn sm">Elegir imágenes<input type="file" accept="image/*" multiple hidden data-cara="img"></label><label class="nx-btn ghost sm">Elegir carpeta<input type="file" webkitdirectory multiple hidden data-cara="img"></label>' +
     (CARAS.size ? '<button type="button" class="nx-btn ghost sm" data-carab="copia">Guardar copia</button>' : "") + '<label class="nx-btn ghost sm">Cargar copia<input type="file" accept=".json,application/json" hidden data-cara="copia"></label>' +
     (CARAS.size ? '<button type="button" class="nx-btn ghost sm" data-carab="borra">Borrar todas</button>' : "") + "</div>" +
-    '<p class="tl-note" style="margin:10px 0 0">Si el archivo se llama como el jugador (nombre apellido), se asigna solo. También puedes tocar el avatar en la ficha de un jugador.</p>' +
+    '<p class="tl-note" style="margin:10px 0 0">Si el archivo se llama como el jugador (nombre apellido) o como el equipo (GSW, BOS, LAL…), se asigna solo. También puedes tocar el avatar en la ficha de un jugador.</p>' +
     (caraMsg ? '<p class="nx-msg" role="status">' + esc(caraMsg) + "</p>" : "") +
     (caraPend.length ? '<datalist id="caraJ">' + [...J.values()].sort().map(n => '<option value="' + esc(n) + '">').join("") + '</datalist><ul class="nx-caras-p">' + caraPend.slice(0, 30).map((x, i) => '<li><img src="' + x.i + '" alt=""><form data-carai="' + i + '"><label>¿Quién es?<small>' + esc(x.f) + '</small><input list="caraJ" maxlength="40" autocomplete="off" required></label><button class="nx-btn sm" type="submit">Guardar</button><button class="nx-btn ghost sm" type="button" data-carab="no' + i + '">Quitar</button></form></li>').join("") + "</ul>" : ""); }
 function renderKeepAll() { if (APP.tab === "nba") renderKeep(); else if (APP.tab === "hub") renderHub(); }
@@ -2551,7 +2554,7 @@ caraBox.addEventListener("change", e => { const c = e.target.dataset.cara; if (c
 caraBox.addEventListener("submit", e => { e.preventDefault(); caraAsigna(+e.target.dataset.carai, e.target.querySelector("input").value); });
 caraBox.addEventListener("click", async e => { const b = e.target.closest("[data-carab]")?.dataset.carab; if (!b) return;
   if (b === "copia") caraCopia();
-  else if (b === "borra") { if (!confirm("¿Borrar todas las caras de este dispositivo?")) return; await caraTx(s => s.clear()); CARAS.clear(); caraMsg = "Borradas."; caraPinta(); renderKeepAll(); }
+  else if (b === "borra") { if (!confirm("¿Borrar todas las caras y los logos de este dispositivo?")) return; await caraTx(s => s.clear()); CARAS.clear(); caraMsg = "Borradas."; caraPinta(); renderKeepAll(); }
   else { caraPend.splice(+b.slice(2), 1); caraPinta(); } });
 appEl.addEventListener("change", async e => { const n = e.target.dataset && e.target.dataset.caraj; if (!n || !e.target.files[0]) return;
   try { await caraGuarda(n, await caraImg(e.target.files[0])); toast("Cara guardada en este dispositivo."); } catch (er) { toast("No se pudo usar esa imagen."); }
