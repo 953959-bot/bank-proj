@@ -179,9 +179,6 @@ input[type=range]{width:100%;accent-color:var(--g);height:28px}
 .cta-band .btns{justify-content:center}
 
 /* Anuncios */
-.ad{max-width:970px;margin:0 auto;text-align:center;min-height:60px}
-.ad::before{content:"Publicidad";display:block;font-size:11px;color:var(--mu);margin-bottom:6px}
-.ad-wrap{padding:24px max(4vw,18px)}
 
 /* Pie */
 .foot{background:var(--night);color:#9aa7bb;padding:56px 0 32px;font-size:14.5px}

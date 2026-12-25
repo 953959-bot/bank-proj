@@ -312,11 +312,6 @@ tr.ini td{background:var(--pill);font-weight:600}
 .consent .btn.ghost{background:var(--pill);color:var(--tx);border:1px solid var(--bd)}
 
 /* Espacios publicitarios */
-.ad-slot{border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center;margin:28px auto 0;max-width:970px;background:var(--card);overflow:hidden;min-height:60px}
-.ad-slot:empty{display:none}
-.ad-slot:not(:empty)::before{content:"Publicidad";display:block;font-size:10px;color:var(--mu);margin-bottom:4px}
-.ad-anchor{position:fixed;bottom:0;left:214px;right:0;background:var(--card);border-top:1px solid var(--bd);padding:4px 0;display:flex;justify-content:center;align-items:center;z-index:40;min-height:56px;transition:left .22s ease}
-body.side-col .ad-anchor{left:68px}
 
 /* Toast Deshacer */
 .undo-toast{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:6px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px #00000033;z-index:80;font-size:12.5px}
@@ -343,7 +338,6 @@ svg{width:100%;height:auto;display:block}
   .side-bottom{border:0;padding:0;flex-direction:row;align-items:center;margin-left:auto}
   .social-box{display:none}
   .ticket-grid,.quote-box,.kpi-strip{grid-template-columns:1fr}
-  .ad-anchor,body.side-col .ad-anchor{left:0}
   .container{padding:12px 12px 0}
 }
 
@@ -597,7 +591,6 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
   .more-box button,.more-box a{text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;font-size:12px;font-weight:600;background:var(--pill);color:var(--tx);border:1px solid var(--bd);border-radius:8px}
   .more-box button span,.more-box a span{font-size:24px}
   .workspace{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-  .ad-anchor{left:0!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
   .undo-toast,#offPill{bottom:calc(138px + env(safe-area-inset-bottom,0px))!important}
   .consent{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   .top-banner{padding:8px 12px;gap:8px}
@@ -682,7 +675,6 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
         </div>
         <p class="nav-label">Info</p>
         <button class="nav-rect sec" data-t="cfg" title="Ajustes, cuenta y juego responsable"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><span class="hide-col">Ajustes</span></button>
-        <button class="nav-rect sec" id="navPlanes" type="button" title="Planes y precios"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span class="hide-col">Planes</span></button>
         <a class="nav-rect sec" href="guia.html" title="Guía de bankroll"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg></span><span class="hide-col">Guía</span></a>
         <a class="nav-rect sec" href="legal.html" title="Aviso legal, privacidad y juego responsable"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span><span class="hide-col">Legal y ayuda</span></a>
         <button class="nav-rect nav-more" id="navMore" type="button"><span class="nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span><span class="hide-col">Más</span></button>
@@ -978,8 +970,6 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
           </div>
         </details>
 
-        <!-- Anuncio nativo (solo con consentimiento) -->
-        <div class="ad-slot" id="ad-mid" data-ad="native" hidden></div>
 
         <!-- Últimas 4 apuestas -->
         <div class="card tw">
@@ -1225,7 +1215,6 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
 </div>
 
 <!-- Banner inferior fijo (lo rellena assets/site.js solo con consentimiento) -->
-<div class="ad-anchor" id="ad-bottom" data-ad="banner" hidden></div>
 
 <div class="modal" id="betModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
@@ -1257,7 +1246,6 @@ textarea{padding:9px 10px;border-radius:8px;border:1px solid var(--bd2);backgrou
     <button data-t="tools"><span><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></span>Herramientas</button>
     <button data-t="ladder"><span><svg class="ic" aria-hidden="true"><use href="#i-ladder"/></svg></span>Escalera</button>
     <button data-t="cfg"><span><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>Ajustes</button>
-    <button id="morePlanes" type="button"><span><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>Planes</button>
     <a href="legal.html"><span><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span>Legal y ayuda</a>
     <div class="pant" role="group" aria-label="Pantalla"><button type="button" data-clk="privacyBtn">Ocultar cantidades</button><button type="button" data-clk="unitBtn">Euros o unidades</button><button type="button" data-clk="themeBtn">Tema claro u oscuro</button></div>
   </div>

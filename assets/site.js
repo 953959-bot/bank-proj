@@ -1,5 +1,5 @@
 /* Millie Picks · código compartido por todas las páginas (también la app)
-   - Banner de cookies: anuncios y Analytics SOLO si el visitante acepta.
+   - Banner de cookies: Analytics SOLO si el visitante acepta.
    - Rellena enlaces de X, donaciones y newsletter desde config.js (o los oculta).
    - Menú móvil, año del pie, botón "Continuar en mi app" para quien ya la usa.
    - window.rtShareX(texto, url): abre X con el texto listo para publicar. */
@@ -8,9 +8,7 @@ try { if (window.top !== window.self) window.top.location = window.location.href
 (function () {
   "use strict";
   var C = window.RT_CONFIG || {};
-  var ADS = C.ads || {};
   var KEY = "rt-consent";
-  var adsLoaded = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -30,47 +28,11 @@ try { if (window.top !== window.self) window.top.location = window.location.href
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     var st = get(KEY) === "yes" ? "granted" : "denied";
-    gtag("consent", "default", { ad_storage: st, ad_user_data: st, ad_personalization: st, analytics_storage: st, wait_for_update: 500 });
+    gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: st, wait_for_update: 500 });
     gtag("js", new Date()); gtag("config", C.gaId);
     addScript("https://www.googletagmanager.com/gtag/js?id=" + C.gaId, document.head);
   }
   window.rtTrack = function (name, params) { if (gaOn && window.gtag) gtag("event", name, params || {}); };
-
-  /* ---------- Publicidad ---------- */
-  function loadAdsterra() {
-    $$('[data-ad="native"]').slice(0, 1).forEach(function (el) {
-      el.hidden = false;
-      el.innerHTML = '<div id="container-2973595b3355575e334d1282404b4ea8"></div>';
-      addScript("https://bauval.org/21/2973595b3355575e334d1282404b4ea8", el);
-    });
-    var banner = $('[data-ad="banner"]');
-    if (banner) {
-      banner.hidden = false;
-      var desk = window.innerWidth >= 820;
-      window.atOptions = desk
-        ? { key: "fc19e5ee74e98f8760b5a1ea251497f0", format: "iframe", height: 90, width: 728, params: {} }
-        : { key: "e3ed11a8bf539ba4e3e5e76dc676a0b4", format: "iframe", height: 50, width: 320, params: {} };
-      addScript(desk ? "https://bauval.org/22/fc19e5ee74e98f8760b5a1ea251497f0" : "https://bauval.org/22/e3ed11a8bf539ba4e3e5e76dc676a0b4", banner);
-    }
-    if (ADS.adsterraSocialBar) addScript("https://bauval.org/14/2b63c5d87dcaee28c9c7b339bfe414da");
-  }
-  function loadAdsense() {
-    if (!/^ca-pub-\d{10,}$/.test(ADS.adsenseClient || "")) return;
-    addScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS.adsenseClient, document.head, { crossorigin: "anonymous" });
-    if (!/^\d{6,}$/.test(ADS.adsenseSlot || "")) return; /* sin bloque: anuncios automáticos */
-    $$("[data-ad]").forEach(function (el) {
-      el.hidden = false;
-      el.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + ADS.adsenseClient + '" data-ad-slot="' + ADS.adsenseSlot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-    });
-  }
-  function loadAds() {
-    if (adsLoaded) return;
-    if (get("rt-noads") === "1") return;   /* plan Pro o MVP: sin anuncios */
-    adsLoaded = true;
-    if (ADS.provider === "adsterra") loadAdsterra();
-    else if (ADS.provider === "adsense") loadAdsense();
-  }
 
   /* ---------- Banner de cookies ---------- */
   function consentBar() {
@@ -79,7 +41,7 @@ try { if (window.top !== window.self) window.top.location = window.location.href
     bar = document.createElement("div");
     bar.className = "consent"; bar.id = "consentBar"; bar.hidden = true;
     bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Cookies");
-    bar.innerHTML = '<p>Usamos cookies de publicidad y de estadísticas solo si aceptas. Si las rechazas, todo funciona igual. <a href="legal.html#cookies">Más información</a></p>' +
+    bar.innerHTML = '<p>Usamos cookies de estadísticas solo si aceptas. Si las rechazas, todo funciona igual. <a href="legal.html#cookies">Más información</a></p>' +
       '<div class="consent-b"><button type="button" class="btn ghost sm" data-consent="no">Rechazar</button><button type="button" class="btn sm" data-consent="yes">Aceptar</button></div>';
     document.body.appendChild(bar);
     return bar;
@@ -89,18 +51,14 @@ try { if (window.top !== window.self) window.top.location = window.location.href
     put(KEY, yes ? "yes" : "no");
     consentBar().hidden = true;
     var st = yes ? "granted" : "denied";
-    if (gaOn && window.gtag) gtag("consent", "update", { ad_storage: st, ad_user_data: st, ad_personalization: st, analytics_storage: st });
-    if (yes) loadAds();
-    else if (was === "yes" || adsLoaded) location.reload();
+    if (gaOn && window.gtag) gtag("consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: st });
+    if (!yes && was === "yes") location.reload();
   }
 
   function init() {
     var bar = consentBar();
     var c = get(KEY);
-    if (ADS.provider || gaOn) {
-      if (c === "yes") loadAds();
-      else if (c !== "no") bar.hidden = false;
-    }
+    if (gaOn && c !== "yes" && c !== "no") bar.hidden = false;
     document.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-consent],[data-cookies],[data-share-x],[data-nav-toggle]") : null;
       if (!t) return;

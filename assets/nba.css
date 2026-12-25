@@ -2,9 +2,9 @@
    Una "app dentro de la app": pabellón de noche, siempre oscuro.
    Naranja de balón como acento, colores de cada equipo en las fichas. */
 .container:has(#t-nba:not([hidden])),.container:has(#t-hub:not([hidden])){max-width:1180px}
-#t-nba,#t-hub,#nbaPromo,#nbaCfg,.nx-banklock{--nx-bg:#0c111b;--nx-p:#131a27;--nx-p2:#1a2233;--nx-p3:#222c40;--nx-line:#222c40;--nx-ink:#eef1f6;--nx-mu:#8e9ab0;
+#t-nba,#t-hub,#nbaPromo,#nbaCfg,#nbaCaras,.nx-banklock{--nx-bg:#0c111b;--nx-p:#131a27;--nx-p2:#1a2233;--nx-p3:#222c40;--nx-line:#222c40;--nx-ink:#eef1f6;--nx-mu:#8e9ab0;
   --nx-or:#ff7a1a;--nx-or2:#ffb067;--nx-gold:#fbbf24;--nx-g:#34d399;--nx-r:#f87171}
-#t-nba *,#t-hub *,#nbaPromo *,#nbaCfg *,.nx-banklock *{box-sizing:border-box;min-width:0}
+#t-nba *,#t-hub *,#nbaPromo *,#nbaCfg *,#nbaCaras *,.nx-banklock *{box-sizing:border-box;min-width:0}
 .nx{background:var(--nx-bg);color:var(--nx-ink);border-radius:10px;overflow:hidden;overflow:clip;margin:0 0 22px;box-shadow:0 20px 60px -30px rgba(0,0,0,.6)}
 .nx button{font-family:inherit}
 .nx :focus-visible{outline:3px solid var(--nx-or2);outline-offset:2px}
@@ -799,7 +799,7 @@ body.no-ads [data-ad],body.no-ads .ad-slot,body.no-ads .ad-anchor{display:none!i
 .nx-head .src{font-weight:800;color:#fff}
 .nx-com .nx-subnav{margin-top:4px}
 /* sin bank empezado, en Ajustes solo se ve tu cuenta, el juego responsable y la instalación */
-body.rt-nostart #t-cfg>*:not(#nbaCfg):not(#rgCard):not(#instCard){display:none!important}
+body.rt-nostart #t-cfg>*:not(#nbaCfg):not(#nbaCaras):not(#rgCard):not(#instCard){display:none!important}
 @media(max-width:600px){.nb-me>div{min-width:0;flex:1 1 calc(100% - 60px)}.nb-me .nx-btn{flex:1}}
 /* aviso de días de plan */
 .nx-aviso{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 40px 11px 14px;margin:0 0 14px;border-radius:10px;background:rgba(255,183,3,.08);border:1px solid rgba(255,183,3,.3);font-size:13.5px;line-height:1.4}
@@ -1225,3 +1225,21 @@ body:has(#t-hub:not([hidden])),body:has(#t-nba:not([hidden])){background:#06080d
 .nx-bizrow{display:flex;gap:10px;align-items:center;margin:6px 0 12px;padding:8px 12px;border:1px solid var(--nx-line);border-radius:8px}.nx-bizrow span{color:var(--nx-mu);font-size:13px;min-width:70px}.nx-bizrow b{flex:1;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .nx-aviso-biz{margin:14px 0 0;padding:10px 14px;border:1px solid var(--nx-line);border-radius:8px;font-size:14px}
 .nx-pista .nx-pj-n{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Mis caras y avatares dibujados ===== */
+.nx-av{overflow:hidden;position:relative}
+.nx-av .nx-cara,.nx-av .nx-dib{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.nx-av:has(.nx-cara),.nx-av:has(.nx-dib){background:#1b2536}
+.nx-avf{cursor:pointer}.nx-avf:hover{filter:brightness(1.12)}.nx-avf:focus-within{outline:3px solid var(--nx-gold);outline-offset:2px}
+.nx-pj .nx-cara{width:clamp(38px,6.2vw,58px);aspect-ratio:1;border-radius:50%;object-fit:cover;background:#1b2536;box-shadow:0 0 0 2px #fff,0 6px 8px rgba(0,0,0,.45)}
+.nx-banco .nx-cara{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;background:#1b2536}
+.nx-caras-p{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.nx-caras-p li{display:flex;gap:12px;align-items:center}.nx-caras-p img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#1b2536;flex:none}
+.nx-caras-p form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;flex:1;min-width:0}.nx-caras-p label{flex:1 1 180px;min-width:0;font-size:13px}.nx-caras-p small{display:block;overflow-wrap:anywhere;opacity:.7}.nx-caras-p input{width:100%;min-height:40px;font-size:16px}
+#nbaCaras .nx-btn{min-height:40px;font-size:14px;display:inline-flex;align-items:center;cursor:pointer}
+#nbaCaras .nx-msg{color:var(--mu)}
+#nbaCaras .nx-acts .nx-btn:first-child{flex:none}
+/* la pista se ve siempre, aunque las animaciones estén apagadas */
+.nx-pista.anim .nx-pj{opacity:1}
+.nx-pista.anim .nx-lines *{stroke-dashoffset:0;stroke-dasharray:none}
+.sgr-h{gap:10px}.sgr-h .nx-av{width:46px;height:46px;font-size:15px}.sgr-h .nx-av+div{flex:1;min-width:0}
